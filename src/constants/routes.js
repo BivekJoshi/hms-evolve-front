@@ -38,6 +38,7 @@ export const ROUTES = {
   ADMIN_KYB: '/admin/kyb',
   ADMIN_KYB_REVIEW: '/admin/kyb/:hospitalId',
   ADMIN_PLANS: '/admin/plans',
+  ADMIN_DEMOS: '/admin/demo-requests',
 }
 
 export const appointmentPath = (id) => `/appointments/${id}`

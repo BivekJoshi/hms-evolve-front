@@ -1,6 +1,7 @@
 import ApartmentOutlined from '@mui/icons-material/ApartmentOutlined'
 import BadgeOutlined from '@mui/icons-material/BadgeOutlined'
 import CardMembershipOutlined from '@mui/icons-material/CardMembershipOutlined'
+import ContactMailOutlined from '@mui/icons-material/ContactMailOutlined'
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined'
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined'
 import LocalPharmacyOutlined from '@mui/icons-material/LocalPharmacyOutlined'
@@ -48,6 +49,7 @@ export const APP_NAV = [
     items: [
       { label: 'Verifications', to: ROUTES.ADMIN_KYB, icon: FactCheckOutlined, permission: 'verification:review' },
       { label: 'Plans', to: ROUTES.ADMIN_PLANS, icon: CardMembershipOutlined, permission: 'plan:manage' },
+      { label: 'Demo requests', to: ROUTES.ADMIN_DEMOS, icon: ContactMailOutlined, permission: 'demo:answer' },
     ],
   },
   {

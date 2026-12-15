@@ -14,7 +14,7 @@ client.interceptors.response.use(
       data?.message ||
       (error.response
         ? 'Something went wrong. Try again.'
-        : 'Could not reach the server. Check that the backend is running.')
+        : 'Could not reach the server. Check your connection and try again.')
 
     const apiError = new Error(message)
     apiError.status = error.response?.status ?? 0

@@ -6,6 +6,7 @@ export const QUERY_KEYS = {
   kybReview: (hospitalId) => ['platform', 'kyb', 'review', String(hospitalId)],
   plans: ['plans'],
   adminPlans: ['platform', 'plans'],
+  demoRequests: (params) => ['platform', 'demo-requests', params],
   staff: (params) => ['staff', params],
   departments: ['departments'],
   doctors: ['doctors'],

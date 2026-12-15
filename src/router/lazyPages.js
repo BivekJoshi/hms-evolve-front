@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 
-// The booking pages load when first opened, so the sign-in page stays light.
+// These pages load when first opened, so the sign-in page stays light.
 export const AdmissionPage = lazy(() => import('../pages/hospital/AdmissionPage.jsx'))
 export const AdmissionsPage = lazy(() => import('../pages/hospital/AdmissionsPage.jsx'))
 export const AppointmentPage = lazy(() => import('../pages/hospital/AppointmentPage.jsx'))
@@ -10,6 +10,7 @@ export const BillPage = lazy(() => import('../pages/hospital/BillPage.jsx'))
 export const BillingSetupPage = lazy(() => import('../pages/hospital/BillingSetupPage.jsx'))
 export const BillsPage = lazy(() => import('../pages/hospital/BillsPage.jsx'))
 export const BookAppointmentPage = lazy(() => import('../pages/hospital/BookAppointmentPage.jsx'))
+export const DemoRequestsPage = lazy(() => import('../pages/admin/DemoRequestsPage.jsx'))
 export const DepartmentsPage = lazy(() => import('../pages/hospital/DepartmentsPage.jsx'))
 export const DepositPage = lazy(() => import('../pages/hospital/DepositPage.jsx'))
 export const DepositsPage = lazy(() => import('../pages/hospital/DepositsPage.jsx'))

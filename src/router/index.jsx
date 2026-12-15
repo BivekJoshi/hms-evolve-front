@@ -27,6 +27,7 @@ import {
   BillingSetupPage,
   BillsPage,
   BookAppointmentPage,
+  DemoRequestsPage,
   DepartmentsPage,
   DepositPage,
   DepositsPage,
@@ -157,6 +158,15 @@ const appPages = [
     element: (
       <ProtectedRoute permission="plan:manage">
         <PlansPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: ROUTES.ADMIN_DEMOS,
+    handle: { title: 'Demo requests' },
+    element: (
+      <ProtectedRoute permission="demo:answer">
+        <DemoRequestsPage />
       </ProtectedRoute>
     ),
   },
