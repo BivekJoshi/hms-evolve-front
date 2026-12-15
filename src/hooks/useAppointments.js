@@ -1,6 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { actOnAppointment, addWalkIn, bookAppointment, findByTicket, getAppointment, listAppointments } from '../api/appointments.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { useMutationOnce } from './useMutationOnce.js'
 
 /** `live` keeps today's list current while it is on screen: patients arrive at other desks. */
 export const useAppointments = (params, { live = false } = {}) =>
@@ -16,13 +17,16 @@ export const useAppointment = (id) => useQuery({ queryKey: QUERY_KEYS.appointmen
 /**
  * Every booking action answers with the whole appointment. Keep it for the ticket
  * page, which then opens without a request, and mark the lists out of date. A
- * refusal means what we showed was old, so that is read again, free times
- * included. (After a success they aren't: they are read afresh whenever shown.)
+ * refusal means what we showed was old, so that is read again, free times and
+ * fees included. (After a success they aren't: they are read afresh whenever shown.)
  */
 function useAppointmentChange(mutationFn) {
   const queryClient = useQueryClient()
-  const refreshLists = () => queryClient.invalidateQueries({ queryKey: ['appointments', 'list'] })
-  return useMutation({
+  const refreshLists = () => {
+    queryClient.invalidateQueries({ queryKey: ['appointments', 'list'] })
+    queryClient.invalidateQueries({ queryKey: ['bills', 'list'] })
+  }
+  return useMutationOnce({
     mutationFn,
     onSuccess: ({ appointment }) => {
       queryClient.setQueryData(QUERY_KEYS.appointment(appointment.id), appointment)
@@ -32,6 +36,8 @@ function useAppointmentChange(mutationFn) {
       if (error.status !== 409) return
       refreshLists()
       queryClient.invalidateQueries({ queryKey: ['slots'] })
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.doctors })
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.billingOptions })
       if (variables.id) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointment(variables.id) })
     },
   })
@@ -44,7 +50,7 @@ export const useAppointmentAction = () => useAppointmentChange(actOnAppointment)
 /** Looking a ticket up changes nothing; it only fills the ticket page. */
 export function useFindTicket() {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationOnce({
     mutationFn: findByTicket,
     onSuccess: ({ appointment }) => queryClient.setQueryData(QUERY_KEYS.appointment(appointment.id), appointment),
   })

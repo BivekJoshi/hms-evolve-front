@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   addBankAccount,
   choosePlan,
@@ -13,6 +13,7 @@ import {
 } from '../api/kyb.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useAuth } from './useAuth.js'
+import { useMutationOnce } from './useMutationOnce.js'
 
 export function useKyb({ enabled = true } = {}) {
   const { hospital, refreshSession } = useAuth()
@@ -31,7 +32,7 @@ export function useKyb({ enabled = true } = {}) {
 
 export function useSaveKyb() {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationOnce({
     mutationFn: saveKyb,
     onSuccess: (kyb) => queryClient.setQueryData(QUERY_KEYS.kyb, kyb),
   })
@@ -40,7 +41,7 @@ export function useSaveKyb() {
 export function useSubmitKyb() {
   const queryClient = useQueryClient()
   const { refreshSession } = useAuth()
-  return useMutation({
+  return useMutationOnce({
     mutationFn: submitKyb,
     onSuccess: (data) => {
       queryClient.setQueryData(QUERY_KEYS.kyb, data.kyb)
@@ -52,7 +53,7 @@ export function useSubmitKyb() {
 
 export function useUploadKybDocument() {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationOnce({
     mutationFn: uploadKybDocument,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.kyb }),
   })
@@ -60,7 +61,7 @@ export function useUploadKybDocument() {
 
 export function useDeleteKybDocument() {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationOnce({
     mutationFn: deleteKybDocument,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.kyb }),
   })
@@ -69,7 +70,7 @@ export function useDeleteKybDocument() {
 /** Bank account and plan changes answer with the whole dossier; store it as-is. */
 function useKybUpdate(mutationFn) {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationOnce({
     mutationFn,
     onSuccess: (kyb) => queryClient.setQueryData(QUERY_KEYS.kyb, kyb),
   })

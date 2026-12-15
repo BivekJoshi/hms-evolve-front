@@ -5,6 +5,8 @@ import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined'
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined'
 import MedicalServicesOutlined from '@mui/icons-material/MedicalServicesOutlined'
 import PersonalInjuryOutlined from '@mui/icons-material/PersonalInjuryOutlined'
+import PriceChangeOutlined from '@mui/icons-material/PriceChangeOutlined'
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import SpaceDashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined'
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined'
 import { MODULES } from './landing.js'
@@ -46,8 +48,10 @@ export const APP_NAV = [
       { label: 'Dashboard', to: ROUTES.DASHBOARD, icon: SpaceDashboardOutlined, requireActiveHospital: true },
       { label: 'Appointments', to: ROUTES.APPOINTMENTS, icon: EventAvailableOutlined, requireActiveHospital: true, permission: 'appointment:view' },
       { label: 'Patients', to: ROUTES.PATIENTS, icon: PersonalInjuryOutlined, requireActiveHospital: true, permission: 'patient:manage' },
+      { label: 'Bills', to: ROUTES.BILLS, icon: ReceiptLongOutlined, requireActiveHospital: true, permission: 'bill:view' },
       { label: 'Doctors', to: ROUTES.DOCTORS, icon: MedicalServicesOutlined, requireActiveHospital: true, permission: 'doctor:view' },
       { label: 'Departments', to: ROUTES.DEPARTMENTS, icon: ApartmentOutlined, requireActiveHospital: true, permission: 'department:manage' },
+      { label: 'Prices and tax', to: ROUTES.BILLING_SETUP, icon: PriceChangeOutlined, requireActiveHospital: true, permission: 'billing:setup' },
       { label: 'Staff', to: ROUTES.STAFF, icon: BadgeOutlined, requireActiveHospital: true, permission: 'staff:manage' },
       { label: 'Verification', to: ROUTES.KYB, icon: VerifiedUserOutlined },
     ],

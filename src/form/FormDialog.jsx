@@ -29,7 +29,7 @@ function validate(fields, values) {
  */
 function FormDialog({ title, text, fields, initialValues, mutation, toPayload, submitLabel, onClose, onSaved, errorAction }) {
   const [values, setValues] = useState(() =>
-    Object.fromEntries(fields.map((field) => [field.name, initialValues?.[field.name] ?? ''])),
+    Object.fromEntries(fields.map((field) => [field.name, String(initialValues?.[field.name] ?? '')])),
   )
   const [errors, setErrors] = useState({})
 

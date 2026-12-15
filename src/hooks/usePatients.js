@@ -1,6 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createPatient, listPatients, updatePatient } from '../api/patients.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { useMutationOnce } from './useMutationOnce.js'
 
 export const usePatients = (params, { enabled = true } = {}) =>
   useQuery({
@@ -12,7 +13,7 @@ export const usePatients = (params, { enabled = true } = {}) =>
 
 function usePatientChange(mutationFn) {
   const queryClient = useQueryClient()
-  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }) })
+  return useMutationOnce({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }) })
 }
 
 export const useCreatePatient = () => usePatientChange(createPatient)

@@ -9,6 +9,7 @@ import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import PaymentDialog from '../../components/billing/PaymentDialog.jsx'
 import DoctorSelect from '../../components/booking/DoctorSelect.jsx'
 import PatientPicker from '../../components/booking/PatientPicker.jsx'
 import SlotPicker from '../../components/booking/SlotPicker.jsx'
@@ -16,6 +17,7 @@ import PageHeader from '../../components/common/PageHeader.jsx'
 import { appointmentPath } from '../../constants/routes.js'
 import { useAddWalkIn, useBookAppointment } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
+import { useDoctors } from '../../hooks/useDoctors.js'
 import { tokens } from '../../theme/tokens.js'
 import { hospitalDay } from '../../utils/hospitalTime.js'
 
@@ -44,15 +46,27 @@ function BookAppointmentPage() {
   const book = useBookAppointment()
   const walkIn = useAddWalkIn()
   const save = isWalkIn ? walkIn : book
+  const [paying, setPaying] = useState(false)
+  const { data: doctors = [] } = useDoctors()
+  const doctor = doctors.find((item) => item.id === doctorId)
+  // A booking can be paid for later, on its ticket; someone here now pays first.
+  const paysNow = isWalkIn && Boolean(doctor?.consultationFee)
 
   const ready = Boolean(patient && doctorId && (isWalkIn || startsAt))
+
+  const details = { patientId: patient?.id, doctorId, reason }
+  const openTicket = ({ appointment }) => navigate(appointmentPath(appointment.id), { replace: true })
 
   const handleSubmit = (event) => {
     event.preventDefault()
     if (!ready) return
-    const details = { patientId: patient.id, doctorId, reason }
+    if (paysNow) {
+      walkIn.reset()
+      setPaying(true)
+      return
+    }
     save.mutate(isWalkIn ? details : { ...details, startsAt }, {
-      onSuccess: ({ appointment }) => navigate(appointmentPath(appointment.id), { replace: true }),
+      onSuccess: openTicket,
       onError: (error) => {
         if (error.code === 'SLOT_TAKEN') setStartsAt(null)
       },
@@ -106,12 +120,23 @@ function BookAppointmentPage() {
         </Section>
 
         <Box sx={{ p: { xs: 2.5, md: 3.5 }, borderTop: `1px solid ${tokens.line}` }}>
-          {save.isError && <Alert severity="error" sx={{ mb: 2 }}>{save.error.message}</Alert>}
+          {save.isError && !paying && <Alert severity="error" sx={{ mb: 2 }}>{save.error.message}</Alert>}
           <Button type="submit" variant="contained" size="large" disabled={!ready} loading={save.isPending}>
-            {isWalkIn ? 'Check in and give token' : 'Book appointment'}
+            {paysNow ? 'Continue to payment' : isWalkIn ? 'Check in and give token' : 'Book appointment'}
           </Button>
         </Box>
       </Paper>
+      {paying && doctor && (
+        <PaymentDialog
+          patientName={patient?.name}
+          consultation={{ doctorName: doctor.name, fee: doctor.consultationFee }}
+          mutation={walkIn}
+          toRequest={(payment) => ({ ...details, payment })}
+          submitLabel="Take payment and give token"
+          onClose={() => setPaying(false)}
+          onSaved={openTicket}
+        />
+      )}
     </Box>
   )
 }

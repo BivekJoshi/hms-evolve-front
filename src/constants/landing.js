@@ -3,6 +3,7 @@ import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined'
 import FolderSharedOutlined from '@mui/icons-material/FolderSharedOutlined'
 import MedicationOutlined from '@mui/icons-material/MedicationOutlined'
 import ScienceOutlined from '@mui/icons-material/ScienceOutlined'
+import PolicyOutlined from '@mui/icons-material/PolicyOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import { ROUTES } from './routes.js'
 
@@ -37,8 +38,15 @@ export const MODULES = [
   },
   {
     icon: ReceiptLongOutlined,
-    title: 'Billing and insurance',
-    text: 'Build bills from the services a patient used and track each insurance claim to payment.',
+    title: 'Billing',
+    text: "Take payments before the visit, add your hospital's taxes, print receipts, and close the till each day.",
+    to: ROUTES.BILLS,
+    permission: 'bill:view',
+  },
+  {
+    icon: PolicyOutlined,
+    title: 'Insurance',
+    text: 'Track each insurance claim through to payment.',
   },
 ]
 

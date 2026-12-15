@@ -14,4 +14,9 @@ export const QUERY_KEYS = {
   patients: (params) => ['patients', params],
   appointments: (params) => ['appointments', 'list', params],
   appointment: (id) => ['appointments', 'one', String(id)],
+  billingOptions: ['billing-options'],
+  bills: (params) => ['bills', 'list', params],
+  bill: (id) => ['bills', 'one', String(id)],
+  services: ['services'],
+  taxRules: ['tax-rules'],
 }

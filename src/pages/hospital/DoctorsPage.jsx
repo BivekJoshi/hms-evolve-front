@@ -8,6 +8,7 @@ import { WEEKDAYS } from '../../constants/booking.js'
 import { doctorPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useDoctors } from '../../hooks/useDoctors.js'
+import { formatMoney } from '../../utils/format.js'
 
 /** "Sun, Mon, Wed", in week order. */
 const workingDays = (hours) =>
@@ -32,6 +33,7 @@ function DoctorsPage() {
     { label: 'Department', render: (row) => row.department?.name ?? '—' },
     { label: 'Days', render: (row) => workingDays(row.hours) || <Typography color="error">No hours set, so nobody can book</Typography> },
     { label: 'Per appointment', nowrap: true, render: (row) => `${row.slotMinutes} min` },
+    { label: 'Fee before tax', nowrap: true, render: (row) => (row.consultationFee ? formatMoney(row.consultationFee) : 'Free') },
     ...(can('doctor:manage')
       ? [
           {

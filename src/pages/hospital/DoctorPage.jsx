@@ -28,6 +28,7 @@ function DoctorForm({ doctor, departments }) {
     qualification: doctor.qualification ?? '',
     registrationNo: doctor.registrationNo ?? '',
     slotMinutes: String(doctor.slotMinutes),
+    consultationFee: String(doctor.consultationFee),
   }))
   const [hours, setHours] = useState(doctor.hours)
   const save = useUpdateDoctor()
@@ -40,6 +41,7 @@ function DoctorForm({ doctor, departments }) {
     { name: 'qualification', label: 'Qualification', hint: 'For example, MBBS, MD' },
     { name: 'registrationNo', label: 'Council registration number' },
     { name: 'slotMinutes', label: 'Minutes per appointment', type: 'number', min: 5 },
+    { name: 'consultationFee', label: 'Consultation fee (NPR)', type: 'number', min: 0, step: 0.01, hint: 'Before tax. 0 means free: no payment before check-in' },
   ]
 
   const handleSubmit = (event) => {

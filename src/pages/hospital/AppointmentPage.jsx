@@ -1,20 +1,25 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link as RouterLink, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
+import CheckInPayment from '../../components/billing/CheckInPayment.jsx'
+import PaymentDialog from '../../components/billing/PaymentDialog.jsx'
 import RescheduleDialog from '../../components/booking/RescheduleDialog.jsx'
 import Ticket from '../../components/booking/Ticket.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
+import { billPath } from '../../constants/routes.js'
 import { useAppointment, useAppointmentAction } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
+import { useCreateBill } from '../../hooks/useBilling.js'
 import { tokens } from '../../theme/tokens.js'
+import { formatMoney } from '../../utils/format.js'
 import { formatDay, formatTime, hasPassed, hospitalDay } from '../../utils/hospitalTime.js'
 
 const CANCEL_FIELDS = [{ name: 'reason', label: 'Reason', full: true, hint: 'Optional' }]
@@ -22,10 +27,12 @@ const CANCEL_FIELDS = [{ name: 'reason', label: 'Reason', full: true, hint: 'Opt
 /** What can be done next, by where the appointment stands and what this person may do. */
 function Actions({ appointment }) {
   const { can } = useAuth()
-  const [dialog, setDialog] = useState(null) // 'reschedule' | 'cancel' | null
+  const [dialog, setDialog] = useState(null) // 'reschedule' | 'cancel' | 'pay' | 'pay-and-check-in' | null
+  const [notice, setNotice] = useState('')
   const action = useAppointmentAction()
   const cancel = useAppointmentAction()
-  const { id, status } = appointment
+  const pay = useCreateBill()
+  const { id, status, paymentDue, amountDue, paidBill, consultationFee } = appointment
 
   const isBooked = status === 'BOOKED'
   const isWaiting = status === 'CHECKED_IN'
@@ -34,13 +41,36 @@ function Actions({ appointment }) {
   const run = (name) => action.mutate({ id, action: name })
   const running = (name) => action.isPending && action.variables?.action === name
   const close = () => setDialog(null)
+  const closeWith = ({ message }) => {
+    close()
+    setNotice(message)
+  }
 
   return (
     <Box sx={{ display: 'grid', gap: 1.25 }}>
       {action.isSuccess && <Alert severity="success">{action.data.message}</Alert>}
+      {notice && <Alert severity="success">{notice}</Alert>}
       {action.isError && <Alert severity="error">{action.error.message}</Alert>}
 
-      {isBooked && isToday && can('appointment:check-in') && (
+      {paymentDue && (
+        <Alert severity="warning">
+          {formatMoney(amountDue)} is not paid yet. Patients pay before they are checked in.
+        </Alert>
+      )}
+      {status === 'CANCELLED' && paidBill && (
+        <Alert severity="warning">This visit was paid for. {can('bill:refund') ? 'Open the receipt to refund it.' : 'An admin or accountant can refund it.'}</Alert>
+      )}
+      {paymentDue && isToday && can('appointment:check-in') && can('bill:create') && (
+        <Button variant="contained" size="large" onClick={() => setDialog('pay-and-check-in')}>
+          Take payment and check in
+        </Button>
+      )}
+      {paymentDue && can('bill:create') && (
+        <Button variant="outlined" color="inherit" size="large" onClick={() => setDialog('pay')}>
+          Take payment only
+        </Button>
+      )}
+      {isBooked && !paymentDue && isToday && can('appointment:check-in') && (
         <Button variant="contained" size="large" onClick={() => run('check-in')} loading={running('check-in')}>
           Check in and give token
         </Button>
@@ -58,6 +88,11 @@ function Actions({ appointment }) {
       <Button variant="outlined" color="inherit" size="large" startIcon={<PrintOutlined />} onClick={() => window.print()}>
         Print ticket
       </Button>
+      {paidBill && can('bill:view') && (
+        <Button variant="outlined" color="inherit" component={RouterLink} to={billPath(paidBill.id)}>
+          Open receipt
+        </Button>
+      )}
       {isBooked && can('appointment:book') && (
         <Button variant="outlined" color="inherit" onClick={() => setDialog('reschedule')}>
           Reschedule
@@ -74,6 +109,18 @@ function Actions({ appointment }) {
         </Button>
       )}
 
+      {dialog === 'pay-and-check-in' && <CheckInPayment appointment={appointment} onClose={close} onSaved={closeWith} />}
+      {dialog === 'pay' && (
+        <PaymentDialog
+          patientName={appointment.patient.name}
+          consultation={{ doctorName: appointment.doctor.name, fee: consultationFee }}
+          mutation={pay}
+          toRequest={(payment) => ({ ...payment, appointmentId: id })}
+          submitLabel="Take payment"
+          onClose={close}
+          onSaved={closeWith}
+        />
+      )}
       {dialog === 'reschedule' && <RescheduleDialog appointment={appointment} onClose={close} onSaved={close} />}
       {dialog === 'cancel' && (
         <FormDialog

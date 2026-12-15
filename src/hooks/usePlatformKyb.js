@@ -1,6 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { approveKyb, getKybReview, listKybQueue, rejectKyb } from '../api/platform.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { useMutationOnce } from './useMutationOnce.js'
 
 export const useKybQueue = (status) =>
   useQuery({
@@ -16,7 +17,7 @@ export const useKybReview = (hospitalId) =>
 /** After a decision: show the new state, and refresh every queue tab. */
 function useDecision(mutationFn) {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationOnce({
     mutationFn,
     onSuccess: (data) => {
       queryClient.setQueryData(QUERY_KEYS.kybReview(data.kyb.hospitalId), data.kyb)

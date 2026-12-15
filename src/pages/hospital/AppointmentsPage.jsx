@@ -8,6 +8,7 @@ import Tabs from '@mui/material/Tabs'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
+import CheckInPayment from '../../components/billing/CheckInPayment.jsx'
 import DoctorSelect from '../../components/booking/DoctorSelect.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
@@ -16,6 +17,7 @@ import { APPOINTMENT_STATUS } from '../../constants/booking.js'
 import { appointmentPath, ROUTES } from '../../constants/routes.js'
 import { useAppointmentAction, useAppointments, useFindTicket } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
+import { formatMoney } from '../../utils/format.js'
 import { formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 
 const ALL = 'ALL'
@@ -57,6 +59,8 @@ function AppointmentsPage() {
   const { user, can } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const action = useAppointmentAction()
+  const [paying, setPaying] = useState(null) // the appointment being paid for
+  const [notice, setNotice] = useState('')
 
   const day = searchParams.get('day') ?? hospitalDay()
   const doctorId = Number(searchParams.get('doctor')) || ''
@@ -93,6 +97,14 @@ function AppointmentsPage() {
     { label: 'Doctor', render: (row) => row.doctor.name },
     { label: 'Status', render: (row) => <StatusChip status={row.status} meta={APPOINTMENT_STATUS} /> },
     {
+      label: 'Fee',
+      nowrap: true,
+      render: (row) => {
+        if (row.paidBill) return 'Paid'
+        return row.paymentDue ? <Typography color="error">{formatMoney(row.amountDue)} due</Typography> : '—'
+      },
+    },
+    {
       label: 'Actions',
       align: 'right',
       nowrap: true,
@@ -101,8 +113,13 @@ function AppointmentsPage() {
         return (
           <Box sx={{ display: 'inline-flex', gap: 1 }}>
             {row.status === 'BOOKED' && day === hospitalDay() && can('appointment:check-in') && (
-              <Button size="small" variant="contained" loading={busy} onClick={() => action.mutate({ id: row.id, action: 'check-in' })}>
-                Check in
+              <Button
+                size="small"
+                variant="contained"
+                loading={busy}
+                onClick={() => (row.paymentDue ? setPaying(row) : action.mutate({ id: row.id, action: 'check-in' }))}
+              >
+                {row.paymentDue ? 'Pay and check in' : 'Check in'}
               </Button>
             )}
             {row.status === 'CHECKED_IN' && can('appointment:complete') && (
@@ -135,6 +152,18 @@ function AppointmentsPage() {
       {can('appointment:check-in') && <TicketLookup />}
       {action.isSuccess && <Alert severity="success" sx={{ mb: 2 }} onClose={action.reset}>{action.data.message}</Alert>}
       {action.isError && <Alert severity="error" sx={{ mb: 2 }} onClose={action.reset}>{action.error.message}</Alert>}
+
+      {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {paying && (
+        <CheckInPayment
+          appointment={paying}
+          onClose={() => setPaying(null)}
+          onSaved={({ message }) => {
+            setPaying(null)
+            setNotice(message)
+          }}
+        />
+      )}
 
       <DataTable
         query={query}

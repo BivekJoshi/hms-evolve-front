@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { addTimeOff, getDoctor, listDoctors, listSlots, removeTimeOff, updateDoctor } from '../api/doctors.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { useMutationOnce } from './useMutationOnce.js'
 
 /** Changes rarely and is used on several pages, so one request serves them all for a while. */
 export const useDoctors = ({ enabled = true } = {}) =>
@@ -22,7 +23,7 @@ export const useSlots = ({ doctorId, day }) =>
 /** Every change answers with the whole doctor, so the page needs no second request. */
 function useDoctorChange(mutationFn) {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationOnce({
     mutationFn,
     onSuccess: ({ doctor }) => {
       queryClient.setQueryData(QUERY_KEYS.doctor(doctor.id), doctor)

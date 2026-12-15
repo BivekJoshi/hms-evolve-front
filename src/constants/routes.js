@@ -14,6 +14,9 @@ export const ROUTES = {
   DOCTORS: '/doctors',
   DOCTOR: '/doctors/:doctorId',
   DEPARTMENTS: '/departments',
+  BILLS: '/bills',
+  BILL: '/bills/:billId',
+  BILLING_SETUP: '/billing-setup',
   STAFF: '/staff',
   ADMIN_KYB: '/admin/kyb',
   ADMIN_KYB_REVIEW: '/admin/kyb/:hospitalId',
@@ -21,6 +24,8 @@ export const ROUTES = {
 }
 
 export const appointmentPath = (id) => `/appointments/${id}`
+
+export const billPath = (id) => `/bills/${id}`
 
 export const doctorPath = (id) => `/doctors/${id}`
 

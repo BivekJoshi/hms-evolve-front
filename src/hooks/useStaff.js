@@ -1,7 +1,8 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createDepartment, listDepartments, updateDepartment } from '../api/departments.js'
 import { createStaff, listStaff, updateStaff } from '../api/staff.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { useMutationOnce } from './useMutationOnce.js'
 
 /** Staff accounts and departments: what the hospital admin sets up. */
 
@@ -13,7 +14,7 @@ export const useDepartments = () => useQuery({ queryKey: QUERY_KEYS.departments,
 /** Names, roles and departments also show on the doctor list, so that is marked out of date too. */
 function useSetupChange(mutationFn, key) {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useMutationOnce({
     mutationFn,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [key] })
