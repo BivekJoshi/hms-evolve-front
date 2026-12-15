@@ -1,12 +1,16 @@
 import { Link as RouterLink } from 'react-router'
+import Alert from '@mui/material/Alert'
 import Link from '@mui/material/Link'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import LoginForm from '../form/LoginForm.jsx'
 import { ROUTES } from '../constants/routes.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { tokens } from '../theme/tokens.js'
 
 function LoginPage() {
+  const { notice } = useAuth()
+
   return (
     <>
       <Paper variant="outlined" sx={{ p: { xs: 3, sm: 4 }, borderColor: tokens.line, borderRadius: 3 }}>
@@ -16,7 +20,13 @@ function LoginPage() {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
           For hospital staff and platform administrators.
         </Typography>
+        {notice && <Alert severity="info" sx={{ mb: 3 }}>{notice}</Alert>}
         <LoginForm />
+        <Typography variant="body2" sx={{ mt: 2, textAlign: 'center' }}>
+          <Link component={RouterLink} to={ROUTES.FORGOT_PASSWORD} underline="hover">
+            Forgot your password?
+          </Link>
+        </Typography>
       </Paper>
       <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }}>
         New to HMS Evolve?{' '}

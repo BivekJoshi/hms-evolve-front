@@ -1,0 +1,51 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { actOnAppointment, addWalkIn, bookAppointment, findByTicket, getAppointment, listAppointments } from '../api/appointments.js'
+import { QUERY_KEYS } from '../constants/queryKeys.js'
+
+/** `live` keeps today's list current while it is on screen: patients arrive at other desks. */
+export const useAppointments = (params, { live = false } = {}) =>
+  useQuery({
+    queryKey: QUERY_KEYS.appointments(params),
+    queryFn: () => listAppointments(params),
+    placeholderData: keepPreviousData,
+    refetchInterval: live ? 60 * 1000 : false, // pauses while the tab is hidden
+  })
+
+export const useAppointment = (id) => useQuery({ queryKey: QUERY_KEYS.appointment(id), queryFn: () => getAppointment(id) })
+
+/**
+ * Every booking action answers with the whole appointment. Keep it for the ticket
+ * page, which then opens without a request, and mark the lists out of date. A
+ * refusal means what we showed was old, so that is read again, free times
+ * included. (After a success they aren't: they are read afresh whenever shown.)
+ */
+function useAppointmentChange(mutationFn) {
+  const queryClient = useQueryClient()
+  const refreshLists = () => queryClient.invalidateQueries({ queryKey: ['appointments', 'list'] })
+  return useMutation({
+    mutationFn,
+    onSuccess: ({ appointment }) => {
+      queryClient.setQueryData(QUERY_KEYS.appointment(appointment.id), appointment)
+      refreshLists()
+    },
+    onError: (error, variables) => {
+      if (error.status !== 409) return
+      refreshLists()
+      queryClient.invalidateQueries({ queryKey: ['slots'] })
+      if (variables.id) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointment(variables.id) })
+    },
+  })
+}
+
+export const useBookAppointment = () => useAppointmentChange(bookAppointment)
+export const useAddWalkIn = () => useAppointmentChange(addWalkIn)
+export const useAppointmentAction = () => useAppointmentChange(actOnAppointment)
+
+/** Looking a ticket up changes nothing; it only fills the ticket page. */
+export function useFindTicket() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: findByTicket,
+    onSuccess: ({ appointment }) => queryClient.setQueryData(QUERY_KEYS.appointment(appointment.id), appointment),
+  })
+}

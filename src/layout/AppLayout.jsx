@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Drawer from '@mui/material/Drawer'
 import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
+import PageLoader from '../components/common/PageLoader.jsx'
 import { tokens } from '../theme/tokens.js'
 import AppSidebar from './AppSidebar.jsx'
 import AppTopBar from './AppTopBar.jsx'
@@ -92,6 +93,7 @@ function AppLayout() {
             width,
             flexShrink: 0,
             transition: widthTransition,
+            '@media print': { display: 'none' },
             '& .MuiDrawer-paper': {
               width,
               boxSizing: 'border-box',
@@ -120,10 +122,13 @@ function AppLayout() {
           component="main"
           id="main-content"
           tabIndex={-1}
-          sx={{ flex: 1, py: { xs: 3, md: 5 }, outline: 'none' }}
+          sx={{ flex: 1, py: { xs: 3, md: 5 }, outline: 'none', '@media print': { p: 0 } }}
         >
           <Container maxWidth="lg">
-            <Outlet />
+            {/* Pages load when first opened; the menu stays while they do. */}
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </Container>
         </Box>
       </Box>

@@ -231,8 +231,8 @@ function NavSection({ section, collapsed, onNavigate }) {
  * where `onNavigate` closes the drawer once a link is chosen.
  */
 function AppSidebar({ collapsed = false, onNavigate }) {
-  const { user, hospital } = useAuth()
-  const sections = getAppNavigation({ user, hospital })
+  const { user, hospital, can } = useAuth()
+  const sections = getAppNavigation({ user, hospital, can })
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

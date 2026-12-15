@@ -6,12 +6,13 @@ export const login = (payload) => client.post('/auth/login', payload)
 
 export const logout = () => client.post('/auth/logout')
 
-/** The current session, or null when nobody is signed in. */
-export async function checkAuth() {
-  try {
-    return await client.get('/auth/check-auth')
-  } catch (error) {
-    if (error.status === 401) return null
-    throw error
-  }
-}
+/** The signed-in user, their hospital and their permissions. Rejects with a 401 when nobody is signed in. */
+export const checkAuth = () => client.get('/auth/check-auth')
+
+export const updateProfile = (values) => client.patch('/auth/me', values)
+
+export const changePassword = (values) => client.post('/auth/change-password', values)
+
+export const forgotPassword = (email) => client.post('/auth/forgot-password', { email })
+
+export const resetPassword = (values) => client.post('/auth/reset-password', values)

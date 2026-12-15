@@ -2,6 +2,9 @@ import Box from '@mui/material/Box'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 
+/** Date inputs always show something, so their label must stay out of the way. */
+const isDate = (field) => field.type === 'date' || field.type === 'datetime-local'
+
 /** Number inputs are whole numbers from 1 unless the field sets `min` / `step`. */
 function numberInputProps(field) {
   const step = field.step ?? 1
@@ -9,9 +12,10 @@ function numberInputProps(field) {
 }
 
 /**
- * Renders fields from config (constants/kyb.js, constants/plans.js): text,
- * email, tel, number or select, two to a row on wider screens. `full` fields
- * span the row; `multiline` text fields grow from `minRows`.
+ * Renders fields from config (constants/kyb.js, plans.js, booking.js): text,
+ * email, tel, number, date, datetime-local, password or select, two to a row on
+ * wider screens. `full` fields span the row; `multiline` text fields grow from
+ * `minRows`.
  */
 function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false }) {
   return (
@@ -27,6 +31,8 @@ function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false
             label={field.label}
             required={field.required}
             disabled={disabled}
+            // Set for someone else: the browser must not fill in this person's own.
+            autoComplete={field.type === 'password' ? 'new-password' : undefined}
             select={isSelect}
             multiline={field.multiline}
             minRows={field.multiline ? field.minRows : undefined}
@@ -39,6 +45,7 @@ function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false
             sx={{ gridColumn: field.full ? '1 / -1' : 'auto' }}
             slotProps={{
               htmlInput: field.type === 'number' ? numberInputProps(field) : undefined,
+              inputLabel: isDate(field) ? { shrink: true } : undefined,
             }}
           >
             {isSelect &&

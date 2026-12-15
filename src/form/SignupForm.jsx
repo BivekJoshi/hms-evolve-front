@@ -4,6 +4,8 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import NewPasswordFields from './NewPasswordFields.jsx'
+import { newPasswordErrors } from '../helper/password.js'
 import { useSignup } from '../hooks/useAuth.js'
 import { EMAIL_PATTERN } from '../utils/format.js'
 
@@ -17,12 +19,10 @@ const EMPTY = {
 }
 
 function validate(values) {
-  const errors = {}
+  const errors = newPasswordErrors(values)
   if (!values.hospitalName.trim()) errors.hospitalName = 'Enter the hospital name'
   if (!values.name.trim()) errors.name = 'Enter your full name'
   if (!EMAIL_PATTERN.test(values.email.trim())) errors.email = 'Enter a valid email address'
-  if (values.password.length < 8) errors.password = 'Use at least 8 characters'
-  if (values.confirmPassword !== values.password) errors.confirmPassword = 'The passwords do not match'
   return errors
 }
 
@@ -67,7 +67,7 @@ function SignupForm() {
       value={values[name]}
       onChange={handleChange}
       error={Boolean(errors[name])}
-      helperText={errors[name] || props.hint}
+      helperText={errors[name]}
       fullWidth
       {...props}
     />
@@ -87,19 +87,7 @@ function SignupForm() {
       <SectionLabel>Your account</SectionLabel>
       {field('name', { label: 'Full name', required: true, autoComplete: 'name' })}
       {field('email', { label: 'Work email', type: 'email', required: true, autoComplete: 'email' })}
-      {field('password', {
-        label: 'Password',
-        type: 'password',
-        required: true,
-        autoComplete: 'new-password',
-        hint: 'At least 8 characters',
-      })}
-      {field('confirmPassword', {
-        label: 'Confirm password',
-        type: 'password',
-        required: true,
-        autoComplete: 'new-password',
-      })}
+      <NewPasswordFields label="Password" values={values} errors={errors} onChange={handleChange} />
 
       {signup.isError && <Alert severity="error">{signup.error.message}</Alert>}
       <Button type="submit" variant="contained" size="large" fullWidth loading={signup.isPending}>

@@ -1,5 +1,7 @@
+import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
@@ -8,12 +10,14 @@ import StatusChip from '../components/common/StatusChip.jsx'
 import { HOSPITAL_STATUS } from '../constants/kyb.js'
 import { MODULES } from '../constants/landing.js'
 import { BILLING_CYCLES } from '../constants/plans.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { useHospitalOverview } from '../hooks/useKyb.js'
 import { tokens } from '../theme/tokens.js'
 import { formatDate } from '../utils/format.js'
 
 /** Home for a verified hospital. The modules arrive here as they are built. */
 function DashboardPage() {
+  const { can } = useAuth()
   const { data, isPending, error } = useHospitalOverview()
 
   if (isPending) return <PageLoader />
@@ -49,11 +53,16 @@ function DashboardPage() {
           Your hospital is set up. Each module opens here as it is released.
         </Typography>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2 }}>
-          {MODULES.map(({ icon: Icon, title, text }) => (
+          {MODULES.map(({ icon: Icon, title, text, to, permission }) => (
             <Box key={title} sx={{ p: 2.5, border: `1px solid ${tokens.line}`, borderRadius: 2 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
                 <Icon sx={{ color: 'primary.main' }} aria-hidden />
-                <Chip size="small" label="Coming soon" variant="outlined" />
+                {!to && <Chip size="small" label="Coming soon" variant="outlined" />}
+                {to && can(permission) && (
+                  <Button size="small" variant="outlined" component={RouterLink} to={to} aria-label={`Open ${title}`}>
+                    Open
+                  </Button>
+                )}
               </Box>
               <Typography variant="h3" sx={{ mb: 0.5 }}>
                 {title}

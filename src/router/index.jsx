@@ -2,11 +2,14 @@ import { createBrowserRouter } from 'react-router'
 import AppLayout from '../layout/AppLayout.jsx'
 import AuthLayout from '../layout/AuthLayout.jsx'
 import MainLayout from '../layout/MainLayout.jsx'
+import AccountPage from '../pages/AccountPage.jsx'
 import DashboardPage from '../pages/DashboardPage.jsx'
+import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx'
 import KybPage from '../pages/KybPage.jsx'
 import LandingPage from '../pages/LandingPage.jsx'
 import LoginPage from '../pages/LoginPage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
+import ResetPasswordPage from '../pages/ResetPasswordPage.jsx'
 import SignupPage from '../pages/SignupPage.jsx'
 import KybQueuePage from '../pages/admin/KybQueuePage.jsx'
 import KybReviewPage from '../pages/admin/KybReviewPage.jsx'
@@ -14,7 +17,17 @@ import PlansPage from '../pages/admin/PlansPage.jsx'
 import GuestRoute from './GuestRoute.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
 import RouteErrorBoundary from './RouteErrorBoundary.jsx'
-import { HOSPITAL_ROLES, PLATFORM_ROLES } from '../constants/roles.js'
+import {
+  AppointmentPage,
+  AppointmentsPage,
+  BookAppointmentPage,
+  DepartmentsPage,
+  DoctorPage,
+  DoctorsPage,
+  PatientsPage,
+  StaffPage,
+} from './lazyPages.js'
+import { HOSPITAL_ROLES } from '../constants/roles.js'
 import { ROUTES } from '../constants/routes.js'
 
 // Public pages: navbar + footer
@@ -27,10 +40,39 @@ const publicPages = [
 const authPages = [
   { path: ROUTES.LOGIN, element: <LoginPage /> },
   { path: ROUTES.SIGNUP, element: <SignupPage /> },
+  { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
+]
+
+// Opened from an email, possibly in a browser where someone is signed in.
+const emailedPages = [{ path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> }]
+
+/** A page of a verified hospital, for people with this permission. */
+const hospitalPage = (path, Page, permission, handle) => ({
+  path,
+  handle,
+  element: (
+    <ProtectedRoute requireActiveHospital permission={permission}>
+      <Page />
+    </ProtectedRoute>
+  ),
+})
+
+const appointmentsCrumb = { label: 'Appointments', to: ROUTES.APPOINTMENTS }
+
+const hospitalPages = [
+  hospitalPage(ROUTES.APPOINTMENTS, AppointmentsPage, 'appointment:view', { title: 'Appointments' }),
+  hospitalPage(ROUTES.NEW_APPOINTMENT, BookAppointmentPage, 'appointment:book', { title: 'New', parent: appointmentsCrumb }),
+  hospitalPage(ROUTES.APPOINTMENT, AppointmentPage, 'appointment:view', { title: 'Ticket', parent: appointmentsCrumb }),
+  hospitalPage(ROUTES.PATIENTS, PatientsPage, 'patient:manage', { title: 'Patients' }),
+  hospitalPage(ROUTES.DOCTORS, DoctorsPage, 'doctor:view', { title: 'Doctors' }),
+  hospitalPage(ROUTES.DOCTOR, DoctorPage, 'doctor:manage', { title: 'Edit', parent: { label: 'Doctors', to: ROUTES.DOCTORS } }),
+  hospitalPage(ROUTES.DEPARTMENTS, DepartmentsPage, 'department:manage', { title: 'Departments' }),
+  hospitalPage(ROUTES.STAFF, StaffPage, 'staff:manage', { title: 'Staff' }),
 ]
 
 // The signed-in app. Each page's `handle.title` names it in the top bar.
 const appPages = [
+  { path: ROUTES.ACCOUNT, handle: { title: 'Your account' }, element: <AccountPage /> },
   {
     path: ROUTES.KYB,
     handle: { title: 'Verification' },
@@ -53,7 +95,7 @@ const appPages = [
     path: ROUTES.ADMIN_KYB,
     handle: { title: 'Verifications' },
     element: (
-      <ProtectedRoute roles={PLATFORM_ROLES}>
+      <ProtectedRoute permission="verification:review">
         <KybQueuePage />
       </ProtectedRoute>
     ),
@@ -62,7 +104,7 @@ const appPages = [
     path: ROUTES.ADMIN_KYB_REVIEW,
     handle: { title: 'Review', parent: { label: 'Verifications', to: ROUTES.ADMIN_KYB } },
     element: (
-      <ProtectedRoute roles={PLATFORM_ROLES}>
+      <ProtectedRoute permission="verification:review">
         <KybReviewPage />
       </ProtectedRoute>
     ),
@@ -71,7 +113,7 @@ const appPages = [
     path: ROUTES.ADMIN_PLANS,
     handle: { title: 'Plans' },
     element: (
-      <ProtectedRoute roles={PLATFORM_ROLES}>
+      <ProtectedRoute permission="plan:manage">
         <PlansPage />
       </ProtectedRoute>
     ),
@@ -92,13 +134,14 @@ const router = createBrowserRouter([
         element: <GuestRoute />,
         children: [{ element: <AuthLayout />, children: insideErrorBoundary(authPages) }],
       },
+      { element: <AuthLayout />, children: insideErrorBoundary(emailedPages) },
       {
         element: (
           <ProtectedRoute>
             <AppLayout />
           </ProtectedRoute>
         ),
-        children: insideErrorBoundary(appPages),
+        children: insideErrorBoundary([...appPages, ...hospitalPages]),
       },
     ],
   },

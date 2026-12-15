@@ -1,10 +1,11 @@
 import { APP_NAV } from '../constants/navigation.js'
 
-/** The sidebar sections this user can see: by role, and by whether their hospital is verified. */
-export function getAppNavigation({ user, hospital }) {
+/** The sidebar sections this user can see: by role, permission, and whether their hospital is verified. */
+export function getAppNavigation({ user, hospital, can }) {
   if (!user) return []
   const isActiveHospital = hospital?.status === 'ACTIVE'
-  const allowed = (entry) => !entry.requireActiveHospital || isActiveHospital
+  const allowed = (entry) =>
+    (!entry.requireActiveHospital || isActiveHospital) && (!entry.permission || can(entry.permission))
 
   return APP_NAV.filter((section) => section.roles.includes(user.role) && allowed(section))
     .map((section) => ({ ...section, items: section.items.filter(allowed) }))

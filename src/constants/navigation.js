@@ -1,5 +1,10 @@
+import ApartmentOutlined from '@mui/icons-material/ApartmentOutlined'
+import BadgeOutlined from '@mui/icons-material/BadgeOutlined'
 import CardMembershipOutlined from '@mui/icons-material/CardMembershipOutlined'
+import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined'
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined'
+import MedicalServicesOutlined from '@mui/icons-material/MedicalServicesOutlined'
+import PersonalInjuryOutlined from '@mui/icons-material/PersonalInjuryOutlined'
 import SpaceDashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined'
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined'
 import { MODULES } from './landing.js'
@@ -20,9 +25,9 @@ export const FOOTER_LINKS = [
 ]
 
 /**
- * The signed-in app's sidebar. `roles` and `requireActiveHospital` mirror the
- * guards on each route in router/index.jsx, so nobody is shown a link that
- * would only bounce them elsewhere. Items with `soon` have no page yet; a
+ * The signed-in app's sidebar. `roles`, `permission` and `requireActiveHospital`
+ * mirror the guards on each route in router/index.jsx, so nobody is shown a link
+ * that would only bounce them elsewhere. Items with `soon` have no page yet; a
  * section's `note` is shown beside its label.
  */
 export const APP_NAV = [
@@ -30,8 +35,8 @@ export const APP_NAV = [
     label: 'Platform',
     roles: PLATFORM_ROLES,
     items: [
-      { label: 'Verifications', to: ROUTES.ADMIN_KYB, icon: FactCheckOutlined },
-      { label: 'Plans', to: ROUTES.ADMIN_PLANS, icon: CardMembershipOutlined },
+      { label: 'Verifications', to: ROUTES.ADMIN_KYB, icon: FactCheckOutlined, permission: 'verification:review' },
+      { label: 'Plans', to: ROUTES.ADMIN_PLANS, icon: CardMembershipOutlined, permission: 'plan:manage' },
     ],
   },
   {
@@ -39,6 +44,11 @@ export const APP_NAV = [
     roles: HOSPITAL_ROLES,
     items: [
       { label: 'Dashboard', to: ROUTES.DASHBOARD, icon: SpaceDashboardOutlined, requireActiveHospital: true },
+      { label: 'Appointments', to: ROUTES.APPOINTMENTS, icon: EventAvailableOutlined, requireActiveHospital: true, permission: 'appointment:view' },
+      { label: 'Patients', to: ROUTES.PATIENTS, icon: PersonalInjuryOutlined, requireActiveHospital: true, permission: 'patient:manage' },
+      { label: 'Doctors', to: ROUTES.DOCTORS, icon: MedicalServicesOutlined, requireActiveHospital: true, permission: 'doctor:view' },
+      { label: 'Departments', to: ROUTES.DEPARTMENTS, icon: ApartmentOutlined, requireActiveHospital: true, permission: 'department:manage' },
+      { label: 'Staff', to: ROUTES.STAFF, icon: BadgeOutlined, requireActiveHospital: true, permission: 'staff:manage' },
       { label: 'Verification', to: ROUTES.KYB, icon: VerifiedUserOutlined },
     ],
   },
@@ -47,6 +57,6 @@ export const APP_NAV = [
     note: 'Coming soon',
     roles: HOSPITAL_ROLES,
     requireActiveHospital: true,
-    items: MODULES.map(({ title, icon }) => ({ label: title, icon, soon: true })),
+    items: MODULES.filter((module) => !module.to).map(({ title, icon }) => ({ label: title, icon, soon: true })),
   },
 ]

@@ -4,7 +4,9 @@ import FolderSharedOutlined from '@mui/icons-material/FolderSharedOutlined'
 import MedicationOutlined from '@mui/icons-material/MedicationOutlined'
 import ScienceOutlined from '@mui/icons-material/ScienceOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
+import { ROUTES } from './routes.js'
 
+/** `to` and `permission` are set once a module is built: the app then links to it instead of "coming soon". */
 export const MODULES = [
   {
     icon: KingBedOutlined,
@@ -14,7 +16,9 @@ export const MODULES = [
   {
     icon: EventAvailableOutlined,
     title: 'Appointments',
-    text: 'Book outpatient visits by doctor and department, with reminders sent to patients.',
+    text: 'Book outpatient visits by doctor, print a ticket, and run the queue by token number.',
+    to: ROUTES.APPOINTMENTS,
+    permission: 'appointment:view',
   },
   {
     icon: FolderSharedOutlined,

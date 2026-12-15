@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
+import FormFieldGrid from './FormFieldGrid.jsx'
+import { EMAIL_PATTERN } from '../utils/format.js'
+
+function validate(fields, values) {
+  const errors = {}
+  for (const { name, label, type, required, minLength } of fields) {
+    const value = values[name].trim()
+    if (required && !value) errors[name] = `${label} is required`
+    else if (value && type === 'email' && !EMAIL_PATTERN.test(value)) errors[name] = 'Enter a valid email address'
+    else if (value && minLength && value.length < minLength) errors[name] = `Use at least ${minLength} characters`
+  }
+  return errors
+}
+
+/**
+ * A short form in a dialog, described by `fields` (FormFieldGrid). Render it only
+ * while open, so it starts fresh. `mutation` saves it; `toPayload(values)` shapes
+ * the request; `onSaved(response)` runs once the server has accepted it.
+ * `errorAction(error)` may offer a way on from a refusal.
+ */
+function FormDialog({ title, text, fields, initialValues, mutation, toPayload, submitLabel, onClose, onSaved, errorAction }) {
+  const [values, setValues] = useState(() =>
+    Object.fromEntries(fields.map((field) => [field.name, initialValues?.[field.name] ?? ''])),
+  )
+  const [errors, setErrors] = useState({})
+
+  const handleChange = (name, value) => {
+    setValues((current) => ({ ...current, [name]: value }))
+    setErrors((current) => ({ ...current, [name]: undefined }))
+  }
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    // React passes events up to the component that opened the dialog: without this,
+    // saving here would also submit a form the dialog was opened from.
+    event.stopPropagation()
+    const nextErrors = validate(fields, values)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length) return
+    mutation.mutate(toPayload ? toPayload(values) : values, { onSuccess: onSaved })
+  }
+
+  return (
+    <Dialog open onClose={mutation.isPending ? undefined : onClose} maxWidth="sm" fullWidth>
+      <Box component="form" noValidate onSubmit={handleSubmit}>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogContent>
+          {text && <DialogContentText sx={{ mb: 2 }}>{text}</DialogContentText>}
+          <Box sx={{ pt: 1 }}>
+            <FormFieldGrid fields={fields} values={values} errors={errors} onChange={handleChange} disabled={mutation.isPending} />
+          </Box>
+          {mutation.isError && (
+            <Alert severity="error" sx={{ mt: 2 }} action={errorAction?.(mutation.error)}>
+              {mutation.error.message}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button color="inherit" onClick={onClose} disabled={mutation.isPending}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="contained" loading={mutation.isPending}>
+            {submitLabel}
+          </Button>
+        </DialogActions>
+      </Box>
+    </Dialog>
+  )
+}
+
+export default FormDialog

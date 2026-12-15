@@ -1,0 +1,19 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createPatient, listPatients, updatePatient } from '../api/patients.js'
+import { QUERY_KEYS } from '../constants/queryKeys.js'
+
+export const usePatients = (params, { enabled = true } = {}) =>
+  useQuery({
+    queryKey: QUERY_KEYS.patients(params),
+    queryFn: () => listPatients(params),
+    placeholderData: keepPreviousData,
+    enabled,
+  })
+
+function usePatientChange(mutationFn) {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }) })
+}
+
+export const useCreatePatient = () => usePatientChange(createPatient)
+export const useUpdatePatient = () => usePatientChange(updatePatient)

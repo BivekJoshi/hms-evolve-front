@@ -14,8 +14,8 @@ import { useKyb } from '../hooks/useKyb.js'
 import { tokens } from '../theme/tokens.js'
 
 function KybPage() {
-  const { user, hospital } = useAuth()
-  const isAdmin = user.role === 'ADMIN'
+  const { hospital, can } = useAuth()
+  const isAdmin = can('kyb:manage')
   const { data: kyb, isPending, error } = useKyb({ enabled: isAdmin })
 
   return (

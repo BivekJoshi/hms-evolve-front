@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import Autocomplete from '@mui/material/Autocomplete'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import TextField from '@mui/material/TextField'
+import PersonAddAltOutlined from '@mui/icons-material/PersonAddAltOutlined'
+import PatientDialog from './PatientDialog.jsx'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
+import { usePatients } from '../../hooks/usePatients.js'
+
+const describe = (patient) => [patient.name, `No. ${patient.patientNo}`, patient.phone].filter(Boolean).join(' · ')
+
+/** Find a registered patient by name, phone or number, or register a new one on the spot. */
+function PatientPicker({ value, onChange }) {
+  const [text, setText] = useState('')
+  const [registering, setRegistering] = useState(false)
+  const search = useDebouncedValue(text.trim())
+  // Once chosen, the box holds the patient's own description; there is nothing to search for.
+  const searching = search !== '' && !value
+  const { data, isFetching } = usePatients({ search, pageSize: 10 }, { enabled: searching })
+
+  return (
+    <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+      <Autocomplete
+        sx={{ flex: '1 1 320px' }}
+        value={value}
+        onChange={(event, patient) => onChange(patient)}
+        inputValue={text}
+        onInputChange={(event, next) => setText(next)}
+        options={searching ? (data?.rows ?? []) : []}
+        filterOptions={(options) => options}
+        getOptionLabel={describe}
+        getOptionKey={(patient) => patient.id}
+        isOptionEqualToValue={(a, b) => a.id === b.id}
+        loading={searching && isFetching}
+        noOptionsText={searching ? 'No patient found. Register them as new.' : 'Type a name, phone or patient number'}
+        renderInput={(params) => <TextField {...params} label="Find a patient" placeholder="Name, phone or patient number" />}
+      />
+      <Button variant="outlined" color="inherit" startIcon={<PersonAddAltOutlined />} onClick={() => setRegistering(true)}>
+        New patient
+      </Button>
+      {registering && (
+        <PatientDialog
+          onClose={() => setRegistering(false)}
+          onSaved={({ patient }) => {
+            setRegistering(false)
+            onChange(patient)
+          }}
+        />
+      )}
+    </Box>
+  )
+}
+
+export default PatientPicker

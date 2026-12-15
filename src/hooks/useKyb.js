@@ -14,8 +14,20 @@ import {
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useAuth } from './useAuth.js'
 
-export const useKyb = ({ enabled = true } = {}) =>
-  useQuery({ queryKey: QUERY_KEYS.kyb, queryFn: getKyb, enabled })
+export function useKyb({ enabled = true } = {}) {
+  const { hospital, refreshSession } = useAuth()
+  return useQuery({
+    queryKey: QUERY_KEYS.kyb,
+    queryFn: async () => {
+      const kyb = await getKyb()
+      // Reviewed since the session was read: update it first, or the dashboard
+      // the page now links to would still be locked.
+      if (hospital?.status === 'KYB_SUBMITTED' && kyb.status !== 'SUBMITTED') await refreshSession()
+      return kyb
+    },
+    enabled,
+  })
+}
 
 export function useSaveKyb() {
   const queryClient = useQueryClient()

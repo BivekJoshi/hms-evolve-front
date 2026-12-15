@@ -50,7 +50,7 @@ function AppTopBar({ isDesktop, collapsed, onToggleNav }) {
       position="sticky"
       elevation={0}
       color="inherit"
-      sx={{ bgcolor: tokens.surface, borderBottom: `1px solid ${tokens.line}` }}
+      sx={{ bgcolor: tokens.surface, borderBottom: `1px solid ${tokens.line}`, '@media print': { display: 'none' } }}
     >
       <Toolbar disableGutters sx={{ gap: 1.5, minHeight: { xs: 64 }, px: { xs: 1.5, sm: 2, md: 3 } }}>
         <IconButton edge="start" onClick={onToggleNav} aria-label={toggleLabel} sx={{ color: 'text.secondary' }}>
