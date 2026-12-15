@@ -10,7 +10,7 @@ import PatientDialog from '../../components/booking/PatientDialog.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import { GENDER_LABELS } from '../../constants/booking.js'
-import { depositPath, ROUTES } from '../../constants/routes.js'
+import { depositPath, patientInsurancePath, ROUTES } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { usePatients } from '../../hooks/usePatients.js'
@@ -44,6 +44,9 @@ function PatientsPage() {
           </Button>
           <Button size="small" variant="outlined" onClick={() => setDialog({ patient: row })}>
             Edit
+          </Button>
+          <Button size="small" color="inherit" component={RouterLink} to={patientInsurancePath(row.id)}>
+            Insurance
           </Button>
           {can('deposit:view') && (
             <Button size="small" color="inherit" component={RouterLink} to={depositPath(row.id)}>

@@ -13,6 +13,7 @@ import PriceChangeOutlined from '@mui/icons-material/PriceChangeOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import MeetingRoomOutlined from '@mui/icons-material/MeetingRoomOutlined'
 import KingBedOutlined from '@mui/icons-material/KingBedOutlined'
+import HealthAndSafetyOutlined from '@mui/icons-material/HealthAndSafetyOutlined'
 import SavingsOutlined from '@mui/icons-material/SavingsOutlined'
 import SpaceDashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined'
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined'
@@ -66,6 +67,7 @@ export const APP_NAV = [
       { label: 'Doctors', to: ROUTES.DOCTORS, icon: MedicalServicesOutlined, requireActiveHospital: true, permission: 'doctor:view' },
       { label: 'Departments', to: ROUTES.DEPARTMENTS, icon: ApartmentOutlined, requireActiveHospital: true, permission: 'department:manage' },
       { label: 'Prices and tax', to: ROUTES.BILLING_SETUP, icon: PriceChangeOutlined, requireActiveHospital: true, permission: 'billing:setup' },
+      { label: 'Insurers', to: ROUTES.INSURERS, icon: HealthAndSafetyOutlined, requireActiveHospital: true, permission: 'insurer:manage' },
       { label: 'Staff', to: ROUTES.STAFF, icon: BadgeOutlined, requireActiveHospital: true, permission: 'staff:manage' },
       { label: 'Verification', to: ROUTES.KYB, icon: VerifiedUserOutlined },
     ],

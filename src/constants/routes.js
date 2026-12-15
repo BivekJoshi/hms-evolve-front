@@ -12,6 +12,7 @@ export const ROUTES = {
   APPOINTMENT: '/appointments/:appointmentId',
   VISIT: '/appointments/:appointmentId/visit',
   PATIENTS: '/patients',
+  PATIENT_INSURANCE: '/patients/:patientId/insurance',
   DOCTORS: '/doctors',
   DOCTOR: '/doctors/:doctorId',
   DEPARTMENTS: '/departments',
@@ -31,6 +32,7 @@ export const ROUTES = {
   BILLS: '/bills',
   BILL: '/bills/:billId',
   BILLING_SETUP: '/billing-setup',
+  INSURERS: '/insurers',
   STAFF: '/staff',
   ADMIN_KYB: '/admin/kyb',
   ADMIN_KYB_REVIEW: '/admin/kyb/:hospitalId',
@@ -51,6 +53,8 @@ export const admissionPath = (id) => `/admissions/${id}`
 
 /** The pharmacy counter, for a patient on the ward. */
 export const wardSalePath = (admissionId) => `/pharmacy/sale?admission=${admissionId}`
+
+export const patientInsurancePath = (patientId) => `/patients/${patientId}/insurance`
 
 export const depositPath = (patientId) => `/deposits/${patientId}`
 
