@@ -1,7 +1,16 @@
-import { coveredBy } from './billMath.js'
+import { calculateBill, coveredBy, percentOf } from './billMath.js'
 
 /** What a payment form starts with. A deposit is there to be used, so it is, unless the desk says otherwise. */
-export const NEW_PAYMENT = { method: 'CASH', reference: '', useDeposit: true }
+export const NEW_PAYMENT = { method: 'CASH', reference: '', useDeposit: true, insuranceId: null }
+
+/**
+ * The discount that comes with the chosen insurance, if it still gives one.
+ * `insurances` are what billing-options offers for this patient.
+ */
+export function insuranceDiscount(value, insurances = [], lines) {
+  const insurance = insurances.find((item) => item.id === value.insuranceId)
+  return insurance ? percentOf(calculateBill(lines, []).subtotal, insurance.discountPercent) : 0
+}
 
 /** How much of this bill comes out of the deposit, as chosen. */
 export const depositUsed = (value, deposit, sums) => (value.useDeposit ? coveredBy(deposit, sums) : 0)
@@ -10,6 +19,7 @@ export const depositUsed = (value, deposit, sums) => (value.useDeposit ? covered
 export const toPayment = (value, deposit, sums) => {
   const fromDeposit = depositUsed(value, deposit, sums)
   return {
+    ...(value.insuranceId && { insuranceId: value.insuranceId }),
     ...(fromDeposit > 0 && { fromDeposit }),
     ...((fromDeposit === 0 || fromDeposit < sums.total) && { method: value.method, reference: value.reference.trim() }),
     expectedTotal: sums.total,

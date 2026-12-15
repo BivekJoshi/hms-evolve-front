@@ -27,7 +27,8 @@ export const INSURER_FIELDS = [
   { name: 'kind', label: 'Kind', type: 'select', options: toOptions(INSURER_KINDS), required: true, full: true },
   { name: 'claimedBy', label: 'Who claims the money', type: 'select', options: toOptions(CLAIMED_BY), required: true, full: true },
   { name: 'patientPercent', label: "Patient's share (%)", type: 'number', min: 0, step: 0.01, hint: 'Not needed when the patient claims' },
-  { name: 'phone', label: 'Phone', hint: 'Optional' },
+  { name: 'discountPercent', label: 'Discount on bills (%)', type: 'number', min: 0, step: 0.01, hint: 'The front desk can give it to patients with this insurance. Leave empty for none' },
+  { name: 'phone', label: 'Phone', full: true, hint: 'Optional' },
   { name: 'note', label: 'What the front desk must check', full: true, multiline: true, minRows: 2, hint: 'Optional. For example, the referral slip' },
 ]
 

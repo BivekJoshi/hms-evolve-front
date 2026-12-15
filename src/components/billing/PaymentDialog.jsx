@@ -12,10 +12,11 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import PatientPicker from '../booking/PatientPicker.jsx'
+import InsuranceDiscount from './InsuranceDiscount.jsx'
 import PayFields from './PayFields.jsx'
 import PageLoader from '../common/PageLoader.jsx'
 import { calculateBill, newRequestKey } from '../../helper/billMath.js'
-import { NEW_PAYMENT, toPayment } from '../../helper/payment.js'
+import { insuranceDiscount, NEW_PAYMENT, toPayment } from '../../helper/payment.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBillingOptions } from '../../hooks/useBilling.js'
 import { tokens } from '../../theme/tokens.js'
@@ -35,7 +36,9 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
   const [requestKey] = useState(newRequestKey)
   const [patient, setPatient] = useState(null)
   const options = useBillingOptions(patientId ?? patient?.id)
-  const deposit = options.isPlaceholderData ? null : options.data?.deposit
+  const own = options.isPlaceholderData ? null : options.data // the last patient's is not this one's
+  const deposit = own?.deposit
+  const insurances = own?.insurances
   const [items, setItems] = useState([]) // [{ serviceId, quantity }]
   const [discount, setDiscount] = useState('')
   const [discountReason, setDiscountReason] = useState('')
@@ -53,11 +56,12 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
     ...due,
     ...chosen.map(({ service, quantity }) => ({ kind: 'SERVICE', quantity: Number(quantity) || 0, unitPrice: service.price })),
   ]
-  const discountValue = Number(discount) || 0
+  const isInsured = Boolean(insurances?.some((item) => item.id === paidBy.insuranceId))
+  const discountValue = isInsured ? insuranceDiscount(paidBy, insurances, lines) : Number(discount) || 0
   const sums = calculateBill(lines, options.data?.taxRules ?? [], discountValue)
 
   const quantitiesOk = chosen.every(({ quantity }) => Number.isInteger(Number(quantity)) && Number(quantity) >= 1)
-  const discountOk = discountValue >= 0 && discountValue <= sums.subtotal && (discountValue === 0 || discountReason.trim() !== '')
+  const discountOk = discountValue >= 0 && discountValue <= sums.subtotal && (isInsured || discountValue === 0 || discountReason.trim() !== '')
   const ready = Boolean(options.data && !options.isPlaceholderData && lines.length && quantitiesOk && discountOk && (patientId || patient))
 
   const addService = (service) => {
@@ -75,9 +79,9 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
   const handlePay = () => {
     const payment = {
       requestKey,
-      ...toPayment(paidBy, deposit, sums),
+      ...toPayment({ ...paidBy, insuranceId: isInsured ? paidBy.insuranceId : null }, deposit, sums),
       services: chosen.map(({ serviceId, quantity }) => ({ serviceId, quantity: Number(quantity) })),
-      ...(discountValue > 0 && { discount: discountValue, discountReason: discountReason.trim() }),
+      ...(!isInsured && discountValue > 0 && { discount: discountValue, discountReason: discountReason.trim() }),
     }
     mutation.mutate(toRequest(payment, patient), { onSuccess: onSaved })
   }
@@ -137,7 +141,8 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
               <Alert severity="info">The price list is empty. An admin adds services under Prices and tax.</Alert>
             )}
 
-            {can('bill:discount') && (
+            <InsuranceDiscount insurances={insurances} value={paidBy} onChange={setPaidBy} />
+            {can('bill:discount') && !isInsured && (
               <Box sx={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: 1.5 }}>
                 <TextField type="number" label="Discount" value={discount} onChange={(event) => setDiscount(event.target.value)} error={discountValue < 0 || discountValue > sums.subtotal} slotProps={{ htmlInput: { min: 0, step: 0.01 } }} />
                 <TextField label="Reason for the discount" value={discountReason} onChange={(event) => setDiscountReason(event.target.value)} disabled={discountValue <= 0} required={discountValue > 0} />

@@ -56,7 +56,7 @@ function WardSale({ admissionId }) {
       <Box sx={{ mb: 2.5 }}>
         <AllergyAlert allergies={care.allergies} checked={care.allergiesChecked} />
       </Box>
-      <DispenseForm taxRules={options.data.taxRules} buyer={{ patientId }} deposit={options.data.deposit} stay={{ id: admissionId, ...bed }} />
+      <DispenseForm taxRules={options.data.taxRules} buyer={{ patientId }} deposit={options.data.deposit} insurances={options.data.insurances} stay={{ id: admissionId, ...bed }} />
     </>
   )
 }

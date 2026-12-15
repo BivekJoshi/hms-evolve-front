@@ -16,6 +16,7 @@ const columns = [
     ),
   },
   { label: 'Who claims', render: (row) => CLAIMED_BY_SHORT[row.claimedBy] },
+  { label: 'Discount', nowrap: true, render: (row) => (row.discountPercent ? `${row.discountPercent}%` : 'None') },
   { label: "Patient's share", nowrap: true, render: (row) => (row.patientPercent === null ? 'Pays all first' : `${row.patientPercent}%`) },
 ]
 
@@ -30,7 +31,7 @@ function InsurersPage() {
     <Box sx={{ maxWidth: 900, mx: 'auto' }}>
       <PageHeader title="Insurers" />
       <SetupList
-        description="The front desk chooses from these when it records a patient's insurance. Bills don't use them yet: patients still pay in full."
+        description="The front desk chooses from these when it records a patient's insurance. Claims are not made here yet. Until then you can set a discount for patients of each insurer."
         addLabel="Add insurer"
         query={insurers}
         create={create}

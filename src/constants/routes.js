@@ -33,6 +33,7 @@ export const ROUTES = {
   BILL: '/bills/:billId',
   BILLING_SETUP: '/billing-setup',
   INSURERS: '/insurers',
+  REPORTS: '/reports',
   STAFF: '/staff',
   ADMIN_KYB: '/admin/kyb',
   ADMIN_KYB_REVIEW: '/admin/kyb/:hospitalId',

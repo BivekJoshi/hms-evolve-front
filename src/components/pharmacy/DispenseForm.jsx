@@ -12,6 +12,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import MedicinePicker from './MedicinePicker.jsx'
+import InsuranceDiscount from '../billing/InsuranceDiscount.jsx'
 import PayFields from '../billing/PayFields.jsx'
 import Totals from '../billing/Totals.jsx'
 import Panel from '../common/Panel.jsx'
@@ -21,7 +22,7 @@ import { fullName } from '../../constants/pharmacy.js'
 import { admissionPath, billPath } from '../../constants/routes.js'
 import { describeDose } from '../../constants/visit.js'
 import { calculateBill, newRequestKey } from '../../helper/billMath.js'
-import { NEW_PAYMENT, toPayment } from '../../helper/payment.js'
+import { insuranceDiscount, NEW_PAYMENT, toPayment } from '../../helper/payment.js'
 import { useDispense } from '../../hooks/usePharmacy.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
@@ -80,10 +81,11 @@ function QuantityFields({ row, limit, askNeeded, onChange }) {
  * The counter: choose what to give, take the money, and both happen together.
  * With a `prescription` its lines come first; more can be added for anyone to buy.
  * `buyer` is sent along for a sale without one, and `children` asks for it.
- * `deposit` is what the patient has paid in advance. With `stay`, an admitted
+ * `deposit` is what the patient has paid in advance, `insurances` the discounts
+ * their insurance gives. With `stay`, an admitted
  * patient's, nothing has to be paid now: it can go on that bill.
  */
-function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = null, stay = null, children }) {
+function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = null, insurances = [], stay = null, children }) {
   const navigate = useNavigate()
   const give = useDispense()
   const [requestKey] = useState(newRequestKey)
@@ -99,15 +101,14 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
 
   const lineOf = (row) => prescription.lines.find((line) => line.id === row.prescribedId)
   const chosen = [...rows, ...extras].filter((row) => row.medicine && row.quantity !== '')
-  const sums = calculateBill(
-    chosen.map(({ medicine, quantity }) => ({
-      kind: 'MEDICINE',
-      quantity: isCount(quantity) ? Number(quantity) : 0,
-      unitPrice: medicine.price,
-      taxIncluded: medicine.pricePrinted,
-    })),
-    taxRules,
-  )
+  const lines = chosen.map(({ medicine, quantity }) => ({
+    kind: 'MEDICINE',
+    quantity: isCount(quantity) ? Number(quantity) : 0,
+    unitPrice: medicine.price,
+    taxIncluded: medicine.pricePrinted,
+  }))
+  // On a stay the discount is for the final bill.
+  const sums = calculateBill(lines, taxRules, onStay ? 0 : insuranceDiscount(payment, insurances, lines))
   const fits = chosen.every((row) => {
     const limit = row.prescribedId ? (lineOf(row).remaining ?? Infinity) : Infinity
     return isCount(row.quantity) && Number(row.quantity) <= Math.min(row.medicine.available, limit) && (!row.needed || Number(row.needed) >= Number(row.quantity))
@@ -229,6 +230,7 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
               <FormControlLabel value="false" control={<Radio />} label="Pay now" />
             </RadioGroup>
           )}
+          {!onStay && <InsuranceDiscount insurances={insurances} value={payment} onChange={setPayment} />}
           {onStay ? <Totals sums={sums} /> : <PayFields sums={sums} deposit={deposit} value={payment} onChange={setPayment} />}
           {give.isError && <Alert severity="error">{give.error.message}</Alert>}
           {matchesAllergy && (

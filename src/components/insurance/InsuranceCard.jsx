@@ -41,6 +41,7 @@ function InsuranceCard({ patientId, insurance, onEdit, onRemove }) {
         <Fact label="Valid">
           {validFrom || validUntil ? [validFrom && `from ${formatDay(validFrom)}`, validUntil && `to ${formatDay(validUntil)}`].filter(Boolean).join(' ') : 'No dates given'}
         </Fact>
+        <Fact label="Discount on bills">{insurer.discountPercent ? `${insurer.discountPercent}%` : 'None'}</Fact>
         <Fact label="Who claims the money">{CLAIMED_BY[insurer.claimedBy]}</Fact>
       </Box>
       {insurer.note && <Alert severity="info" sx={{ mt: 2 }}>{insurer.note}</Alert>}

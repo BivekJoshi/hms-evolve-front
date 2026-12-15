@@ -43,6 +43,7 @@ import {
   PharmacyPage,
   PharmacySalePage,
   PrescriptionPage,
+  ReportsPage,
   StaffPage,
   VisitPage,
 } from './lazyPages.js'
@@ -103,6 +104,7 @@ const hospitalPages = [
   hospitalPage(ROUTES.BILLS, BillsPage, 'bill:view', { title: 'Bills' }),
   hospitalPage(ROUTES.BILL, BillPage, 'bill:view', { title: 'Receipt', parent: { label: 'Bills', to: ROUTES.BILLS } }),
   hospitalPage(ROUTES.BILLING_SETUP, BillingSetupPage, 'billing:setup', { title: 'Prices and tax' }),
+  hospitalPage(ROUTES.REPORTS, ReportsPage, 'report:view', { title: 'Reports' }),
   hospitalPage(ROUTES.INSURERS, InsurersPage, 'insurer:manage', { title: 'Insurers' }),
   hospitalPage(ROUTES.DOCTORS, DoctorsPage, 'doctor:view', { title: 'Doctors' }),
   hospitalPage(ROUTES.DOCTOR, DoctorPage, 'doctor:manage', { title: 'Edit', parent: { label: 'Doctors', to: ROUTES.DOCTORS } }),

@@ -14,6 +14,7 @@ import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import MeetingRoomOutlined from '@mui/icons-material/MeetingRoomOutlined'
 import KingBedOutlined from '@mui/icons-material/KingBedOutlined'
 import HealthAndSafetyOutlined from '@mui/icons-material/HealthAndSafetyOutlined'
+import AssessmentOutlined from '@mui/icons-material/AssessmentOutlined'
 import SavingsOutlined from '@mui/icons-material/SavingsOutlined'
 import SpaceDashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined'
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined'
@@ -64,6 +65,7 @@ export const APP_NAV = [
       { label: 'Lab tests', to: ROUTES.LAB_TESTS, icon: BiotechOutlined, requireActiveHospital: true, permission: 'lab:tests' },
       { label: 'Bills', to: ROUTES.BILLS, icon: ReceiptLongOutlined, requireActiveHospital: true, permission: 'bill:view' },
       { label: 'Deposits', to: ROUTES.DEPOSITS, icon: SavingsOutlined, requireActiveHospital: true, permission: 'deposit:view' },
+      { label: 'Reports', to: ROUTES.REPORTS, icon: AssessmentOutlined, requireActiveHospital: true, permission: 'report:view' },
       { label: 'Doctors', to: ROUTES.DOCTORS, icon: MedicalServicesOutlined, requireActiveHospital: true, permission: 'doctor:view' },
       { label: 'Departments', to: ROUTES.DEPARTMENTS, icon: ApartmentOutlined, requireActiveHospital: true, permission: 'department:manage' },
       { label: 'Prices and tax', to: ROUTES.BILLING_SETUP, icon: PriceChangeOutlined, requireActiveHospital: true, permission: 'billing:setup' },

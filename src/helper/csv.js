@@ -1,0 +1,17 @@
+/** A cell as Excel expects it. Text that would start a formula is kept as text. */
+function cell(value) {
+  const text = typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value ?? '')
+  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
+}
+
+/** Save rows as a file Excel opens. `rows` are lists of cells, the headings first. */
+export function downloadCsv(fileName, rows) {
+  const text = rows.map((row) => row.map(cell).join(',')).join('\r\n')
+  // The mark at the start tells Excel the file is UTF-8, so Nepali names survive.
+  const url = URL.createObjectURL(new Blob([`\uFEFF${text}`], { type: 'text/csv;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  link.click()
+  URL.revokeObjectURL(url)
+}

@@ -27,4 +27,5 @@ export const MedicinesPage = lazy(() => import('../pages/hospital/MedicinesPage.
 export const PharmacyPage = lazy(() => import('../pages/hospital/PharmacyPage.jsx'))
 export const PharmacySalePage = lazy(() => import('../pages/hospital/PharmacySalePage.jsx'))
 export const PrescriptionPage = lazy(() => import('../pages/hospital/PrescriptionPage.jsx'))
+export const ReportsPage = lazy(() => import('../pages/hospital/ReportsPage.jsx'))
 export const StaffPage = lazy(() => import('../pages/hospital/StaffPage.jsx'))

@@ -19,6 +19,13 @@ export const formatTime = (value) => timeFormat.format(new Date(value))
 /** The hospital's day for a date input: "2026-12-15". */
 export const hospitalDay = (value = new Date()) => inputDayFormat.format(new Date(value))
 
+/** The month of "2026-12-15", or `back` months earlier, as its first and last day. */
+export function monthOf(day, back = 0) {
+  const [year, month] = day.split('-').map(Number)
+  const iso = (date) => date.toISOString().slice(0, 10)
+  return { from: iso(new Date(Date.UTC(year, month - 1 - back, 1))), to: iso(new Date(Date.UTC(year, month - back, 0))) }
+}
+
 /** Whether this moment has come. */
 export const hasPassed = (value) => new Date(value) <= new Date()
 

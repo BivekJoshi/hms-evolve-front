@@ -31,6 +31,7 @@ export const QUERY_KEYS = {
   admission: (id) => ['admissions', 'one', String(id)],
   bills: (params) => ['bills', 'list', params],
   bill: (id) => ['bills', 'one', String(id)],
+  report: (name, params) => ['reports', name, params],
   insurers: ['insurers'],
   insurance: (patientId) => ['insurance', String(patientId)],
   services: ['services'],

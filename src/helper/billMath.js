@@ -58,6 +58,9 @@ export function coveredBy(deposit, { total, medicineTotal }) {
   return toRupees(medicine + Math.min(toPaisa(deposit.TREATMENT), toPaisa(total) - medicine))
 }
 
+/** `percent` (two decimals at most) of an amount, to the paisa. */
+export const percentOf = (rupees, percent) => toRupees(Math.round((toPaisa(rupees) * Math.round(percent * 100)) / 10_000))
+
 /** `a - b`, exact to the paisa. */
 export const subtractMoney = (a, b) => toRupees(toPaisa(a) - toPaisa(b))
 

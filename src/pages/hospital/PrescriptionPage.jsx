@@ -40,7 +40,7 @@ function PrescriptionPage() {
       <Box sx={{ mb: 2.5 }}>
         <AllergyAlert allergies={prescription.allergies} checked={prescription.allergiesChecked} />
       </Box>
-      <DispenseForm key={prescription.id} prescription={prescription} taxRules={prescription.taxRules} deposit={prescription.deposit} stay={stay} />
+      <DispenseForm key={prescription.id} prescription={prescription} taxRules={prescription.taxRules} deposit={prescription.deposit} insurances={prescription.insurances} stay={stay} />
     </Box>
   )
 }
