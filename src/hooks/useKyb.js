@@ -1,0 +1,75 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  addBankAccount,
+  choosePlan,
+  deleteBankAccount,
+  deleteKybDocument,
+  getHospitalOverview,
+  getKyb,
+  saveKyb,
+  submitKyb,
+  updateBankAccount,
+  uploadKybDocument,
+} from '../api/kyb.js'
+import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { useAuth } from './useAuth.js'
+
+export const useKyb = ({ enabled = true } = {}) =>
+  useQuery({ queryKey: QUERY_KEYS.kyb, queryFn: getKyb, enabled })
+
+export function useSaveKyb() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: saveKyb,
+    onSuccess: (kyb) => queryClient.setQueryData(QUERY_KEYS.kyb, kyb),
+  })
+}
+
+export function useSubmitKyb() {
+  const queryClient = useQueryClient()
+  const { refreshSession } = useAuth()
+  return useMutation({
+    mutationFn: submitKyb,
+    onSuccess: (data) => {
+      queryClient.setQueryData(QUERY_KEYS.kyb, data.kyb)
+      // The hospital's status changed too (KYB_SUBMITTED).
+      refreshSession()
+    },
+  })
+}
+
+export function useUploadKybDocument() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: uploadKybDocument,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.kyb }),
+  })
+}
+
+export function useDeleteKybDocument() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteKybDocument,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.kyb }),
+  })
+}
+
+/** Bank account and plan changes answer with the whole dossier; store it as-is. */
+function useKybUpdate(mutationFn) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: (kyb) => queryClient.setQueryData(QUERY_KEYS.kyb, kyb),
+  })
+}
+
+export const useAddBankAccount = () => useKybUpdate(addBankAccount)
+
+export const useUpdateBankAccount = () => useKybUpdate(updateBankAccount)
+
+export const useDeleteBankAccount = () => useKybUpdate(deleteBankAccount)
+
+export const useChoosePlan = () => useKybUpdate(choosePlan)
+
+export const useHospitalOverview = () =>
+  useQuery({ queryKey: QUERY_KEYS.hospitalOverview, queryFn: getHospitalOverview })
