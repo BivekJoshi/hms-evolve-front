@@ -14,7 +14,7 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
-import { billPath } from '../../constants/routes.js'
+import { billPath, visitPath } from '../../constants/routes.js'
 import { useAppointment, useAppointmentAction } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useCreateBill } from '../../hooks/useBilling.js'
@@ -80,7 +80,14 @@ function Actions({ appointment }) {
           The patient can be checked in on {formatDay(appointment.startsAt)}.
         </Typography>
       )}
-      {isWaiting && can('appointment:complete') && (
+      {appointment.followUpOn && <Alert severity="info">The doctor asked to see this patient again on {formatDay(appointment.followUpOn)}.</Alert>}
+      {appointment.visitStarted && isWaiting && !can('consultation:write') && <Alert severity="info">The patient is with the doctor.</Alert>}
+      {can('vitals:record') && status !== 'CANCELLED' && status !== 'NO_SHOW' && (
+        <Button variant="contained" size="large" component={RouterLink} to={visitPath(id)}>
+          Open visit
+        </Button>
+      )}
+      {isWaiting && !appointment.visitStarted && !can('vitals:record') && can('appointment:complete') && (
         <Button variant="contained" size="large" onClick={() => run('complete')} loading={running('complete')}>
           Complete visit
         </Button>
@@ -103,7 +110,7 @@ function Actions({ appointment }) {
           Patient didn't come
         </Button>
       )}
-      {(isBooked || isWaiting) && can('appointment:book') && (
+      {(isBooked || isWaiting) && !appointment.visitStarted && can('appointment:book') && (
         <Button color="error" onClick={() => setDialog('cancel')}>
           Cancel appointment
         </Button>

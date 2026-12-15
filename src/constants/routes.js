@@ -10,6 +10,7 @@ export const ROUTES = {
   APPOINTMENTS: '/appointments',
   NEW_APPOINTMENT: '/appointments/new',
   APPOINTMENT: '/appointments/:appointmentId',
+  VISIT: '/appointments/:appointmentId/visit',
   PATIENTS: '/patients',
   DOCTORS: '/doctors',
   DOCTOR: '/doctors/:doctorId',
@@ -24,6 +25,8 @@ export const ROUTES = {
 }
 
 export const appointmentPath = (id) => `/appointments/${id}`
+
+export const visitPath = (id) => `/appointments/${id}/visit`
 
 export const billPath = (id) => `/bills/${id}`
 

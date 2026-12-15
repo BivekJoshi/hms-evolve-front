@@ -14,7 +14,7 @@ import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
-import { appointmentPath, ROUTES } from '../../constants/routes.js'
+import { appointmentPath, ROUTES, visitPath } from '../../constants/routes.js'
 import { useAppointmentAction, useAppointments, useFindTicket } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { formatMoney } from '../../utils/format.js'
@@ -56,7 +56,9 @@ function TicketLookup() {
 
 /** The day's appointments. The filters live in the address, so Back returns to the same list. */
 function AppointmentsPage() {
-  const { user, can } = useAuth()
+  const { can } = useAuth()
+  const isDoctor = can('consultation:write')
+  const seesVisits = can('vitals:record')
   const [searchParams, setSearchParams] = useSearchParams()
   const action = useAppointmentAction()
   const [paying, setPaying] = useState(null) // the appointment being paid for
@@ -64,8 +66,8 @@ function AppointmentsPage() {
 
   const day = searchParams.get('day') ?? hospitalDay()
   const doctorId = Number(searchParams.get('doctor')) || ''
-  // A doctor opens this to see who is waiting; the desk, to see the whole day.
-  const status = searchParams.get('status') ?? (user.role === 'DOCTOR' ? 'CHECKED_IN' : ALL)
+  // Doctors and nurses open this to see who is waiting; the desk, to see the whole day.
+  const status = searchParams.get('status') ?? (seesVisits ? 'CHECKED_IN' : ALL)
   const page = Number(searchParams.get('page')) || 1
 
   const query = useAppointments(
@@ -122,13 +124,18 @@ function AppointmentsPage() {
                 {row.paymentDue ? 'Pay and check in' : 'Check in'}
               </Button>
             )}
-            {row.status === 'CHECKED_IN' && can('appointment:complete') && (
+            {seesVisits && (row.status === 'CHECKED_IN' || (isDoctor && row.status === 'COMPLETED')) && (
+              <Button size="small" variant={row.status === 'CHECKED_IN' ? 'contained' : 'outlined'} component={RouterLink} to={visitPath(row.id)}>
+                {!isDoctor ? 'Take readings' : row.status === 'CHECKED_IN' ? 'See patient' : 'Open visit'}
+              </Button>
+            )}
+            {row.status === 'CHECKED_IN' && !seesVisits && !row.visitStarted && can('appointment:complete') && (
               <Button size="small" variant="contained" loading={busy} onClick={() => action.mutate({ id: row.id, action: 'complete' })}>
                 Complete
               </Button>
             )}
             <Button size="small" variant="outlined" component={RouterLink} to={appointmentPath(row.id)}>
-              Open
+              {seesVisits ? 'Ticket' : 'Open'}
             </Button>
           </Box>
         )

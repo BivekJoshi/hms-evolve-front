@@ -25,6 +25,8 @@ export const MODULES = [
     icon: FolderSharedOutlined,
     title: 'Patient records',
     text: 'Keep history, diagnoses, prescriptions and notes together in one record per patient.',
+    to: ROUTES.APPOINTMENTS,
+    permission: 'consultation:write',
   },
   {
     icon: MedicationOutlined,

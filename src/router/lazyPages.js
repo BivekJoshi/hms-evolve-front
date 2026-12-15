@@ -11,4 +11,5 @@ export const DepartmentsPage = lazy(() => import('../pages/hospital/DepartmentsP
 export const DoctorPage = lazy(() => import('../pages/hospital/DoctorPage.jsx'))
 export const DoctorsPage = lazy(() => import('../pages/hospital/DoctorsPage.jsx'))
 export const PatientsPage = lazy(() => import('../pages/hospital/PatientsPage.jsx'))
+export const VisitPage = lazy(() => import('../pages/hospital/VisitPage.jsx'))
 export const StaffPage = lazy(() => import('../pages/hospital/StaffPage.jsx'))

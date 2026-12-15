@@ -29,6 +29,7 @@ import {
   DoctorsPage,
   PatientsPage,
   StaffPage,
+  VisitPage,
 } from './lazyPages.js'
 import { HOSPITAL_ROLES } from '../constants/roles.js'
 import { ROUTES } from '../constants/routes.js'
@@ -66,6 +67,7 @@ const hospitalPages = [
   hospitalPage(ROUTES.APPOINTMENTS, AppointmentsPage, 'appointment:view', { title: 'Appointments' }),
   hospitalPage(ROUTES.NEW_APPOINTMENT, BookAppointmentPage, 'appointment:book', { title: 'New', parent: appointmentsCrumb }),
   hospitalPage(ROUTES.APPOINTMENT, AppointmentPage, 'appointment:view', { title: 'Ticket', parent: appointmentsCrumb }),
+  hospitalPage(ROUTES.VISIT, VisitPage, 'vitals:record', { title: 'Visit', parent: appointmentsCrumb }),
   hospitalPage(ROUTES.PATIENTS, PatientsPage, 'patient:manage', { title: 'Patients' }),
   hospitalPage(ROUTES.BILLS, BillsPage, 'bill:view', { title: 'Bills' }),
   hospitalPage(ROUTES.BILL, BillPage, 'bill:view', { title: 'Receipt', parent: { label: 'Bills', to: ROUTES.BILLS } }),
