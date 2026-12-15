@@ -4,6 +4,7 @@ import Link from '@mui/material/Link'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import LoginForm from '../form/LoginForm.jsx'
+import { SINGLE_HOSPITAL } from '../config/env.js'
 import { ROUTES } from '../constants/routes.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { tokens } from '../theme/tokens.js'
@@ -18,7 +19,7 @@ function LoginPage() {
           Sign in
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          For hospital staff and platform administrators.
+          {SINGLE_HOSPITAL ? 'Use the email and password your admin gave you.' : 'For hospital staff and platform administrators.'}
         </Typography>
         {notice && <Alert severity="info" sx={{ mb: 3 }}>{notice}</Alert>}
         <LoginForm />
@@ -28,17 +29,21 @@ function LoginPage() {
           </Link>
         </Typography>
       </Paper>
-      <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }}>
-        New to HMS Evolve?{' '}
-        <Link component={RouterLink} to={ROUTES.SIGNUP} underline="hover" sx={{ fontWeight: 600 }}>
-          Register your hospital
-        </Link>
-      </Typography>
-      <Typography variant="body2" sx={{ mt: 1, textAlign: 'center' }}>
-        <Link component={RouterLink} to={ROUTES.HOME} underline="hover" color="text.secondary">
-          Back to home page
-        </Link>
-      </Typography>
+      {!SINGLE_HOSPITAL && (
+        <>
+          <Typography variant="body2" sx={{ mt: 3, textAlign: 'center' }}>
+            New to HMS Evolve?{' '}
+            <Link component={RouterLink} to={ROUTES.SIGNUP} underline="hover" sx={{ fontWeight: 600 }}>
+              Register your hospital
+            </Link>
+          </Typography>
+          <Typography variant="body2" sx={{ mt: 1, textAlign: 'center' }}>
+            <Link component={RouterLink} to={ROUTES.HOME} underline="hover" color="text.secondary">
+              Back to home page
+            </Link>
+          </Typography>
+        </>
+      )}
     </>
   )
 }

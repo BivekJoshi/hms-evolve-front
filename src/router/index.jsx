@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 import AppLayout from '../layout/AppLayout.jsx'
 import AuthLayout from '../layout/AuthLayout.jsx'
 import MainLayout from '../layout/MainLayout.jsx'
@@ -48,12 +48,13 @@ import {
   StaffPage,
   VisitPage,
 } from './lazyPages.js'
+import { SINGLE_HOSPITAL } from '../config/env.js'
 import { HOSPITAL_ROLES } from '../constants/roles.js'
 import { ROUTES } from '../constants/routes.js'
 
-// Public pages: navbar + footer
+// Public pages: navbar + footer. A hospital's own server has nothing to advertise and starts at the sign-in page.
 const publicPages = [
-  { path: ROUTES.HOME, element: <LandingPage /> },
+  { path: ROUTES.HOME, element: SINGLE_HOSPITAL ? <Navigate to={ROUTES.LOGIN} replace /> : <LandingPage /> },
   { path: '*', element: <NotFoundPage /> },
 ]
 
@@ -181,7 +182,7 @@ const router = createBrowserRouter([
     // A crash in a layout or a route guard has no layout left to show; it lands here, full screen.
     errorElement: <RouteErrorBoundary fullScreen />,
     children: [
-      { element: <MainLayout />, children: insideErrorBoundary(publicPages) },
+      { element: SINGLE_HOSPITAL ? <AuthLayout /> : <MainLayout />, children: insideErrorBoundary(publicPages) },
       {
         element: <GuestRoute />,
         children: [{ element: <AuthLayout />, children: insideErrorBoundary(authPages) }],
