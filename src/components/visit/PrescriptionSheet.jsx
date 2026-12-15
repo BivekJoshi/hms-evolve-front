@@ -1,20 +1,24 @@
 import Box from '@mui/material/Box'
-import { describeDose } from '../../constants/visit.js'
+import { describeDose, SUMMARY_FIELDS } from '../../constants/visit.js'
 import { GENDER_LABELS } from '../../constants/booking.js'
 import { ageFrom, formatDay } from '../../utils/hospitalTime.js'
 
-/** The printed prescription. Never on screen: the page shows the same record above it. */
-function PrescriptionSheet({ visit }) {
-  const { appointment, consultation, hospital } = visit
-  const { patient, doctor } = appointment
+/**
+ * The printed prescription, or with `stay` the discharge summary, which says more.
+ * Never on screen: the page shows the same record above it.
+ */
+function PrescriptionSheet({ hospital, patient, doctor, consultation, stay }) {
+  // A prescription goes to the pharmacy, so it carries only the diagnosis. Advice comes after the medicines.
+  const printed = stay ? SUMMARY_FIELDS.filter((field) => field.name !== 'advice') : [{ name: 'diagnosis', label: 'Diagnosis' }]
   const age = ageFrom(patient.dateOfBirth)
   const about = [age === null ? null : `${age} years`, GENDER_LABELS[patient.gender], `Patient no. ${patient.patientNo}`].filter(Boolean)
 
   return (
-    <Box component="article" aria-label="Prescription" sx={{ display: 'none', '@media print': { display: 'block' }, color: '#000', fontSize: '11pt', lineHeight: 1.5 }}>
+    <Box component="article" aria-label={stay ? 'Discharge summary' : 'Prescription'} sx={{ display: 'none', '@media print': { display: 'block' }, color: '#000', fontSize: '11pt', lineHeight: 1.5 }}>
       <Box sx={{ textAlign: 'center', borderBottom: '1.5px solid #000', pb: 1.5, mb: 2 }}>
         <Box sx={{ fontSize: '16pt', fontWeight: 700 }}>{hospital.name}</Box>
         <Box>{[hospital.address, hospital.phone].filter(Boolean).join(' · ')}</Box>
+        {stay && <Box sx={{ mt: 1, fontWeight: 700 }}>Discharge summary</Box>}
       </Box>
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 3, mb: 2 }}>
@@ -22,10 +26,20 @@ function PrescriptionSheet({ visit }) {
           <Box sx={{ fontWeight: 700 }}>{patient.name}</Box>
           <Box>{about.join(' · ')}</Box>
         </Box>
-        <Box sx={{ textAlign: 'right' }}>{formatDay(consultation.finishedAt)}</Box>
+        <Box sx={{ textAlign: 'right' }}>
+          {stay && <Box>Admitted {formatDay(stay.admittedAt)}</Box>}
+          <Box>{stay && 'Discharged '}{formatDay(stay?.dischargedAt ?? consultation.finishedAt)}</Box>
+        </Box>
       </Box>
 
-      <Box sx={{ mb: 2, whiteSpace: 'pre-line' }}><strong>Diagnosis:</strong> {consultation.diagnosis}</Box>
+      {printed.map(
+        (field) =>
+          consultation[field.name] && (
+            <Box key={field.name} sx={{ mb: 2, whiteSpace: 'pre-line' }}>
+              <strong>{field.label}:</strong> {consultation[field.name]}
+            </Box>
+          ),
+      )}
 
       {consultation.medicines.length > 0 && (
         <Box sx={{ mb: 2 }}>

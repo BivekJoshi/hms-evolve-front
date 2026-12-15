@@ -25,9 +25,10 @@ function validate(fields, values) {
  * A short form in a dialog, described by `fields` (FormFieldGrid). Render it only
  * while open, so it starts fresh. `mutation` saves it; `toPayload(values)` shapes
  * the request; `onSaved(response)` runs once the server has accepted it.
- * `errorAction(error)` may offer a way on from a refusal.
+ * `errorAction(error)` may offer a way on from a refusal. `extraAction` is a
+ * further button beside Cancel.
  */
-function FormDialog({ title, text, fields, initialValues, mutation, toPayload, submitLabel, onClose, onSaved, errorAction }) {
+function FormDialog({ title, text, fields, initialValues, mutation, toPayload, submitLabel, onClose, onSaved, errorAction, extraAction }) {
   const [values, setValues] = useState(() =>
     Object.fromEntries(fields.map((field) => [field.name, String(initialValues?.[field.name] ?? '')])),
   )
@@ -65,6 +66,7 @@ function FormDialog({ title, text, fields, initialValues, mutation, toPayload, s
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          {extraAction && <Box sx={{ mr: 'auto' }}>{extraAction}</Box>}
           <Button color="inherit" onClick={onClose} disabled={mutation.isPending}>
             Cancel
           </Button>

@@ -13,6 +13,7 @@ import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import OrderTestsDialog from '../../components/lab/OrderTestsDialog.jsx'
+import { describeBed } from '../../constants/admission.js'
 import { LAB_STATUS } from '../../constants/lab.js'
 import { labOrderPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -65,6 +66,7 @@ function LabPage() {
             {row.patient.name} {row.isUrgent && <Chip size="small" color="error" label="Urgent" />}
           </Typography>
           <Typography variant="body2" color="text.secondary">No. {row.patient.patientNo}</Typography>
+          {row.stay && <Typography variant="body2">{describeBed(row.stay)}</Typography>}
         </>
       ),
     },

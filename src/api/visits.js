@@ -10,6 +10,8 @@ export const addAllergy = ({ id, ...allergy }) => client.post(`${path(id)}/aller
 
 export const removeAllergy = ({ id, allergyId }) => client.delete(`${path(id)}/allergies/${allergyId}`)
 
+export const askForBed = ({ id, note }) => client.post(`${path(id)}/admission`, { note })
+
 export const saveConsultation = ({ id, ...values }) => client.put(`${path(id)}/consultation`, values)
 
 export const addVisitNote = ({ id, text }) => client.post(`${path(id)}/consultation/notes`, { text })

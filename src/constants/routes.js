@@ -23,6 +23,11 @@ export const ROUTES = {
   LAB: '/lab',
   LAB_ORDER: '/lab/orders/:orderId',
   LAB_TESTS: '/lab/tests',
+  ADMISSIONS: '/admissions',
+  ADMISSION: '/admissions/:admissionId',
+  BEDS: '/beds',
+  DEPOSITS: '/deposits',
+  DEPOSIT: '/deposits/:patientId',
   BILLS: '/bills',
   BILL: '/bills/:billId',
   BILLING_SETUP: '/billing-setup',
@@ -41,6 +46,13 @@ export const prescriptionPath = (id) => `/pharmacy/prescriptions/${id}`
 export const medicinePath = (id) => `/medicines/${id}`
 
 export const labOrderPath = (id) => `/lab/orders/${id}`
+
+export const admissionPath = (id) => `/admissions/${id}`
+
+/** The pharmacy counter, for a patient on the ward. */
+export const wardSalePath = (admissionId) => `/pharmacy/sale?admission=${admissionId}`
+
+export const depositPath = (patientId) => `/deposits/${patientId}`
 
 export const billPath = (id) => `/bills/${id}`
 

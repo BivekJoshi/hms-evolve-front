@@ -48,6 +48,7 @@ function SkipLink() {
         color: 'primary.contrastText',
         fontWeight: 600,
         textDecoration: 'none',
+        '@media print': { display: 'none' },
         transform: 'translateY(-200%)',
         '&:focus': { transform: 'none', outline: `3px solid ${tokens.amber}`, outlineOffset: 2 },
       }}

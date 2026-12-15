@@ -37,7 +37,7 @@ function useAppointmentChange(mutationFn) {
       refreshLists()
       queryClient.invalidateQueries({ queryKey: ['slots'] })
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.doctors })
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.billingOptions })
+      queryClient.invalidateQueries({ queryKey: ['billing-options'] })
       if (variables.id) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointment(variables.id) })
     },
   })

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link as RouterLink, useNavigate } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -10,12 +10,14 @@ import PatientDialog from '../../components/booking/PatientDialog.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import { GENDER_LABELS } from '../../constants/booking.js'
-import { ROUTES } from '../../constants/routes.js'
+import { depositPath, ROUTES } from '../../constants/routes.js'
+import { useAuth } from '../../hooks/useAuth.js'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { usePatients } from '../../hooks/usePatients.js'
 import { ageFrom } from '../../utils/hospitalTime.js'
 
 function PatientsPage() {
+  const { can } = useAuth()
   const navigate = useNavigate()
   const [text, setText] = useState('')
   const [page, setPage] = useState(1)
@@ -43,6 +45,11 @@ function PatientsPage() {
           <Button size="small" variant="outlined" onClick={() => setDialog({ patient: row })}>
             Edit
           </Button>
+          {can('deposit:view') && (
+            <Button size="small" color="inherit" component={RouterLink} to={depositPath(row.id)}>
+              Deposit
+            </Button>
+          )}
         </Box>
       ),
     },

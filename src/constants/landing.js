@@ -13,6 +13,8 @@ export const MODULES = [
     icon: KingBedOutlined,
     title: 'Admissions and beds',
     text: 'Admit, transfer and discharge patients, and see bed status across every ward.',
+    to: ROUTES.ADMISSIONS,
+    permission: 'admission:view',
   },
   {
     icon: EventAvailableOutlined,

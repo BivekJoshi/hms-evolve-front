@@ -7,6 +7,7 @@ function CheckInPayment({ appointment, onClose, onSaved }) {
 
   return (
     <PaymentDialog
+      patientId={appointment.patient.id}
       patientName={appointment.patient.name}
       consultation={{ doctorName: appointment.doctor.name, fee: appointment.consultationFee }}
       mutation={checkIn}

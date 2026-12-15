@@ -1,7 +1,8 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { PrintSlip, SlipRows, SlipSection } from '../common/PrintSlip.jsx'
-import { PAYMENT_METHODS } from '../../constants/billing.js'
+import { PAID_BY } from '../../constants/billing.js'
+import { subtractMoney } from '../../helper/billMath.js'
 import { formatMoney } from '../../utils/format.js'
 import { formatDay, formatTime } from '../../utils/hospitalTime.js'
 
@@ -9,7 +10,8 @@ const moment = (value) => `${formatDay(value)}, ${formatTime(value)}`
 
 /** A paid bill, for the patient. */
 function Receipt({ bill }) {
-  const { seller, patient, refund } = bill
+  const { seller, patient, refund, fromDeposit } = bill
+  const paidNow = subtractMoney(bill.total, fromDeposit)
 
   return (
     <PrintSlip label="Receipt" heading={seller.name}>
@@ -55,6 +57,8 @@ function Receipt({ bill }) {
             bill.discount > 0 && [`Discount (${bill.discountReason})`, `− ${formatMoney(bill.discount)}`],
             ...bill.taxes.map((tax) => [`${tax.name} ${tax.ratePercent}%`, formatMoney(tax.amount)]),
             ['Total paid', formatMoney(bill.total), true],
+            fromDeposit > 0 && ['From the deposit', formatMoney(fromDeposit)],
+            fromDeposit > 0 && paidNow > 0 && ['Paid now', formatMoney(paidNow)],
           ]}
         />
       </SlipSection>
@@ -62,9 +66,10 @@ function Receipt({ bill }) {
       <SlipSection sx={{ pb: 0 }}>
         <SlipRows
           rows={[
-            ['Paid by', [PAYMENT_METHODS[bill.method], bill.reference].filter(Boolean).join(', ')],
+            ['Paid by', [PAID_BY[bill.method], bill.reference].filter(Boolean).join(', ')],
             ['Received by', bill.createdBy],
             refund && ['Refunded', `${formatMoney(refund.amount)}, ${moment(refund.createdAt)}`, true],
+            refund?.toDeposit > 0 && ['Of that, back to the deposit', formatMoney(refund.toDeposit)],
           ]}
         />
       </SlipSection>

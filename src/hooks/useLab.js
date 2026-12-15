@@ -6,6 +6,7 @@ import {
   listLabOrders,
   listLabTests,
   payLabOrder,
+  putOnStay,
   rejectSample,
   saveLabTest,
   saveResults,
@@ -46,17 +47,19 @@ function useLabOrderChange(mutationFn) {
     onSuccess: ({ order, bill }) => {
       queryClient.setQueryData(QUERY_KEYS.labOrder(order.id), order)
       if (bill) queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
-      for (const queryKey of [['lab-orders', 'list'], ['appointments', 'list'], ['bills', 'list']]) queryClient.invalidateQueries({ queryKey })
+      for (const queryKey of [['lab-orders', 'list'], ['appointments', 'list'], ['bills', 'list'], ['admissions', 'list'], ...(bill?.fromDeposit ? [['deposits']] : [])]) queryClient.invalidateQueries({ queryKey })
     },
     onError: (error, variables) => {
       // What we showed is old: read it again. Not for results: the typed values must stay.
       if (error.status === 409 && variables.id && !variables.tests) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.labOrder(variables.id) })
+      if (error.status === 409 && variables.payment) queryClient.invalidateQueries({ queryKey: ['billing-options'] })
     },
   })
 }
 
 export const useCreateLabOrder = () => useLabOrderChange(createLabOrder)
 export const usePayLabOrder = () => useLabOrderChange(payLabOrder)
+export const usePutOnStay = () => useLabOrderChange(putOnStay)
 export const useCancelLabOrder = () => useLabOrderChange(cancelLabOrder)
 export const useTakeSamples = () => useLabOrderChange(takeSamples)
 export const useRejectSample = () => useLabOrderChange(rejectSample)

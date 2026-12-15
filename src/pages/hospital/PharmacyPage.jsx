@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
+import { describeBed } from '../../constants/admission.js'
 import { PRESCRIPTION_STATUS } from '../../constants/pharmacy.js'
 import { prescriptionPath, ROUTES } from '../../constants/routes.js'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
@@ -25,6 +26,7 @@ const columns = [
       <>
         <Typography sx={{ fontWeight: 600 }}>{row.patient.name}</Typography>
         <Typography variant="body2" color="text.secondary">No. {row.patient.patientNo}</Typography>
+        {row.stay && <Typography variant="body2">{describeBed(row.stay)}</Typography>}
       </>
     ),
   },

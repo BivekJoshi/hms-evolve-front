@@ -8,15 +8,14 @@ import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import Panel from '../common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { ALLERGY_FIELDS } from '../../constants/visit.js'
-import { useAddAllergy, useRemoveAllergy } from '../../hooks/useVisit.js'
 
-/** Allergies stay with the patient from visit to visit. "None" has to be said, not assumed. */
-function AllergiesPanel({ appointmentId, allergies, checked, canEdit }) {
+/**
+ * Allergies stay with the patient from visit to visit. "None" has to be said, not
+ * assumed. `add`, `none` and `remove` save to the visit or stay `id`.
+ */
+function AllergiesPanel({ id, allergies, checked, canEdit, add, none, remove }) {
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState(null) // the allergy being taken off the list
-  const add = useAddAllergy()
-  const none = useAddAllergy()
-  const remove = useRemoveAllergy()
   const removingId = removing?.id
 
   return (
@@ -43,7 +42,7 @@ function AllergiesPanel({ appointmentId, allergies, checked, canEdit }) {
         <Box>
           <Typography color="text.secondary" sx={{ mb: canEdit ? 1 : 0 }}>Not asked yet.</Typography>
           {canEdit && (
-            <Button size="small" variant="contained" onClick={() => none.mutate({ id: appointmentId, none: true })} loading={none.isPending}>
+            <Button size="small" variant="contained" onClick={() => none.mutate({ id, none: true })} loading={none.isPending}>
               Asked: no allergies
             </Button>
           )}
@@ -77,7 +76,7 @@ function AllergiesPanel({ appointmentId, allergies, checked, canEdit }) {
           text="Only if it was recorded by mistake. Nobody will be warned about it any more."
           fields={[]}
           mutation={remove}
-          toPayload={() => ({ id: appointmentId, allergyId: removingId })}
+          toPayload={() => ({ id, allergyId: removingId })}
           submitLabel="Remove allergy"
           onClose={() => setRemoving(null)}
           onSaved={() => setRemoving(null)}
@@ -88,7 +87,7 @@ function AllergiesPanel({ appointmentId, allergies, checked, canEdit }) {
           title="Add an allergy"
           fields={ALLERGY_FIELDS}
           mutation={add}
-          toPayload={(values) => ({ id: appointmentId, ...values })}
+          toPayload={(values) => ({ id, ...values })}
           submitLabel="Add allergy"
           onClose={() => setAdding(false)}
           onSaved={() => setAdding(false)}

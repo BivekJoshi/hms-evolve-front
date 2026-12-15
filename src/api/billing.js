@@ -1,6 +1,6 @@
 import client from './client.js'
 
-export const getBillingOptions = () => client.get('/hospital/billing-options')
+export const getBillingOptions = (patientId) => client.get('/hospital/billing-options', { params: { patientId } })
 
 export const listBills = (params) => client.get('/hospital/bills', { params })
 

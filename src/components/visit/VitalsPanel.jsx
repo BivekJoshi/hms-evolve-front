@@ -5,13 +5,14 @@ import Typography from '@mui/material/Typography'
 import Panel from '../common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { describeVitals, VITALS_FIELDS } from '../../constants/visit.js'
-import { useRecordVitals } from '../../hooks/useVisit.js'
-import { formatTime } from '../../utils/hospitalTime.js'
+import { formatDay, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 
-/** The latest readings in full, earlier ones in a line. `canRecord` while the visit is open. */
-function VitalsPanel({ appointmentId, vitals, canRecord }) {
+/** During a stay readings go back days, so the day is said unless it is today. */
+const moment = (value) => (hospitalDay(value) === hospitalDay() ? formatTime(value) : `${formatDay(value)}, ${formatTime(value)}`)
+
+/** The latest readings in full, earlier ones in a line. `record` saves new ones to the visit or stay `id`. */
+function VitalsPanel({ id, vitals, canRecord, record }) {
   const [open, setOpen] = useState(false)
-  const record = useRecordVitals()
   const [latest, ...earlier] = vitals
 
   return (
@@ -44,13 +45,13 @@ function VitalsPanel({ appointmentId, vitals, canRecord }) {
             ))}
           </Box>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-            {latest.recordedBy}, {formatTime(latest.createdAt)}
+            {latest.recordedBy}, {moment(latest.createdAt)}
           </Typography>
         </>
       )}
       {earlier.map((reading) => (
         <Typography key={reading.id} variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          Earlier, {formatTime(reading.createdAt)}: {describeVitals(reading).map(([, text]) => text).join(', ')}
+          {moment(reading.createdAt)}: {describeVitals(reading).map(([, text]) => text).join(', ')}
         </Typography>
       ))}
       {open && (
@@ -59,7 +60,7 @@ function VitalsPanel({ appointmentId, vitals, canRecord }) {
           text={latest ? 'These replace the readings shown. The earlier ones stay on record.' : 'Leave out anything you did not measure.'}
           fields={VITALS_FIELDS}
           mutation={record}
-          toPayload={(values) => ({ id: appointmentId, ...values })}
+          toPayload={(values) => ({ id, ...values })}
           submitLabel="Save readings"
           onClose={() => setOpen(false)}
           onSaved={() => setOpen(false)}

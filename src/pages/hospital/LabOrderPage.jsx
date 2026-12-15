@@ -6,6 +6,7 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import LabBench from '../../components/lab/LabBench.jsx'
 import LabDesk from '../../components/lab/LabDesk.jsx'
+import { describeBed } from '../../constants/admission.js'
 import { GENDER_LABELS } from '../../constants/booking.js'
 import { LAB_STATUS } from '../../constants/lab.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -34,6 +35,7 @@ function LabOrderPage() {
         <Typography color="text.secondary">
           {[age === null ? null : `${age} years`, GENDER_LABELS[patient.gender], `Patient no. ${patient.patientNo}`].filter(Boolean).join(' · ')}
         </Typography>
+        {order.stay && <Typography sx={{ fontWeight: 600 }}>Admitted: {describeBed(order.stay)}</Typography>}
         <Typography color="text.secondary" sx={{ mb: 2.5 }}>
           Ordered by {order.orderedBy}, {formatDay(order.createdAt)}, {formatTime(order.createdAt)}
         </Typography>

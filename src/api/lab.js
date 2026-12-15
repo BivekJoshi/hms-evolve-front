@@ -16,6 +16,9 @@ export const createLabOrder = (values) => client.post(`${LAB}/orders`, values)
 
 export const payLabOrder = ({ id, payment }) => client.post(`${LAB}/orders/${id}/pay`, { payment })
 
+/** The patient was admitted since: paid with the stay. */
+export const putOnStay = ({ id }) => client.post(`${LAB}/orders/${id}/put-on-stay`)
+
 export const cancelLabOrder = ({ id, reason }) => client.post(`${LAB}/orders/${id}/cancel`, { reason })
 
 export const takeSamples = ({ id, types }) => client.post(`${LAB}/orders/${id}/samples`, { types })
@@ -26,7 +29,6 @@ export const saveResults = ({ id, tests }) => client.put(`${LAB}/orders/${id}/re
 
 // The doctor's, from a visit: these answer with the visit
 
-export const orderFromVisit = ({ appointmentId, ...values }) => client.post(`/hospital/appointments/${appointmentId}/lab-orders`, values)
+export const orderFromVisit = ({ id, ...values }) => client.post(`/hospital/appointments/${id}/lab-orders`, values)
 
-export const cancelFromVisit = ({ appointmentId, orderId, reason }) =>
-  client.post(`/hospital/appointments/${appointmentId}/lab-orders/${orderId}/cancel`, { reason })
+export const cancelFromVisit = ({ id, orderId, reason }) => client.post(`/hospital/appointments/${id}/lab-orders/${orderId}/cancel`, { reason })

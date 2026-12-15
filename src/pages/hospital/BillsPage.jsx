@@ -9,7 +9,7 @@ import AddOutlined from '@mui/icons-material/AddOutlined'
 import PaymentDialog from '../../components/billing/PaymentDialog.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
-import { PAYMENT_METHODS } from '../../constants/billing.js'
+import { PAID_BY, PAYMENT_METHODS } from '../../constants/billing.js'
 import { billPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBills, useCreateBill } from '../../hooks/useBilling.js'
@@ -22,6 +22,10 @@ import { formatDay, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 function Takings({ takings }) {
   const methods = Object.keys(PAYMENT_METHODS).filter((method) => takings.collected[method] || takings.refunded[method])
   if (!methods.length) return null
+  const deposits = [
+    takings.depositsIn > 0 && `${formatMoney(takings.depositsIn)} paid in as deposits`,
+    takings.depositsOut > 0 && `${formatMoney(takings.depositsOut)} of deposits given back`,
+  ].filter(Boolean)
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 3 }}>
       {methods.map((method) => {
@@ -34,6 +38,7 @@ function Takings({ takings }) {
           </Paper>
         )
       })}
+      {deposits.length > 0 && <Typography variant="body2" color="text.secondary" sx={{ flexBasis: '100%' }}>This includes {deposits.join(' and ')}.</Typography>}
     </Box>
   )
 }
@@ -54,7 +59,7 @@ function BillsPage() {
     { label: 'Time', nowrap: true, render: (row) => (day ? formatTime(row.createdAt) : formatDay(row.createdAt)) },
     { label: 'Patient', render: (row) => row.patient?.name ?? row.customerName ?? 'Counter sale' },
     { label: 'For', render: (row) => [...new Set(row.lines.map((line) => line.description))].join(', ') },
-    { label: 'Paid by', nowrap: true, render: (row) => PAYMENT_METHODS[row.method] },
+    { label: 'Paid by', nowrap: true, render: (row) => (row.fromDeposit > 0 && row.method !== 'DEPOSIT' ? `Deposit and ${PAID_BY[row.method].toLowerCase()}` : PAID_BY[row.method]) },
     {
       label: 'Total',
       align: 'right',

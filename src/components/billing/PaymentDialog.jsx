@@ -12,10 +12,10 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import PatientPicker from '../booking/PatientPicker.jsx'
-import PaymentMethodFields from './PaymentMethodFields.jsx'
-import Totals from './Totals.jsx'
+import PayFields from './PayFields.jsx'
 import PageLoader from '../common/PageLoader.jsx'
 import { calculateBill, newRequestKey } from '../../helper/billMath.js'
+import { NEW_PAYMENT, toPayment } from '../../helper/payment.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBillingOptions } from '../../hooks/useBilling.js'
 import { tokens } from '../../theme/tokens.js'
@@ -24,21 +24,22 @@ import { formatMoney } from '../../utils/format.js'
 /**
  * Take a payment. `consultation` is `{ doctorName, fee }` when a fee is due, and
  * `lines` anything else that must be on the bill (`{ kind, description, quantity, unitPrice }`).
- * Without `patientName` the form asks for a patient. `mutation` sends it, and
+ * Without `patientId` the form asks for a patient. `mutation` sends it, and
  * `toRequest(payment, patient)` shapes what it sends. `submitLabel` says what
  * else happens, such as a check-in.
  */
-function PaymentDialog({ patientName, consultation, lines: fixedLines = [], mutation, toRequest, submitLabel, onClose, onSaved }) {
+function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines = [], mutation, toRequest, submitLabel, onClose, onSaved }) {
   const { can } = useAuth()
-  const options = useBillingOptions()
   // One key for as long as the form is open: pressing Pay again after a dropped
   // connection is still the same payment.
   const [requestKey] = useState(newRequestKey)
   const [patient, setPatient] = useState(null)
+  const options = useBillingOptions(patientId ?? patient?.id)
+  const deposit = options.isPlaceholderData ? null : options.data?.deposit
   const [items, setItems] = useState([]) // [{ serviceId, quantity }]
   const [discount, setDiscount] = useState('')
   const [discountReason, setDiscountReason] = useState('')
-  const [paidBy, setPaidBy] = useState({ method: 'CASH', reference: '' })
+  const [paidBy, setPaidBy] = useState(NEW_PAYMENT)
 
   const services = options.data?.services ?? []
   const chosen = items
@@ -57,7 +58,7 @@ function PaymentDialog({ patientName, consultation, lines: fixedLines = [], muta
 
   const quantitiesOk = chosen.every(({ quantity }) => Number.isInteger(Number(quantity)) && Number(quantity) >= 1)
   const discountOk = discountValue >= 0 && discountValue <= sums.subtotal && (discountValue === 0 || discountReason.trim() !== '')
-  const ready = Boolean(options.data && lines.length && quantitiesOk && discountOk && (patientName || patient))
+  const ready = Boolean(options.data && !options.isPlaceholderData && lines.length && quantitiesOk && discountOk && (patientId || patient))
 
   const addService = (service) => {
     if (!service) return
@@ -74,29 +75,30 @@ function PaymentDialog({ patientName, consultation, lines: fixedLines = [], muta
   const handlePay = () => {
     const payment = {
       requestKey,
-      method: paidBy.method,
-      reference: paidBy.reference.trim(),
+      ...toPayment(paidBy, deposit, sums),
       services: chosen.map(({ serviceId, quantity }) => ({ serviceId, quantity: Number(quantity) })),
       ...(discountValue > 0 && { discount: discountValue, discountReason: discountReason.trim() }),
-      expectedTotal: sums.total,
     }
     mutation.mutate(toRequest(payment, patient), { onSuccess: onSaved })
   }
 
   return (
     <Dialog open onClose={mutation.isPending ? undefined : onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{patientName ? `Payment from ${patientName}` : 'New bill'}</DialogTitle>
+      <DialogTitle>{patientId ? `Payment from ${patientName}` : 'New bill'}</DialogTitle>
       <DialogContent>
         {options.isPending && <PageLoader />}
         {options.error && <Alert severity="error">{options.error.message}</Alert>}
         {options.data && (
           <Box sx={{ pt: 1, display: 'grid', gap: 2.5 }}>
-            {!patientName && <PatientPicker value={patient} onChange={setPatient} />}
+            {!patientId && <PatientPicker value={patient} onChange={setPatient} />}
 
             <Box>
               {due.map((line, index) => (
                 <Box key={index} sx={{ display: 'flex', justifyContent: 'space-between', py: 1, borderBottom: `1px solid ${tokens.line}` }}>
-                  <Typography>{line.description}</Typography>
+                  <Box>
+                    <Typography>{line.description}</Typography>
+                    {line.quantity > 1 && <Typography variant="body2" color="text.secondary">{line.quantity} × {formatMoney(line.unitPrice)}</Typography>}
+                  </Box>
                   <Typography sx={{ fontWeight: 600 }}>{formatMoney(line.quantity * line.unitPrice)}</Typography>
                 </Box>
               ))}
@@ -142,8 +144,7 @@ function PaymentDialog({ patientName, consultation, lines: fixedLines = [], muta
               </Box>
             )}
 
-            <Totals sums={sums} />
-            <PaymentMethodFields value={paidBy} onChange={setPaidBy} />
+            <PayFields sums={sums} deposit={deposit} value={paidBy} onChange={setPaidBy} />
             {mutation.isError && <Alert severity="error">{mutation.error.message}</Alert>}
           </Box>
         )}

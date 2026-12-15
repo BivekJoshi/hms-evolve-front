@@ -6,18 +6,22 @@ import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
+import Radio from '@mui/material/Radio'
+import RadioGroup from '@mui/material/RadioGroup'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import MedicinePicker from './MedicinePicker.jsx'
-import PaymentMethodFields from '../billing/PaymentMethodFields.jsx'
+import PayFields from '../billing/PayFields.jsx'
 import Totals from '../billing/Totals.jsx'
 import Panel from '../common/Panel.jsx'
 import { listMedicines } from '../../api/pharmacy.js'
+import { describeBed } from '../../constants/admission.js'
 import { fullName } from '../../constants/pharmacy.js'
-import { billPath } from '../../constants/routes.js'
+import { admissionPath, billPath } from '../../constants/routes.js'
 import { describeDose } from '../../constants/visit.js'
 import { calculateBill, newRequestKey } from '../../helper/billMath.js'
+import { NEW_PAYMENT, toPayment } from '../../helper/payment.js'
 import { useDispense } from '../../hooks/usePharmacy.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
@@ -76,8 +80,10 @@ function QuantityFields({ row, limit, askNeeded, onChange }) {
  * The counter: choose what to give, take the money, and both happen together.
  * With a `prescription` its lines come first; more can be added for anyone to buy.
  * `buyer` is sent along for a sale without one, and `children` asks for it.
+ * `deposit` is what the patient has paid in advance. With `stay`, an admitted
+ * patient's, nothing has to be paid now: it can go on that bill.
  */
-function DispenseForm({ prescription = null, taxRules, buyer = {}, children }) {
+function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = null, stay = null, children }) {
   const navigate = useNavigate()
   const give = useDispense()
   const [requestKey] = useState(newRequestKey)
@@ -85,7 +91,8 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, children }) {
   const [extras, setExtras] = useState([]) // [{ medicine, quantity }]
   const [asked, setAsked] = useState(false)
   const [allergyReason, setAllergyReason] = useState('')
-  const [payment, setPayment] = useState({ method: 'CASH', reference: '' })
+  const [payment, setPayment] = useState(NEW_PAYMENT)
+  const [onStay, setOnStay] = useState(Boolean(stay))
 
   const editRow = (index, change) => setRows((current) => current.map((row, i) => (i === index ? { ...row, ...change } : row)))
   const editExtra = (id, change) => setExtras((current) => current.map((row) => (row.medicine.id === id ? { ...row, ...change } : row)))
@@ -132,10 +139,10 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, children }) {
         })),
         allergiesAsked: asked,
         allergyReason: allergyReason.trim(),
-        payment: { ...payment, reference: payment.reference.trim(), requestKey, expectedTotal: sums.total },
+        ...(onStay ? { onStay: true, requestKey } : { payment: { ...toPayment(payment, deposit, sums), requestKey } }),
       },
       {
-        onSuccess: ({ bill }) => navigate(billPath(bill.id), { replace: true }),
+        onSuccess: ({ bill }) => navigate(bill ? billPath(bill.id) : admissionPath(stay.id), { replace: true }),
         onError: (error) => {
           if (error.status === 409 && error.code !== 'ALLERGY_MATCH') refreshMedicines()
         },
@@ -216,8 +223,13 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, children }) {
             control={<Checkbox checked={asked} onChange={(event) => setAsked(event.target.checked)} />}
             label="I asked about allergies"
           />
-          <Totals sums={sums} />
-          <PaymentMethodFields value={payment} onChange={setPayment} />
+          {stay && (
+            <RadioGroup value={String(onStay)} onChange={(event) => setOnStay(event.target.value === 'true')} aria-label="When it is paid">
+              <FormControlLabel value="true" control={<Radio />} label={`On the bill of the hospital stay (${describeBed(stay)})`} />
+              <FormControlLabel value="false" control={<Radio />} label="Pay now" />
+            </RadioGroup>
+          )}
+          {onStay ? <Totals sums={sums} /> : <PayFields sums={sums} deposit={deposit} value={payment} onChange={setPayment} />}
           {give.isError && <Alert severity="error">{give.error.message}</Alert>}
           {matchesAllergy && (
             <TextField
@@ -230,7 +242,7 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, children }) {
             />
           )}
           <Button variant="contained" size="large" onClick={handleGive} disabled={!ready} loading={give.isPending}>
-            Take payment and give out
+            {onStay ? 'Give out, pay at the end of the stay' : 'Take payment and give out'}
           </Button>
         </Box>
       </Panel>

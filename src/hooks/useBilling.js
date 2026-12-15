@@ -15,9 +15,19 @@ import {
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useMutationOnce } from './useMutationOnce.js'
 
-/** Services on offer and taxes in force. Rarely changes; a payment at an old price is refused and this is read again. */
-export const useBillingOptions = () =>
-  useQuery({ queryKey: QUERY_KEYS.billingOptions, queryFn: getBillingOptions, staleTime: 5 * 60 * 1000 })
+/**
+ * Services on offer and taxes in force, and for a patient what they have paid in
+ * advance. Prices rarely change, and a payment at an old one is refused and this
+ * is read again. A deposit is read afresh: other desks use it too.
+ */
+export const useBillingOptions = (patientId, { enabled = true } = {}) =>
+  useQuery({
+    enabled,
+    queryKey: QUERY_KEYS.billingOptions(patientId),
+    queryFn: () => getBillingOptions(patientId),
+    placeholderData: keepPreviousData,
+    ...(patientId ? { staleTime: 0, gcTime: 0 } : { staleTime: 5 * 60 * 1000 }),
+  })
 
 export const useBills = (params) =>
   useQuery({ queryKey: QUERY_KEYS.bills(params), queryFn: () => listBills(params), placeholderData: keepPreviousData })
@@ -35,6 +45,7 @@ export function useCreateBill() {
     onSuccess: ({ bill }) => {
       queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
       queryClient.invalidateQueries({ queryKey: ['bills', 'list'] })
+      if (bill.fromDeposit) queryClient.invalidateQueries({ queryKey: ['deposits'] })
       if (bill.lines.some((line) => line.kind === 'CONSULTATION')) {
         queryClient.setQueryData(
           QUERY_KEYS.appointment(bill.appointmentId),
@@ -45,7 +56,7 @@ export function useCreateBill() {
     },
     onError: (error, variables) => {
       if (error.status !== 409) return
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.billingOptions })
+      queryClient.invalidateQueries({ queryKey: ['billing-options'] })
       if (variables.appointmentId) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.appointment(variables.appointmentId) })
     },
   })
@@ -58,7 +69,8 @@ export function useRefundBill() {
     onSuccess: ({ bill }) => {
       queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
       queryClient.invalidateQueries({ queryKey: ['bills', 'list'] })
-      queryClient.invalidateQueries({ queryKey: ['appointments'] }) // the visit is unpaid again
+      // What it paid for is unpaid again, and a deposit may have its money back.
+      for (const key of ['appointments', 'lab-orders', 'admissions', 'deposits']) queryClient.invalidateQueries({ queryKey: [key] })
     },
   })
 }
@@ -74,7 +86,7 @@ function useSetupChange(mutationFn, queryKey) {
     mutationFn,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.billingOptions })
+      queryClient.invalidateQueries({ queryKey: ['billing-options'] })
     },
   })
 }

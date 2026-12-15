@@ -19,6 +19,7 @@ function HistoryPanel({ history, total }) {
             <Box>
               <Typography sx={{ fontWeight: 600 }}>{visit.diagnosis}</Typography>
               <Typography variant="body2" color="text.secondary">
+                {visit.kind === 'DISCHARGE' && 'Hospital stay, '}
                 {formatDay(visit.finishedAt)} · {visit.doctor.name}
               </Typography>
             </Box>

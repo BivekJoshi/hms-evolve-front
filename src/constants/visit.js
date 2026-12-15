@@ -26,6 +26,27 @@ export const CONSULTATION_FIELDS = [
   { name: 'advice', label: 'Advice to the patient', minRows: 2 },
 ]
 
+/** What a doctor writes on a round, and in the summary a patient goes home with. Kept in the same places. */
+export const ROUND_FIELDS = [
+  { name: 'findings', label: 'How the patient is', minRows: 3 },
+  { name: 'diagnosis', label: 'Diagnosis, if it changed', minRows: 1 },
+  { name: 'advice', label: 'Instructions for the ward', minRows: 2, hint: 'The nurses see these, and the medicines' },
+]
+
+export const SUMMARY_FIELDS = [
+  { name: 'complaint', label: 'Why they were admitted', minRows: 2 },
+  { name: 'findings', label: 'Treatment and course', minRows: 3 },
+  { name: 'diagnosis', label: 'Diagnosis', minRows: 2, required: true },
+  { name: 'advice', label: 'Advice to the patient', minRows: 2 },
+]
+
+/** The kinds of note, by what they are called and what is on them. */
+export const NOTE_KINDS = {
+  VISIT: { label: 'Visit', fields: CONSULTATION_FIELDS },
+  ROUND: { label: 'Round', fields: ROUND_FIELDS },
+  DISCHARGE: { label: 'Discharge summary', fields: SUMMARY_FIELDS },
+}
+
 /** Offered while typing; anything else can be written too. */
 export const FREQUENCIES = ['Once a day', 'Twice a day', 'Three times a day', 'Four times a day', 'At bedtime', 'When needed']
 

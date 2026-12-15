@@ -58,14 +58,14 @@ export const usePrescriptions = (params, { live = false } = {}) =>
 export const usePrescription = (id) =>
   useQuery({ queryKey: QUERY_KEYS.prescription(id), queryFn: () => getPrescription(id), staleTime: 0, gcTime: 0 })
 
-/** Giving out and taking back both answer with the bill, which is the next page. */
+/** Giving out and taking back both answer with the bill, which is the next page; or put it on a hospital stay, which is. */
 function useCounterChange(mutationFn) {
   const queryClient = useQueryClient()
   return useMutationOnce({
     mutationFn,
     onSuccess: ({ bill }) => {
-      queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
-      for (const queryKey of [['bills', 'list'], ['prescriptions'], ['medicines'], QUERY_KEYS.stockAlerts]) {
+      if (bill) queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
+      for (const queryKey of [['bills', 'list'], ['prescriptions'], ['medicines'], ['deposits'], ['admissions'], QUERY_KEYS.stockAlerts]) {
         queryClient.invalidateQueries({ queryKey, refetchType: 'none' })
       }
     },

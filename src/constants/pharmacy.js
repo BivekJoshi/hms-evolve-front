@@ -1,5 +1,4 @@
 // Mirrors the backend's rules in services/hospital/{medicine,stock,pharmacy}.service.js.
-import { PAYMENT_METHODS } from './billing.js'
 
 export const MEDICINE_FORMS = {
   TABLET: 'Tablet',
@@ -76,21 +75,18 @@ export const WRITE_OFF_FIELDS = [
   { name: 'reason', label: 'Reason', required: true, hint: 'For example, Expired or Broken' },
 ]
 
-export const RETURN_FIELDS = [
-  {
-    name: 'backToStock',
-    label: 'Can the medicines be sold again?',
-    type: 'select',
-    options: [
-      { value: 'true', label: 'Yes: unopened, put them back on the shelf' },
-      { value: 'false', label: 'No: throw them away' },
-    ],
-    required: true,
-    full: true,
-  },
-  { name: 'method', label: 'Money given back by', type: 'select', options: toOptions(PAYMENT_METHODS), required: true },
-  { name: 'reason', label: 'Reason', required: true },
-]
+/** Asked whenever medicines come back, with the reason and, if they were paid for, how the money goes back. */
+export const BACK_TO_STOCK_FIELD = {
+  name: 'backToStock',
+  label: 'Can the medicines be sold again?',
+  type: 'select',
+  options: [
+    { value: 'true', label: 'Yes: unopened, put them back on the shelf' },
+    { value: 'false', label: 'No: throw them away' },
+  ],
+  required: true,
+  full: true,
+}
 
 /** "Paracetamol 500 mg" */
 export const fullName = ({ name, strength }) => [name, strength].filter(Boolean).join(' ')

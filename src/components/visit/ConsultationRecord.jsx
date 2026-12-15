@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { CONSULTATION_FIELDS, describeDose } from '../../constants/visit.js'
+import { describeDose, NOTE_KINDS } from '../../constants/visit.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatDay, formatTime } from '../../utils/hospitalTime.js'
 
@@ -13,13 +13,13 @@ function Part({ label, children }) {
   )
 }
 
-/** A finished consultation, to read: this visit's, or an earlier one. */
+/** A finished note, to read: of a visit, a round or a discharge. */
 function ConsultationRecord({ consultation }) {
   const { medicines, followUpOn, notes } = consultation
 
   return (
     <Box sx={{ display: 'grid', gap: 2 }}>
-      {CONSULTATION_FIELDS.filter((field) => consultation[field.name]).map((field) => (
+      {NOTE_KINDS[consultation.kind].fields.filter((field) => consultation[field.name]).map((field) => (
         <Part key={field.name} label={field.label}>{consultation[field.name]}</Part>
       ))}
       {medicines.length > 0 && (

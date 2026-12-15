@@ -11,6 +11,9 @@ import ScienceOutlined from '@mui/icons-material/ScienceOutlined'
 import PersonalInjuryOutlined from '@mui/icons-material/PersonalInjuryOutlined'
 import PriceChangeOutlined from '@mui/icons-material/PriceChangeOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
+import MeetingRoomOutlined from '@mui/icons-material/MeetingRoomOutlined'
+import KingBedOutlined from '@mui/icons-material/KingBedOutlined'
+import SavingsOutlined from '@mui/icons-material/SavingsOutlined'
 import SpaceDashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined'
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined'
 import { MODULES } from './landing.js'
@@ -52,11 +55,14 @@ export const APP_NAV = [
       { label: 'Dashboard', to: ROUTES.DASHBOARD, icon: SpaceDashboardOutlined, requireActiveHospital: true },
       { label: 'Appointments', to: ROUTES.APPOINTMENTS, icon: EventAvailableOutlined, requireActiveHospital: true, permission: 'appointment:view' },
       { label: 'Patients', to: ROUTES.PATIENTS, icon: PersonalInjuryOutlined, requireActiveHospital: true, permission: 'patient:manage' },
+      { label: 'Admissions', to: ROUTES.ADMISSIONS, icon: KingBedOutlined, requireActiveHospital: true, permission: 'admission:view' },
+      { label: 'Beds', to: ROUTES.BEDS, icon: MeetingRoomOutlined, requireActiveHospital: true, permission: 'admission:manage' },
       { label: 'Pharmacy', to: ROUTES.PHARMACY, icon: LocalPharmacyOutlined, requireActiveHospital: true, permission: 'pharmacy:dispense' },
       { label: 'Medicines', to: ROUTES.MEDICINES, icon: MedicationOutlined, requireActiveHospital: true, permission: 'medicine:manage' },
       { label: 'Laboratory', to: ROUTES.LAB, icon: ScienceOutlined, requireActiveHospital: true, permission: 'lab:view', end: true },
       { label: 'Lab tests', to: ROUTES.LAB_TESTS, icon: BiotechOutlined, requireActiveHospital: true, permission: 'lab:tests' },
       { label: 'Bills', to: ROUTES.BILLS, icon: ReceiptLongOutlined, requireActiveHospital: true, permission: 'bill:view' },
+      { label: 'Deposits', to: ROUTES.DEPOSITS, icon: SavingsOutlined, requireActiveHospital: true, permission: 'deposit:view' },
       { label: 'Doctors', to: ROUTES.DOCTORS, icon: MedicalServicesOutlined, requireActiveHospital: true, permission: 'doctor:view' },
       { label: 'Departments', to: ROUTES.DEPARTMENTS, icon: ApartmentOutlined, requireActiveHospital: true, permission: 'department:manage' },
       { label: 'Prices and tax', to: ROUTES.BILLING_SETUP, icon: PriceChangeOutlined, requireActiveHospital: true, permission: 'billing:setup' },

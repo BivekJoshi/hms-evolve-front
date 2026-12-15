@@ -128,6 +128,7 @@ function BookAppointmentPage() {
       </Paper>
       {paying && doctor && (
         <PaymentDialog
+          patientId={patient?.id}
           patientName={patient?.name}
           consultation={{ doctorName: doctor.name, fee: doctor.consultationFee }}
           mutation={walkIn}

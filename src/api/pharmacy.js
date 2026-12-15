@@ -24,4 +24,7 @@ export const getPrescription = (id) => client.get(`${PHARMACY}/prescriptions/${i
 
 export const dispense = (values) => client.post(`${PHARMACY}/dispense`, values)
 
+/** From a patient on the ward: off the stay's bill. Answers with the stay. */
+export const returnFromStay = ({ dispenseId, ...values }) => client.post(`${PHARMACY}/dispenses/${dispenseId}/return`, values)
+
 export const returnMedicines = ({ id, ...values }) => client.post(`${PHARMACY}/bills/${id}/return`, values)

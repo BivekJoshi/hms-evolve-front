@@ -131,6 +131,7 @@ function Actions({ appointment }) {
       {dialog === 'pay-and-check-in' && <CheckInPayment appointment={appointment} onClose={close} onSaved={closeWith} />}
       {dialog === 'pay' && (
         <PaymentDialog
+          patientId={appointment.patient.id}
           patientName={appointment.patient.name}
           consultation={{ doctorName: appointment.doctor.name, fee: consultationFee }}
           mutation={pay}

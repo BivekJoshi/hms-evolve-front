@@ -7,10 +7,11 @@ import Typography from '@mui/material/Typography'
 import PaymentDialog from '../billing/PaymentDialog.jsx'
 import Panel from '../common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
+import { describeBed } from '../../constants/admission.js'
 import { CANCEL_LAB_FIELDS, SAMPLE_TYPES } from '../../constants/lab.js'
 import { billPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
-import { useCancelLabOrder, usePayLabOrder } from '../../hooks/useLab.js'
+import { useCancelLabOrder, usePayLabOrder, usePutOnStay } from '../../hooks/useLab.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 
@@ -19,8 +20,9 @@ function LabDesk({ order }) {
   const { can } = useAuth()
   const pay = usePayLabOrder()
   const cancel = useCancelLabOrder()
+  const putOnStay = usePutOnStay()
   const [dialog, setDialog] = useState(null) // 'pay' | 'cancel' | null
-  const { id, status, tests, amountDue, paidBill } = order
+  const { id, status, tests, amountDue, paidBill, admissionId, stay } = order
   const isUnpaid = status === 'UNPAID'
   const close = () => setDialog(null)
 
@@ -39,10 +41,17 @@ function LabDesk({ order }) {
       </Box>
       <Box sx={{ display: 'grid', gap: 1.25 }}>
         {isUnpaid && <Alert severity="warning">{formatMoney(amountDue)} is not paid yet. The lab waits for the payment.</Alert>}
-        {status === 'WAITING' && <Alert severity="success">Paid. Send the patient to the lab.</Alert>}
+        {status === 'WAITING' && !admissionId && <Alert severity="success">Paid. Send the patient to the lab.</Alert>}
+        {admissionId && status !== 'CANCELLED' && <Alert severity="info">On the bill of the hospital stay. Nothing to pay now.</Alert>}
+        {putOnStay.isError && <Alert severity="error">{putOnStay.error.message}</Alert>}
+        {isUnpaid && stay && can('admission:manage') && (
+          <Button variant="contained" size="large" onClick={() => putOnStay.mutate({ id })} loading={putOnStay.isPending}>
+            Put on the hospital stay ({describeBed(stay)})
+          </Button>
+        )}
         {status === 'CANCELLED' && paidBill && <Alert severity="warning">These tests were paid for. {can('bill:refund') ? 'Open the receipt to refund them.' : 'An admin or accountant can refund them.'}</Alert>}
         {isUnpaid && can('bill:create') && (
-          <Button variant="contained" size="large" onClick={() => setDialog('pay')}>
+          <Button variant={stay ? 'outlined' : 'contained'} size="large" onClick={() => setDialog('pay')}>
             Take payment
           </Button>
         )}
@@ -59,6 +68,7 @@ function LabDesk({ order }) {
       </Box>
       {dialog === 'pay' && (
         <PaymentDialog
+          patientId={order.patient.id}
           patientName={order.patient.name}
           lines={tests.map((test) => ({ kind: 'LAB', description: test.name, quantity: 1, unitPrice: test.price }))}
           mutation={pay}
@@ -71,7 +81,7 @@ function LabDesk({ order }) {
       {dialog === 'cancel' && (
         <FormDialog
           title="Cancel this order?"
-          text={paidBill ? 'It is already paid for. The money has to be refunded separately.' : undefined}
+          text={paidBill ? 'It is already paid for. The money has to be refunded separately.' : admissionId ? 'It is taken off the bill of the hospital stay.' : undefined}
           fields={CANCEL_LAB_FIELDS}
           mutation={cancel}
           toPayload={(values) => ({ id, ...values })}

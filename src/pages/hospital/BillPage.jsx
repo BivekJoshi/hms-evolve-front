@@ -9,9 +9,9 @@ import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import Receipt from '../../components/billing/Receipt.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
-import { REFUND_FIELDS } from '../../constants/billing.js'
-import { RETURN_FIELDS } from '../../constants/pharmacy.js'
-import { appointmentPath, labOrderPath } from '../../constants/routes.js'
+import { REASON_FIELD, refundMethodField, toRefund } from '../../constants/billing.js'
+import { BACK_TO_STOCK_FIELD } from '../../constants/pharmacy.js'
+import { admissionPath, appointmentPath, labOrderPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBill, useRefundBill } from '../../hooks/useBilling.js'
 import { useReturnMedicines } from '../../hooks/usePharmacy.js'
@@ -30,6 +30,9 @@ function BillPage() {
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
 
+  const moneyFields = [refundMethodField(bill), REASON_FIELD].filter(Boolean)
+  const toDeposit = bill.fromDeposit > 0 ? ` ${formatMoney(bill.fromDeposit)} goes back to the patient's deposit.` : ''
+
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '340px 320px' }, gap: 3, alignItems: 'start', justifyContent: 'center', '@media print': { display: 'block' } }}>
       <Receipt bill={bill} />
@@ -38,6 +41,7 @@ function BillPage() {
         {bill.refund && (
           <Alert severity="info">
             {formatMoney(bill.refund.amount)} refunded by {bill.refund.createdBy}. {bill.refund.reason}
+            {bill.refund.toDeposit > 0 && ` (${formatMoney(bill.refund.toDeposit)} went back to the deposit.)`}
           </Alert>
         )}
         <Button variant="contained" size="large" startIcon={<PrintOutlined />} onClick={() => window.print()}>
@@ -53,6 +57,11 @@ function BillPage() {
             Open lab order
           </Button>
         )}
+        {bill.admissionId && can('admission:view') && (
+          <Button variant="outlined" color="inherit" component={RouterLink} to={admissionPath(bill.admissionId)}>
+            Open hospital stay
+          </Button>
+        )}
         {!bill.refund && can(bill.isPharmacy ? 'pharmacy:dispense' : 'bill:refund') && (
           <Button color="error" onClick={() => setRefunding(true)}>
             {bill.isPharmacy ? 'Take medicines back' : 'Refund'}
@@ -65,11 +74,11 @@ function BillPage() {
       {refunding && bill.isPharmacy && (
         <FormDialog
           title={`Take everything back and refund ${formatMoney(bill.total)}?`}
-          text="Everything on this bill comes back. A prescription it was for can be filled again."
-          fields={RETURN_FIELDS}
+          text={`Everything on this bill comes back. A prescription it was for can be filled again.${toDeposit}`}
+          fields={[BACK_TO_STOCK_FIELD, ...moneyFields]}
           initialValues={{ method: bill.method }}
           mutation={takeBack}
-          toPayload={(values) => ({ id: billId, ...values, backToStock: values.backToStock === 'true' })}
+          toPayload={(values) => ({ id: billId, ...toRefund(values), backToStock: values.backToStock === 'true' })}
           submitLabel="Take back and refund"
           onClose={() => setRefunding(false)}
           onSaved={() => setRefunding(false)}
@@ -78,11 +87,11 @@ function BillPage() {
       {refunding && !bill.isPharmacy && (
         <FormDialog
           title={`Refund ${formatMoney(bill.total)}?`}
-          text="The whole amount is given back. The bill stays on record, marked as refunded. This can't be undone."
-          fields={REFUND_FIELDS}
+          text={`The whole amount is given back.${toDeposit}${bill.admissionId ? ' The account of the hospital stay opens again, to be corrected and billed again.' : ''} The bill stays on record, marked as refunded. This can't be undone.`}
+          fields={moneyFields}
           initialValues={{ method: bill.method }}
           mutation={refund}
-          toPayload={(values) => ({ id: billId, ...values })}
+          toPayload={(values) => ({ id: billId, ...toRefund(values) })}
           submitLabel="Refund"
           onClose={() => setRefunding(false)}
           onSaved={() => setRefunding(false)}
