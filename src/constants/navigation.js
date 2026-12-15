@@ -6,6 +6,8 @@ import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined'
 import LocalPharmacyOutlined from '@mui/icons-material/LocalPharmacyOutlined'
 import MedicalServicesOutlined from '@mui/icons-material/MedicalServicesOutlined'
 import MedicationOutlined from '@mui/icons-material/MedicationOutlined'
+import BiotechOutlined from '@mui/icons-material/BiotechOutlined'
+import ScienceOutlined from '@mui/icons-material/ScienceOutlined'
 import PersonalInjuryOutlined from '@mui/icons-material/PersonalInjuryOutlined'
 import PriceChangeOutlined from '@mui/icons-material/PriceChangeOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
@@ -52,6 +54,8 @@ export const APP_NAV = [
       { label: 'Patients', to: ROUTES.PATIENTS, icon: PersonalInjuryOutlined, requireActiveHospital: true, permission: 'patient:manage' },
       { label: 'Pharmacy', to: ROUTES.PHARMACY, icon: LocalPharmacyOutlined, requireActiveHospital: true, permission: 'pharmacy:dispense' },
       { label: 'Medicines', to: ROUTES.MEDICINES, icon: MedicationOutlined, requireActiveHospital: true, permission: 'medicine:manage' },
+      { label: 'Laboratory', to: ROUTES.LAB, icon: ScienceOutlined, requireActiveHospital: true, permission: 'lab:view', end: true },
+      { label: 'Lab tests', to: ROUTES.LAB_TESTS, icon: BiotechOutlined, requireActiveHospital: true, permission: 'lab:tests' },
       { label: 'Bills', to: ROUTES.BILLS, icon: ReceiptLongOutlined, requireActiveHospital: true, permission: 'bill:view' },
       { label: 'Doctors', to: ROUTES.DOCTORS, icon: MedicalServicesOutlined, requireActiveHospital: true, permission: 'doctor:view' },
       { label: 'Departments', to: ROUTES.DEPARTMENTS, icon: ApartmentOutlined, requireActiveHospital: true, permission: 'department:manage' },

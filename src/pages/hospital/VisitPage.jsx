@@ -7,6 +7,7 @@ import StatusChip from '../../components/common/StatusChip.jsx'
 import AllergiesPanel from '../../components/visit/AllergiesPanel.jsx'
 import ConsultationForm from '../../components/visit/ConsultationForm.jsx'
 import FinishedVisit from '../../components/visit/FinishedVisit.jsx'
+import LabPanel from '../../components/visit/LabPanel.jsx'
 import HistoryPanel from '../../components/visit/HistoryPanel.jsx'
 import PrescriptionSheet from '../../components/visit/PrescriptionSheet.jsx'
 import VitalsPanel from '../../components/visit/VitalsPanel.jsx'
@@ -24,7 +25,7 @@ function VisitPage() {
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
 
-  const { appointment, vitals, allergies, allergiesChecked, consultation, history, historyTotal } = visit
+  const { appointment, vitals, allergies, allergiesChecked, consultation, history, historyTotal, labOrders } = visit
   const { patient } = appointment
   const age = ageFrom(patient.dateOfBirth)
   const isDoctor = can('consultation:write')
@@ -55,11 +56,12 @@ function VisitPage() {
 
         {!hasArrived && <Alert severity="info" sx={{ mb: 2.5 }}>The patient has not been checked in yet. Readings and notes can be written once they arrive.</Alert>}
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: isDoctor ? 'minmax(0, 1fr) 320px' : 'minmax(0, 480px)' }, gap: 2.5, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: isDoctor ? 'minmax(0, 1fr) 320px' : 'minmax(0, 480px)' }, gap: 2.5, alignItems: 'start' }}>
           {isDoctor && hasArrived && (isFinished ? <FinishedVisit visit={visit} /> : <ConsultationForm visit={visit} />)}
-          <Box sx={{ display: 'grid', gap: 2.5, order: { xs: -1, md: 0 } }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2.5, order: { xs: -1, md: 0 } }}>
             <AllergiesPanel appointmentId={appointment.id} allergies={allergies} checked={allergiesChecked} canEdit={hasArrived} />
             <VitalsPanel appointmentId={appointment.id} vitals={vitals} canRecord={appointment.status === 'CHECKED_IN'} />
+            {isDoctor && <LabPanel appointmentId={appointment.id} orders={labOrders} canOrder={hasArrived} />}
             {isDoctor && <HistoryPanel history={history} total={historyTotal} />}
           </Box>
         </Box>

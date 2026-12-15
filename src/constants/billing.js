@@ -12,6 +12,7 @@ export const TAX_SCOPES = {
   CONSULTATION: 'Consultations',
   SERVICE: 'Services',
   MEDICINE: 'Medicines',
+  LAB: 'Lab tests',
 }
 
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))

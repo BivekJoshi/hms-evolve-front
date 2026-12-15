@@ -14,6 +14,7 @@ import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
+import { LAB_PROGRESS } from '../../constants/lab.js'
 import { appointmentPath, ROUTES, visitPath } from '../../constants/routes.js'
 import { useAppointmentAction, useAppointments, useFindTicket } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -97,7 +98,15 @@ function AppointmentsPage() {
       ),
     },
     { label: 'Doctor', render: (row) => row.doctor.name },
-    { label: 'Status', render: (row) => <StatusChip status={row.status} meta={APPOINTMENT_STATUS} /> },
+    {
+      label: 'Status',
+      render: (row) => (
+        <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+          <StatusChip status={row.status} meta={APPOINTMENT_STATUS} />
+          {row.lab && <StatusChip status={row.lab} meta={LAB_PROGRESS} />}
+        </Box>
+      ),
+    },
     {
       label: 'Fee',
       nowrap: true,

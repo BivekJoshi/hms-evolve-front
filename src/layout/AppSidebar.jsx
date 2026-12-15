@@ -111,6 +111,7 @@ function NavItem({ item, collapsed, onNavigate }) {
     <ListItemButton
       component={NavLink}
       to={item.to}
+      end={item.end} // when another item's address continues this one's
       onClick={onNavigate}
       sx={{
         // Without these the button grows to fit its hidden label in the rail,

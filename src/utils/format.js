@@ -37,3 +37,8 @@ export function formatMoney(amount, currency = 'NPR') {
 }
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** "150000" → "1,50,000", "<0.10" → "<0.10". Only the commas change: a result keeps the decimals the lab typed. */
+export function groupDigits(value) {
+  return String(value).replace(/^([<>]?\s*-?)(\d+)(?=\.\d+$|$)/, (whole, sign, digits) => sign + digits.replace(/\B(?=(\d{2})+\d$)/g, ','))
+}

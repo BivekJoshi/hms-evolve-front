@@ -39,6 +39,8 @@ export const MODULES = [
     icon: ScienceOutlined,
     title: 'Laboratory',
     text: "Order tests, enter results and have them appear in the patient's record.",
+    to: ROUTES.LAB,
+    permission: 'lab:view',
   },
   {
     icon: ReceiptLongOutlined,

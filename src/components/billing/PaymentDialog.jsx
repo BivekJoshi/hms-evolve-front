@@ -22,12 +22,13 @@ import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 
 /**
- * Take a payment. `consultation` is `{ doctorName, fee }` when a fee is due.
+ * Take a payment. `consultation` is `{ doctorName, fee }` when a fee is due, and
+ * `lines` anything else that must be on the bill (`{ kind, description, quantity, unitPrice }`).
  * Without `patientName` the form asks for a patient. `mutation` sends it, and
  * `toRequest(payment, patient)` shapes what it sends. `submitLabel` says what
  * else happens, such as a check-in.
  */
-function PaymentDialog({ patientName, consultation, mutation, toRequest, submitLabel, onClose, onSaved }) {
+function PaymentDialog({ patientName, consultation, lines: fixedLines = [], mutation, toRequest, submitLabel, onClose, onSaved }) {
   const { can } = useAuth()
   const options = useBillingOptions()
   // One key for as long as the form is open: pressing Pay again after a dropped
@@ -43,8 +44,12 @@ function PaymentDialog({ patientName, consultation, mutation, toRequest, submitL
   const chosen = items
     .map((item) => ({ ...item, service: services.find((service) => service.id === item.serviceId) }))
     .filter((item) => item.service)
+  const due = [
+    ...(consultation ? [{ kind: 'CONSULTATION', description: `Consultation: ${consultation.doctorName}`, quantity: 1, unitPrice: consultation.fee }] : []),
+    ...fixedLines,
+  ]
   const lines = [
-    ...(consultation ? [{ kind: 'CONSULTATION', quantity: 1, unitPrice: consultation.fee }] : []),
+    ...due,
     ...chosen.map(({ service, quantity }) => ({ kind: 'SERVICE', quantity: Number(quantity) || 0, unitPrice: service.price })),
   ]
   const discountValue = Number(discount) || 0
@@ -89,12 +94,12 @@ function PaymentDialog({ patientName, consultation, mutation, toRequest, submitL
             {!patientName && <PatientPicker value={patient} onChange={setPatient} />}
 
             <Box>
-              {consultation && (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 1, borderBottom: `1px solid ${tokens.line}` }}>
-                  <Typography>Consultation: {consultation.doctorName}</Typography>
-                  <Typography sx={{ fontWeight: 600 }}>{formatMoney(consultation.fee)}</Typography>
+              {due.map((line, index) => (
+                <Box key={index} sx={{ display: 'flex', justifyContent: 'space-between', py: 1, borderBottom: `1px solid ${tokens.line}` }}>
+                  <Typography>{line.description}</Typography>
+                  <Typography sx={{ fontWeight: 600 }}>{formatMoney(line.quantity * line.unitPrice)}</Typography>
                 </Box>
-              )}
+              ))}
               {chosen.map(({ service, quantity }) => (
                 <Box key={service.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1, borderBottom: `1px solid ${tokens.line}` }}>
                   <Typography sx={{ flex: 1 }}>{service.name}</Typography>
@@ -126,7 +131,7 @@ function PaymentDialog({ patientName, consultation, mutation, toRequest, submitL
                 renderInput={(params) => <TextField {...params} label="Add a service" />}
               />
             )}
-            {services.length === 0 && !consultation && (
+            {services.length === 0 && due.length === 0 && (
               <Alert severity="info">The price list is empty. An admin adds services under Prices and tax.</Alert>
             )}
 

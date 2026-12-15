@@ -11,9 +11,9 @@ import TextField from '@mui/material/TextField'
 import AllergyAlert from './AllergyAlert.jsx'
 import PrescriptionEditor from './PrescriptionEditor.jsx'
 import Panel from '../common/Panel.jsx'
+import UnsavedGuard from '../common/UnsavedGuard.jsx'
 import { CONSULTATION_FIELDS } from '../../constants/visit.js'
 import { newEditorId, newMedicine, toFormValues, toPayload } from '../../helper/consultation.js'
-import { useUnsavedChanges } from '../../hooks/useUnsavedChanges.js'
 import { useSaveConsultation } from '../../hooks/useVisit.js'
 import { formatDay, hospitalDay } from '../../utils/hospitalTime.js'
 
@@ -35,7 +35,6 @@ function ConsultationForm({ visit }) {
 
   const payload = toPayload(values, medicines)
   const hasChanges = JSON.stringify(payload) !== saved
-  const blocker = useUnsavedChanges(hasChanges)
 
   const unnamed = payload.medicines.some((medicine) => !medicine.name)
   const lastPrescription = history.find((past) => past.medicines.length > 0)
@@ -142,20 +141,7 @@ function ConsultationForm({ visit }) {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={blocker.state === 'blocked'} onClose={() => blocker.reset?.()} maxWidth="xs" fullWidth>
-        <DialogTitle>Leave without saving?</DialogTitle>
-        <DialogContent>
-          <DialogContentText>What you wrote since the last save will be lost.</DialogContentText>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button color="error" onClick={() => blocker.proceed?.()}>
-            Leave
-          </Button>
-          <Button variant="contained" onClick={() => blocker.reset?.()}>
-            Stay here
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <UnsavedGuard hasChanges={hasChanges} />
     </Box>
   )
 }

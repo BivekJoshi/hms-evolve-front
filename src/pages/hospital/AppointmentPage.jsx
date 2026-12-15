@@ -14,7 +14,7 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
-import { billPath, visitPath } from '../../constants/routes.js'
+import { billPath, ROUTES, visitPath } from '../../constants/routes.js'
 import { useAppointment, useAppointmentAction } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useCreateBill } from '../../hooks/useBilling.js'
@@ -81,6 +81,18 @@ function Actions({ appointment }) {
         </Typography>
       )}
       {appointment.followUpOn && <Alert severity="info">The doctor asked to see this patient again on {formatDay(appointment.followUpOn)}.</Alert>}
+      {appointment.lab === 'TO_PAY' && can('lab:view') && (
+        <Alert
+          severity="warning"
+          action={
+            <Button color="inherit" size="small" component={RouterLink} to={`${ROUTES.LAB}?status=UNPAID&search=${encodeURIComponent(appointment.patient.name)}`}>
+              Open
+            </Button>
+          }
+        >
+          The doctor ordered lab tests that are not paid yet.
+        </Alert>
+      )}
       {appointment.visitStarted && isWaiting && !can('consultation:write') && <Alert severity="info">The patient is with the doctor.</Alert>}
       {can('vitals:record') && status !== 'CANCELLED' && status !== 'NO_SHOW' && (
         <Button variant="contained" size="large" component={RouterLink} to={visitPath(id)}>

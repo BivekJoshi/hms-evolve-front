@@ -11,7 +11,7 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { REFUND_FIELDS } from '../../constants/billing.js'
 import { RETURN_FIELDS } from '../../constants/pharmacy.js'
-import { appointmentPath } from '../../constants/routes.js'
+import { appointmentPath, labOrderPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBill, useRefundBill } from '../../hooks/useBilling.js'
 import { useReturnMedicines } from '../../hooks/usePharmacy.js'
@@ -46,6 +46,11 @@ function BillPage() {
         {bill.appointmentId && can('appointment:view') && (
           <Button variant="outlined" color="inherit" component={RouterLink} to={appointmentPath(bill.appointmentId)}>
             Open ticket
+          </Button>
+        )}
+        {bill.labOrderId && can('lab:view') && (
+          <Button variant="outlined" color="inherit" component={RouterLink} to={labOrderPath(bill.labOrderId)}>
+            Open lab order
           </Button>
         )}
         {!bill.refund && can(bill.isPharmacy ? 'pharmacy:dispense' : 'bill:refund') && (
