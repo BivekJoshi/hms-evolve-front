@@ -32,6 +32,8 @@ export const MODULES = [
     icon: MedicationOutlined,
     title: 'Pharmacy and stock',
     text: 'Dispense against prescriptions and get an alert before a medicine runs low.',
+    to: ROUTES.MEDICINES,
+    permission: 'medicine:manage',
   },
   {
     icon: ScienceOutlined,

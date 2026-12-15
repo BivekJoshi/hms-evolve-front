@@ -39,5 +39,6 @@ export const describeVitals = (vitals) =>
     vitals.weight && ['Weight', `${vitals.weight} kg`],
   ].filter(Boolean)
 
-/** "1 tablet, Twice a day, 5 days" */
-export const describeDose = (medicine) => [medicine.dose, medicine.frequency, medicine.duration].filter(Boolean).join(', ')
+/** "1 tablet, Twice a day, 5 days, 10 in all" */
+export const describeDose = (medicine) =>
+  [medicine.dose, medicine.frequency, medicine.duration, medicine.quantity && `${medicine.quantity} in all`].filter(Boolean).join(', ')

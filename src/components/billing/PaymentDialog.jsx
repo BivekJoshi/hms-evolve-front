@@ -9,14 +9,12 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
-import ToggleButton from '@mui/material/ToggleButton'
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import PatientPicker from '../booking/PatientPicker.jsx'
+import PaymentMethodFields from './PaymentMethodFields.jsx'
+import Totals from './Totals.jsx'
 import PageLoader from '../common/PageLoader.jsx'
-import { SlipRows } from '../common/PrintSlip.jsx'
-import { PAYMENT_METHODS } from '../../constants/billing.js'
 import { calculateBill, newRequestKey } from '../../helper/billMath.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBillingOptions } from '../../hooks/useBilling.js'
@@ -39,8 +37,7 @@ function PaymentDialog({ patientName, consultation, mutation, toRequest, submitL
   const [items, setItems] = useState([]) // [{ serviceId, quantity }]
   const [discount, setDiscount] = useState('')
   const [discountReason, setDiscountReason] = useState('')
-  const [method, setMethod] = useState('CASH')
-  const [reference, setReference] = useState('')
+  const [paidBy, setPaidBy] = useState({ method: 'CASH', reference: '' })
 
   const services = options.data?.services ?? []
   const chosen = items
@@ -72,8 +69,8 @@ function PaymentDialog({ patientName, consultation, mutation, toRequest, submitL
   const handlePay = () => {
     const payment = {
       requestKey,
-      method,
-      reference: reference.trim(),
+      method: paidBy.method,
+      reference: paidBy.reference.trim(),
       services: chosen.map(({ serviceId, quantity }) => ({ serviceId, quantity: Number(quantity) })),
       ...(discountValue > 0 && { discount: discountValue, discountReason: discountReason.trim() }),
       expectedTotal: sums.total,
@@ -140,25 +137,8 @@ function PaymentDialog({ patientName, consultation, mutation, toRequest, submitL
               </Box>
             )}
 
-            <SlipRows
-              rows={[
-                (sums.taxes.length > 0 || sums.discount > 0) && ['Subtotal', formatMoney(sums.subtotal)],
-                sums.discount > 0 && ['Discount', `− ${formatMoney(sums.discount)}`],
-                ...sums.taxes.map((tax) => [`${tax.name} ${tax.ratePercent}%`, formatMoney(tax.amount)]),
-                ['Total to pay', formatMoney(sums.total), true],
-              ]}
-            />
-
-            <ToggleButtonGroup exclusive fullWidth value={method} onChange={(event, next) => next && setMethod(next)} aria-label="Paid by">
-              {Object.entries(PAYMENT_METHODS).map(([value, label]) => (
-                <ToggleButton key={value} value={value} sx={{ textTransform: 'none' }}>
-                  {label}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-            {method !== 'CASH' && (
-              <TextField label="Slip or transaction number" value={reference} onChange={(event) => setReference(event.target.value)} slotProps={{ htmlInput: { maxLength: 100 } }} />
-            )}
+            <Totals sums={sums} />
+            <PaymentMethodFields value={paidBy} onChange={setPaidBy} />
             {mutation.isError && <Alert severity="error">{mutation.error.message}</Alert>}
           </Box>
         )}

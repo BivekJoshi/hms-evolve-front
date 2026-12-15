@@ -52,8 +52,8 @@ function BillsPage() {
   const columns = [
     { label: 'Bill', render: (row) => <Typography sx={{ fontWeight: 700 }}>{row.billNo}</Typography> },
     { label: 'Time', nowrap: true, render: (row) => (day ? formatTime(row.createdAt) : formatDay(row.createdAt)) },
-    { label: 'Patient', render: (row) => row.patient.name },
-    { label: 'For', render: (row) => row.lines.map((line) => line.description).join(', ') },
+    { label: 'Patient', render: (row) => row.patient?.name ?? row.customerName ?? 'Counter sale' },
+    { label: 'For', render: (row) => [...new Set(row.lines.map((line) => line.description))].join(', ') },
     { label: 'Paid by', nowrap: true, render: (row) => PAYMENT_METHODS[row.method] },
     {
       label: 'Total',

@@ -11,6 +11,7 @@ export const TAX_SCOPES = {
   ALL: 'Everything',
   CONSULTATION: 'Consultations',
   SERVICE: 'Services',
+  MEDICINE: 'Medicines',
 }
 
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))
@@ -23,7 +24,7 @@ export const SERVICE_FIELDS = [
 export const TAX_FIELDS = [
   { name: 'name', label: 'Tax name', required: true, hint: 'As it should appear on the receipt, for example VAT' },
   { name: 'ratePercent', label: 'Rate (%)', type: 'number', min: 0, step: 0.01, required: true },
-  { name: 'appliesTo', label: 'Applies to', type: 'select', options: toOptions(TAX_SCOPES), required: true, full: true },
+  { name: 'appliesTo', label: 'Applies to', type: 'select', options: toOptions(TAX_SCOPES), required: true, full: true, hint: 'Medicines with a price printed on the pack are never taxed' },
 ]
 
 export const REFUND_FIELDS = [

@@ -11,7 +11,12 @@ let lastKey = 0
 /** A row for the prescription editor. `key` only tells rows apart on screen. */
 export function newMedicine(from) {
   lastKey += 1
-  return { key: lastKey, ...Object.fromEntries(MEDICINE_PARTS.map((part) => [part, from?.[part] ?? ''])) }
+  return {
+    key: lastKey,
+    ...Object.fromEntries(MEDICINE_PARTS.map((part) => [part, from?.[part] ?? ''])),
+    quantity: String(from?.quantity ?? ''),
+    medicineId: from?.medicineId ?? null, // set when picked from the medicine list
+  }
 }
 
 /** What the form starts with: the saved draft, or blank. */
@@ -24,6 +29,10 @@ export const toFormValues = (consultation) => ({
 export const toPayload = (values, medicines) => ({
   ...values,
   medicines: medicines
-    .map((row) => Object.fromEntries(MEDICINE_PARTS.map((part) => [part, row[part].trim()])))
+    .map((row) => ({
+      ...Object.fromEntries(MEDICINE_PARTS.map((part) => [part, row[part].trim()])),
+      quantity: row.quantity,
+      medicineId: row.medicineId,
+    }))
     .filter((row) => Object.values(row).some(Boolean)),
 })

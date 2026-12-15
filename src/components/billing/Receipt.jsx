@@ -24,7 +24,8 @@ function Receipt({ bill }) {
           rows={[
             ['Bill no.', bill.billNo],
             ['Date', moment(bill.createdAt)],
-            ['Patient', `${patient.name} (no. ${patient.patientNo})`],
+            patient && ['Patient', `${patient.name} (no. ${patient.patientNo})`],
+            bill.customerName && ['Customer', bill.customerName],
           ]}
         />
       </SlipSection>

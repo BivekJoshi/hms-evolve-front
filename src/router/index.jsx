@@ -27,7 +27,12 @@ import {
   DepartmentsPage,
   DoctorPage,
   DoctorsPage,
+  MedicinePage,
+  MedicinesPage,
   PatientsPage,
+  PharmacyPage,
+  PharmacySalePage,
+  PrescriptionPage,
   StaffPage,
   VisitPage,
 } from './lazyPages.js'
@@ -63,12 +68,19 @@ const hospitalPage = (path, Page, permission, handle) => ({
 
 const appointmentsCrumb = { label: 'Appointments', to: ROUTES.APPOINTMENTS }
 
+const pharmacyCrumb = { label: 'Pharmacy', to: ROUTES.PHARMACY }
+
 const hospitalPages = [
   hospitalPage(ROUTES.APPOINTMENTS, AppointmentsPage, 'appointment:view', { title: 'Appointments' }),
   hospitalPage(ROUTES.NEW_APPOINTMENT, BookAppointmentPage, 'appointment:book', { title: 'New', parent: appointmentsCrumb }),
   hospitalPage(ROUTES.APPOINTMENT, AppointmentPage, 'appointment:view', { title: 'Ticket', parent: appointmentsCrumb }),
   hospitalPage(ROUTES.VISIT, VisitPage, 'vitals:record', { title: 'Visit', parent: appointmentsCrumb }),
   hospitalPage(ROUTES.PATIENTS, PatientsPage, 'patient:manage', { title: 'Patients' }),
+  hospitalPage(ROUTES.PHARMACY, PharmacyPage, 'pharmacy:dispense', { title: 'Pharmacy' }),
+  hospitalPage(ROUTES.PHARMACY_SALE, PharmacySalePage, 'pharmacy:dispense', { title: 'Sale', parent: pharmacyCrumb }),
+  hospitalPage(ROUTES.PRESCRIPTION, PrescriptionPage, 'pharmacy:dispense', { title: 'Prescription', parent: pharmacyCrumb }),
+  hospitalPage(ROUTES.MEDICINES, MedicinesPage, 'medicine:manage', { title: 'Medicines' }),
+  hospitalPage(ROUTES.MEDICINE, MedicinePage, 'medicine:manage', { title: 'Stock', parent: { label: 'Medicines', to: ROUTES.MEDICINES } }),
   hospitalPage(ROUTES.BILLS, BillsPage, 'bill:view', { title: 'Bills' }),
   hospitalPage(ROUTES.BILL, BillPage, 'bill:view', { title: 'Receipt', parent: { label: 'Bills', to: ROUTES.BILLS } }),
   hospitalPage(ROUTES.BILLING_SETUP, BillingSetupPage, 'billing:setup', { title: 'Prices and tax' }),

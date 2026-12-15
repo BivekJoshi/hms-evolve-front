@@ -6,6 +6,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
+import MedicineNameField from './MedicineNameField.jsx'
 import { FREQUENCIES } from '../../constants/visit.js'
 import { newMedicine } from '../../helper/consultation.js'
 import { tokens } from '../../theme/tokens.js'
@@ -33,18 +34,14 @@ function PrescriptionEditor({ medicines, onChange, showMissing }) {
           sx={{
             display: 'grid',
             // "How often" gets the room to show "Three times a day" in full: a dose must be readable.
-            gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1.7fr 1fr' },
+            gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1.7fr 1fr 0.8fr' },
             gap: 1,
             py: 1.5,
             borderTop: `1px solid ${tokens.line}`,
           }}
         >
           <Box sx={{ gridColumn: '1 / -1', display: 'flex', gap: 1, alignItems: 'flex-start' }}>
-            {field(row, index, 'name', 'Medicine and strength', {
-              fullWidth: true,
-              error: showMissing && !row.name.trim(),
-              helperText: showMissing && !row.name.trim() ? 'Enter the medicine, or remove this row' : undefined,
-            })}
+            <MedicineNameField row={row} index={index} onChange={(change) => edit(row.key, change)} error={showMissing && !row.name.trim()} />
             <IconButton onClick={() => onChange(medicines.filter((item) => item.key !== row.key))} aria-label={`Remove medicine ${index + 1}`}>
               <DeleteOutlined fontSize="small" />
             </IconButton>
@@ -60,6 +57,7 @@ function PrescriptionEditor({ medicines, onChange, showMissing }) {
             renderInput={(params) => <TextField {...params} label="How often" />}
           />
           {field(row, index, 'duration', 'For how long')}
+          {field(row, index, 'quantity', 'Quantity', { type: 'number', sx: { gridColumn: { xs: '1 / -1', sm: 'auto' } } })}
           {field(row, index, 'instructions', 'Instructions', {
             placeholder: 'For example, after food',
             sx: { gridColumn: '1 / -1', order: { xs: 2, sm: 0 } },

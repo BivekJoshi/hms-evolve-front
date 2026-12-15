@@ -3,7 +3,9 @@ import BadgeOutlined from '@mui/icons-material/BadgeOutlined'
 import CardMembershipOutlined from '@mui/icons-material/CardMembershipOutlined'
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined'
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined'
+import LocalPharmacyOutlined from '@mui/icons-material/LocalPharmacyOutlined'
 import MedicalServicesOutlined from '@mui/icons-material/MedicalServicesOutlined'
+import MedicationOutlined from '@mui/icons-material/MedicationOutlined'
 import PersonalInjuryOutlined from '@mui/icons-material/PersonalInjuryOutlined'
 import PriceChangeOutlined from '@mui/icons-material/PriceChangeOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
@@ -48,6 +50,8 @@ export const APP_NAV = [
       { label: 'Dashboard', to: ROUTES.DASHBOARD, icon: SpaceDashboardOutlined, requireActiveHospital: true },
       { label: 'Appointments', to: ROUTES.APPOINTMENTS, icon: EventAvailableOutlined, requireActiveHospital: true, permission: 'appointment:view' },
       { label: 'Patients', to: ROUTES.PATIENTS, icon: PersonalInjuryOutlined, requireActiveHospital: true, permission: 'patient:manage' },
+      { label: 'Pharmacy', to: ROUTES.PHARMACY, icon: LocalPharmacyOutlined, requireActiveHospital: true, permission: 'pharmacy:dispense' },
+      { label: 'Medicines', to: ROUTES.MEDICINES, icon: MedicationOutlined, requireActiveHospital: true, permission: 'medicine:manage' },
       { label: 'Bills', to: ROUTES.BILLS, icon: ReceiptLongOutlined, requireActiveHospital: true, permission: 'bill:view' },
       { label: 'Doctors', to: ROUTES.DOCTORS, icon: MedicalServicesOutlined, requireActiveHospital: true, permission: 'doctor:view' },
       { label: 'Departments', to: ROUTES.DEPARTMENTS, icon: ApartmentOutlined, requireActiveHospital: true, permission: 'department:manage' },

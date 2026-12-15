@@ -10,9 +10,11 @@ import Receipt from '../../components/billing/Receipt.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { REFUND_FIELDS } from '../../constants/billing.js'
+import { RETURN_FIELDS } from '../../constants/pharmacy.js'
 import { appointmentPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBill, useRefundBill } from '../../hooks/useBilling.js'
+import { useReturnMedicines } from '../../hooks/usePharmacy.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 
@@ -22,6 +24,7 @@ function BillPage() {
   const { can } = useAuth()
   const { data: bill, isPending, error } = useBill(billId)
   const refund = useRefundBill()
+  const takeBack = useReturnMedicines()
   const [refunding, setRefunding] = useState(false)
 
   if (isPending) return <PageLoader />
@@ -45,13 +48,29 @@ function BillPage() {
             Open ticket
           </Button>
         )}
-        {!bill.refund && can('bill:refund') && (
+        {!bill.refund && can(bill.isPharmacy ? 'pharmacy:dispense' : 'bill:refund') && (
           <Button color="error" onClick={() => setRefunding(true)}>
-            Refund
+            {bill.isPharmacy ? 'Take medicines back' : 'Refund'}
           </Button>
         )}
+        {!bill.refund && bill.isPharmacy && !can('pharmacy:dispense') && can('bill:refund') && (
+          <Typography variant="body2" color="text.secondary">The pharmacist takes medicines back and refunds them.</Typography>
+        )}
       </Paper>
-      {refunding && (
+      {refunding && bill.isPharmacy && (
+        <FormDialog
+          title={`Take everything back and refund ${formatMoney(bill.total)}?`}
+          text="Everything on this bill comes back. A prescription it was for can be filled again."
+          fields={RETURN_FIELDS}
+          initialValues={{ method: bill.method }}
+          mutation={takeBack}
+          toPayload={(values) => ({ id: billId, ...values, backToStock: values.backToStock === 'true' })}
+          submitLabel="Take back and refund"
+          onClose={() => setRefunding(false)}
+          onSaved={() => setRefunding(false)}
+        />
+      )}
+      {refunding && !bill.isPharmacy && (
         <FormDialog
           title={`Refund ${formatMoney(bill.total)}?`}
           text="The whole amount is given back. The bill stays on record, marked as refunded. This can't be undone."

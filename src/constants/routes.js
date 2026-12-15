@@ -15,6 +15,11 @@ export const ROUTES = {
   DOCTORS: '/doctors',
   DOCTOR: '/doctors/:doctorId',
   DEPARTMENTS: '/departments',
+  PHARMACY: '/pharmacy',
+  PHARMACY_SALE: '/pharmacy/sale',
+  PRESCRIPTION: '/pharmacy/prescriptions/:consultationId',
+  MEDICINES: '/medicines',
+  MEDICINE: '/medicines/:medicineId',
   BILLS: '/bills',
   BILL: '/bills/:billId',
   BILLING_SETUP: '/billing-setup',
@@ -27,6 +32,10 @@ export const ROUTES = {
 export const appointmentPath = (id) => `/appointments/${id}`
 
 export const visitPath = (id) => `/appointments/${id}/visit`
+
+export const prescriptionPath = (id) => `/pharmacy/prescriptions/${id}`
+
+export const medicinePath = (id) => `/medicines/${id}`
 
 export const billPath = (id) => `/bills/${id}`
 

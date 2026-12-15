@@ -14,13 +14,17 @@ export function calculateBill(lines, rules, discount = 0) {
   const amount = (line) => toPaisa(line.unitPrice) * line.quantity
 
   const subtotal = sum(lines.map(amount))
-  const consultation = sum(lines.filter((line) => line.kind === 'CONSULTATION').map(amount))
   const off = toPaisa(discount)
-  const offConsultation = subtotal ? Math.round((off * consultation) / subtotal) : 0
-  const taxable = {
-    ALL: subtotal - off,
-    CONSULTATION: consultation - offConsultation,
-    SERVICE: subtotal - consultation - (off - offConsultation),
+
+  const taxable = { ALL: 0 }
+  let before = 0
+  for (const kind of ['CONSULTATION', 'SERVICE', 'MEDICINE']) {
+    const size = sum(lines.filter((line) => line.kind === kind && !line.taxIncluded).map(amount))
+    // Rounding the running total, not each share, makes the shares add up to the discount.
+    const share = (upTo) => (subtotal ? Math.round((off * upTo) / subtotal) : 0)
+    taxable[kind] = size - (share(before + size) - share(before))
+    taxable.ALL += taxable[kind]
+    before += size
   }
 
   const taxes = rules
