@@ -2,7 +2,44 @@
 
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))
 
-export const RECORD_VIEWS = { summary: 'Summary', visits: 'Visits and stays', wounds: 'Wounds', papers: 'Papers and consents', referrals: 'Referrals' }
+const MEDICAL = 'vitals:record'
+const DOCTORS = 'consultation:write'
+
+/** The sections of a patient's record as its menu shows them. `needs` is the permission that opens one. */
+export const RECORD_GROUPS = [
+  { label: 'Overview', sections: [{ key: 'summary', label: 'Summary' }, { key: 'history', label: 'History' }] },
+  {
+    label: 'Medical',
+    sections: [
+      { key: 'visits', label: 'Visits' },
+      { key: 'notes', label: 'Notes', needs: MEDICAL },
+      { key: 'problems', label: 'Problems', needs: DOCTORS },
+      { key: 'allergies', label: 'Allergies and warnings', needs: MEDICAL },
+      { key: 'readings', label: 'Readings', needs: MEDICAL },
+      { key: 'care-plans', label: 'Care plans', needs: MEDICAL },
+      { key: 'wounds', label: 'Wounds', needs: MEDICAL },
+      { key: 'vaccinations', label: 'Vaccinations', needs: MEDICAL },
+    ],
+  },
+  { label: 'Medicines', sections: [{ key: 'medicines', label: 'Prescribed', needs: MEDICAL }, { key: 'doses', label: 'Given on the ward', needs: MEDICAL }] },
+  {
+    label: 'Tests and referrals',
+    sections: [{ key: 'lab', label: 'Lab tests', needs: DOCTORS }, { key: 'scans', label: 'X-rays and scans', needs: DOCTORS }, { key: 'referrals', label: 'Referrals', needs: DOCTORS }],
+  },
+  {
+    label: 'Records',
+    sections: [
+      { key: 'stays', label: 'Hospital stays', needs: 'admission:view' },
+      { key: 'papers', label: 'Papers and consents' },
+      { key: 'photos', label: 'Photos', needs: MEDICAL },
+      { key: 'contacts', label: 'Contacts' },
+    ],
+  },
+  {
+    label: 'Money',
+    sections: [{ key: 'bills', label: 'Bills', needs: 'bill:view' }, { key: 'deposit', label: 'Deposit', needs: 'deposit:view' }, { key: 'insurance', label: 'Insurance', needs: 'patient:manage' }],
+  },
+]
 
 export const RELATIONS = ['Mother', 'Father', 'Wife', 'Husband', 'Son', 'Daughter', 'Brother', 'Sister', 'Grandparent', 'Friend', 'Neighbour']
 
@@ -45,6 +82,21 @@ export const PAPER_FIELDS = [
   { name: 'title', label: 'Title', required: true, full: true, hint: 'For example, Blood test from Bir Hospital' },
   { name: 'file', label: 'Choose a file', type: 'file', required: true, full: true, hint: 'A photo or PDF' },
 ]
+
+export const PHOTO_FIELDS = [
+  { name: 'title', label: 'What it shows', required: true, full: true, hint: 'For example, Rash on the left arm' },
+  { name: 'day', label: 'Taken on', type: 'date' },
+  { name: 'file', label: 'Choose a photo', type: 'file', accept: 'image/jpeg,image/png', required: true, full: true },
+]
+
+/** Notes made on the patient's page, between visits and stays. */
+export const PATIENT_NOTES = { PHONE: 'Phone call', RESULTS: 'Results talked over', FAMILY: 'Talk with the family', PLAN: 'What comes next', OTHER: 'Something else' }
+
+export const PATIENT_NOTE_FIELDS = [
+  { name: 'kind', label: 'About', type: 'select', options: toOptions(PATIENT_NOTES), required: true, full: true },
+  { name: 'text', label: 'Note', required: true, full: true, multiline: true, minRows: 5 },
+]
+export const ADD_TO_NOTE_FIELDS = [{ name: 'text', label: 'What to add', required: true, full: true, multiline: true, minRows: 4 }]
 
 /** Filled in by itself when the name is one of these. */
 export const COMMON_PROBLEMS = {

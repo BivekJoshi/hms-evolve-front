@@ -1,15 +1,15 @@
-import { useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import FluidChart from './FluidChart.jsx'
-import MedicineChart from './MedicineChart.jsx'
-import { DoseDialog } from './RecordDose.jsx'
+import GiveMedicines from './GiveMedicines.jsx'
+import ReadingsDue from './ReadingsDue.jsx'
 import Columns from '../common/Columns.jsx'
 import FormDialogs from '../common/FormDialogs.jsx'
 import PageLoader from '../common/PageLoader.jsx'
 import Panel from '../common/Panel.jsx'
+import StatusChip from '../common/StatusChip.jsx'
 import {
   END_PLAN_FIELDS,
   fluidFields,
@@ -19,55 +19,29 @@ import {
   NURSING_NOTES,
   nursingNoteFields,
   PLAN_FIELDS,
+  PLAN_STATES,
+  planStateOf,
   READINGS_FIELDS,
-  STOP_FIELDS,
   toReadings,
 } from '../../constants/wardChart.js'
 import { newRequestKey } from '../../helper/billMath.js'
-import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import {
   useCancelFluid,
-  useCancelMedicine,
   useEndPlan,
   useRecordFluid,
   useSetReadings,
   useStartPlan,
-  useStopMedicine,
   useWardChart,
   useWriteNursingNote,
 } from '../../hooks/useWardChart.js'
 import { tokens } from '../../theme/tokens.js'
-import { formatMoment, hasPassed, toLocalInput, toMoment } from '../../utils/hospitalTime.js'
-
-/** When readings are due, and how often. */
-function ReadingsDue({ chart, onChange }) {
-  const { readingsEvery, nextReadingAt, isHere } = chart
-  const isDue = isHere && nextReadingAt && hasPassed(nextReadingAt)
-  return (
-    <Panel title="Readings due" action={isHere && <Button size="small" variant="outlined" onClick={onChange}>Change</Button>}>
-      {!readingsEvery && <Typography color="textSecondary">No schedule.</Typography>}
-      {readingsEvery && (
-        <>
-          <Typography sx={{ fontWeight: 700, fontSize: '1.1rem', color: isDue ? 'error.main' : 'text.primary' }}>
-            {isDue ? 'Due since ' : 'Next at '}
-            {formatMoment(nextReadingAt)}
-          </Typography>
-          <Typography variant="body2" color="textSecondary">{readingsEvery === 1 ? 'Every hour' : `Every ${readingsEvery} hours`}</Typography>
-        </>
-      )}
-    </Panel>
-  )
-}
+import { formatMoment, formatPastDay, hospitalDay, toLocalInput, toMoment } from '../../utils/hospitalTime.js'
 
 /** A nurse's part of a stay: medicines given, fluids, notes for the next shift, and care plans. */
 function WardChart({ admissionId, patient }) {
-  const { can } = useAuth()
   const { data: chart, isPending, error } = useWardChart(admissionId)
-  const [giving, setGiving] = useState(null) // a medicine, while one of its doses is written down
   const dialogs = useFormDialog({
-    cancelMedicine: useCancelMedicine(),
-    stop: useStopMedicine(),
     fluid: useRecordFluid(),
     cancelFluid: useCancelFluid(),
     note: useWriteNursingNote(),
@@ -80,8 +54,9 @@ function WardChart({ admissionId, patient }) {
   if (error) return <Alert severity="error">{error.message}</Alert>
 
   const id = chart.admissionId
-  const { isHere, medicines, fluidDays, fluids, notes, plans } = chart
+  const { isHere, fluidDays, fluids, notes, plans } = chart
   const { open } = dialogs
+  const today = hospitalDay()
 
   const addFluid = (title, kinds) => {
     const requestKey = newRequestKey()
@@ -93,8 +68,8 @@ function WardChart({ admissionId, patient }) {
       submitLabel: 'Add',
     })
   }
-  const cancelEntry = (name, entry) =>
-    open(name, { title: 'Entered by mistake?', fields: MISTAKE_FIELDS, toPayload: (values) => ({ id, entryId: entry.id, ...values }), submitLabel: 'Cancel entry' })
+  const cancelFluid = (entry) =>
+    open('cancelFluid', { title: 'Entered by mistake?', fields: MISTAKE_FIELDS, toPayload: (values) => ({ id, entryId: entry.id, ...values }), submitLabel: 'Cancel entry' })
   const writeNote = () => {
     const requestKey = newRequestKey()
     open('note', { title: 'Nursing note', fields: nursingNoteFields, initialValues: { kind: 'NOTE' }, toPayload: (values) => ({ id, requestKey, ...values }), submitLabel: 'Save note' })
@@ -110,7 +85,9 @@ function WardChart({ admissionId, patient }) {
         side={
           <>
             <ReadingsDue
-              chart={chart}
+              readingsEvery={chart.readingsEvery}
+              nextReadingAt={chart.nextReadingAt}
+              isHere={isHere}
               onChange={() => open('readings', { title: 'How often to take readings', fields: READINGS_FIELDS, initialValues: { hours: chart.readingsEvery ?? 0 }, toPayload: (values) => ({ id, ...toReadings(values) }), submitLabel: 'Save' })}
             />
             <Panel title="Nursing notes" action={isHere && <Button size="small" variant="contained" onClick={writeNote}>Write note</Button>}>
@@ -127,11 +104,14 @@ function WardChart({ admissionId, patient }) {
               {plans.length === 0 && <Typography color="textSecondary">None.</Typography>}
               {plans.map((plan) => (
                 <Box key={plan.id} sx={{ py: 1.25, borderTop: `1px solid ${tokens.line}`, opacity: plan.endedAt ? 0.75 : 1 }}>
-                  <Typography sx={{ fontWeight: 700 }}>{plan.problem}</Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: 1 }}>
+                    <Typography sx={{ fontWeight: 700 }}>{plan.problem}</Typography>
+                    {['HELD', 'DUE'].includes(planStateOf(plan, today)) && <StatusChip status={planStateOf(plan, today)} meta={PLAN_STATES} />}
+                  </Box>
                   {plan.goal && <Typography variant="body2">Goal: {plan.goal}</Typography>}
                   <Typography sx={{ whiteSpace: 'pre-line' }}>{plan.actions}</Typography>
                   <Typography variant="body2" color="textSecondary">
-                    {plan.endedAt ? `Ended ${formatMoment(plan.endedAt)} by ${plan.endedBy}: ${plan.outcome}` : `${plan.startedBy}, ${formatMoment(plan.createdAt)}`}
+                    {plan.endedAt ? `Ended ${formatMoment(plan.endedAt)} by ${plan.endedBy}: ${plan.outcome}` : [`${plan.startedBy}, ${formatMoment(plan.createdAt)}`, plan.reviewOn && `look again ${formatPastDay(plan.reviewOn)}`].filter(Boolean).join(' · ')}
                   </Typography>
                   {isHere && !plan.endedAt && (
                     <Button size="small" color="inherit" sx={{ ml: -1 }} onClick={() => open('endPlan', { title: plan.problem, fields: END_PLAN_FIELDS, toPayload: (values) => ({ id, entryId: plan.id, ...values }), submitLabel: 'End plan' })}>
@@ -144,28 +124,9 @@ function WardChart({ admissionId, patient }) {
           </>
         }
       >
-        <MedicineChart
-          medicines={medicines}
-          canRecord={isHere}
-          canStop={isHere && can('consultation:write')}
-          onRecord={setGiving}
-          onStop={(medicine) => open('stop', { title: `Stop ${medicine.name}?`, text: 'Nurses can’t give it from now on.', fields: STOP_FIELDS, toPayload: (values) => ({ id, prescribedId: medicine.id, ...values }), submitLabel: 'Stop medicine' })}
-          onMistake={(entry) => cancelEntry('cancelMedicine', entry)}
-        />
-        <FluidChart days={fluidDays} entries={fluids} canRecord={isHere} onIn={() => addFluid('Fluid in', FLUIDS_IN)} onOut={() => addFluid('Fluid out', FLUIDS_OUT)} onMistake={(entry) => cancelEntry('cancelFluid', entry)} />
+        <GiveMedicines chart={chart} patient={patient} />
+        <FluidChart days={fluidDays} entries={fluids} canRecord={isHere} onIn={() => addFluid('Fluid in', FLUIDS_IN)} onOut={() => addFluid('Fluid out', FLUIDS_OUT)} onMistake={cancelFluid} />
       </Columns>
-      {giving && (
-        <DoseDialog
-          chart={chart}
-          medicine={giving}
-          patient={patient}
-          onClose={() => setGiving(null)}
-          onSaved={({ message }) => {
-            setGiving(null)
-            dialogs.setNotice(message)
-          }}
-        />
-      )}
       <FormDialogs {...dialogs} />
     </>
   )

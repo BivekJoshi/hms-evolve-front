@@ -19,7 +19,7 @@ function Panel({ title, note, action, flush = false, children }) {
           {note && <Typography variant="body2" color="textSecondary">{note}</Typography>}
         </Box>
         {/* A plain text button lines its words up with the card's edge, not its invisible padding. */}
-        {action && <Box sx={{ flexShrink: 0, ml: 'auto', '& > .MuiButton-text': { mr: -1.5 } }}>{action}</Box>}
+        {action && <Box sx={{ flexShrink: 0, maxWidth: '100%', ml: 'auto', '& > .MuiButton-text': { mr: -1.5 } }}>{action}</Box>}
       </Box>
       <Box sx={flush ? undefined : { px: gutter, pb: gutter }}>{children}</Box>
     </Paper>

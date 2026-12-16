@@ -6,7 +6,9 @@ const PATHS = {
   STAY: admissionPath,
   LAB_ORDER: labOrderPath,
   IMAGING_ORDER: imagingOrderPath,
-  PATIENT: patientPath,
+  PATIENT: (id) => patientPath(id),
+  PATIENT_LAB: (id) => patientPath(id, 'lab'),
+  PATIENT_IMAGING: (id) => patientPath(id, 'scans'),
   SURGERY: surgeryPath,
   EQUIPMENT: equipmentPath,
   REFERRALS: () => ROUTES.REFERRALS,
@@ -15,6 +17,7 @@ const PATHS = {
   TASKS: () => ROUTES.TASKS,
   MY_WORK: () => ROUTES.MY_WORK,
   LEAVE: () => ROUTES.LEAVE,
+  WEBSITE_MESSAGES: () => ROUTES.WEBSITE_MESSAGES,
 }
 
 export const noticePath = ({ page, targetId }) => PATHS[page]?.(targetId) ?? ROUTES.DASHBOARD

@@ -14,7 +14,7 @@ import { fonts, tokens } from '../theme/tokens.js'
 
 // The logo's four beds, grown into a ward: T taken, F free, R ready to go home.
 const WARD = ['TTFTTT', 'TFTTRT', 'TTTTTF', 'FTTTTT', 'TTRTFT']
-const BED_FILL = { T: 'rgba(255, 255, 255, 0.07)', F: '#0F8A68', R: '#D9930D' }
+const BED_FILL = { T: 'rgba(255, 255, 255, 0.07)', F: tokens.chart, R: tokens.accent }
 
 function WardWall() {
   return (

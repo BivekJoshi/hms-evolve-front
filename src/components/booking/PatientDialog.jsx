@@ -20,6 +20,8 @@ function PatientDialog({ patient, onClose, onSaved }) {
       onClose={onClose}
       onSaved={onSaved}
       errorAction={(error) =>
+        // While editing, the other patient is someone else: there is nothing to go on with.
+        !id &&
         error.code === 'PATIENT_EXISTS' && (
           <Button color="inherit" size="small" onClick={() => onSaved({ patient: error.data.patient })}>
             Use this patient

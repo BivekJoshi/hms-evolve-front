@@ -58,6 +58,13 @@ import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined'
 import FormatQuoteOutlined from '@mui/icons-material/FormatQuoteOutlined'
 import LanguageOutlined from '@mui/icons-material/LanguageOutlined'
 import QuizOutlined from '@mui/icons-material/QuizOutlined'
+import MailOutlined from '@mui/icons-material/MailOutlined'
+import WebOutlined from '@mui/icons-material/WebOutlined'
+import PaletteOutlined from '@mui/icons-material/PaletteOutlined'
+import ArticleOutlined from '@mui/icons-material/ArticleOutlined'
+import NewspaperOutlined from '@mui/icons-material/NewspaperOutlined'
+import PhotoLibraryOutlined from '@mui/icons-material/PhotoLibraryOutlined'
+import LinkOutlined from '@mui/icons-material/LinkOutlined'
 import { HOSPITAL_ROLES, PLATFORM_ROLES } from './roles.js'
 import { newEntryPath, ROUTES } from './routes.js'
 
@@ -225,8 +232,15 @@ export const APP_NAV = [
     roles: HOSPITAL_ROLES,
     items: [
       hospitalItem('Web page', ROUTES.WEBSITE, LanguageOutlined, 'website:manage', { end: true }),
+      hospitalItem('Messages', ROUTES.WEBSITE_MESSAGES, MailOutlined, 'website:manage'),
+      hospitalItem('Look', ROUTES.WEBSITE_LOOK, PaletteOutlined, 'website:manage'),
+      hospitalItem('Front page', ROUTES.WEBSITE_FRONT, WebOutlined, 'website:manage'),
+      hospitalItem('Pages', ROUTES.WEBSITE_PAGES, ArticleOutlined, 'website:manage'),
+      hospitalItem('News', ROUTES.WEBSITE_POSTS, NewspaperOutlined, 'website:manage'),
       hospitalItem('FAQs', ROUTES.WEBSITE_FAQS, QuizOutlined, 'website:manage'),
       hospitalItem('Testimonials', ROUTES.WEBSITE_TESTIMONIALS, FormatQuoteOutlined, 'website:manage'),
+      hospitalItem('Pictures and files', ROUTES.WEBSITE_FILES, PhotoLibraryOutlined, 'website:manage'),
+      hospitalItem('Menu and links', ROUTES.WEBSITE_LINKS, LinkOutlined, 'website:manage'),
     ],
   },
 ]

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getSite, getWebsite, getWebsitePreview, publishWebsite, removeCover, saveCover, saveWebsite, websiteListApi } from '../api/website.js'
+import { getSite, getWebsite, getWebsiteOverview, getWebsitePreview, publishWebsite, removeCover, saveCover, saveLinks, saveLook, saveWebsite, websiteListApi } from '../api/website.js'
 import { SITE_SLUG } from '../config/env.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useAuth } from './useAuth.js'
@@ -16,7 +16,10 @@ export const useWebsite = () => useQuery({ queryKey: QUERY_KEYS.website, queryFn
 /** Asked again every time it is opened: it is there to show the last change. */
 export const useWebsitePreview = () => useQuery({ queryKey: QUERY_KEYS.websitePreview, queryFn: getWebsitePreview, staleTime: 0 })
 
-/** The address is also part of the session, which takes the person there when it changes. */
+/** What is done, and what is left to do, before the page is worth showing. */
+export const useWebsiteOverview = () => useQuery({ queryKey: QUERY_KEYS.websiteOverview, queryFn: getWebsiteOverview, staleTime: 0 })
+
+/** The address and the colours are also part of the session: it takes the person there, and shows the colours, when they change. */
 function useWebsiteChange(mutationFn) {
   const queryClient = useQueryClient()
   const { hospital, refreshSession } = useAuth()
@@ -24,12 +27,16 @@ function useWebsiteChange(mutationFn) {
     mutationFn,
     onSuccess: ({ website }) => {
       queryClient.setQueryData(QUERY_KEYS.website, website)
-      if (website.slug !== hospital.slug) refreshSession()
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.websiteOverview })
+      const isSame = ['color', 'accent', 'themeMode'].every((name) => website[name] === hospital.website?.[name])
+      if (website.slug !== hospital.slug || !isSame) refreshSession()
     },
   })
 }
 
 export const useSaveWebsite = () => useWebsiteChange(saveWebsite)
+export const useSaveLook = () => useWebsiteChange(saveLook)
+export const useSaveLinks = () => useWebsiteChange(saveLinks)
 export const usePublishWebsite = () => useWebsiteChange(publishWebsite)
 export const useSaveCover = () => useWebsiteChange(saveCover)
 export const useRemoveCover = () => useWebsiteChange(removeCover)

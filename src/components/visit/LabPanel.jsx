@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
+import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import OrderTestsDialog from '../lab/OrderTestsDialog.jsx'
 import ResultsTable from '../lab/ResultsTable.jsx'
 import Panel from '../common/Panel.jsx'
@@ -14,9 +15,10 @@ import { formatDay } from '../../utils/hospitalTime.js'
 /**
  * The patient's lab tests: this visit's or stay's first, whatever their stage, then
  * earlier results. `belongsHere(order)` tells them apart, `here` names it, and
- * `order` and `cancel` save to the visit or stay `id`.
+ * `order` and `cancel` save to the visit or stay `id`. With a page of its own it is
+ * `wide`: orders side by side, with who made them. `onPrint(order)` prints a report.
  */
-function LabPanel({ id, orders, canOrder, belongsHere, here, order, cancel }) {
+function LabPanel({ id, orders, canOrder, belongsHere, here, note, wide = false, onPrint, order, cancel }) {
   const [ordering, setOrdering] = useState(false)
   const [cancelling, setCancelling] = useState(null) // the order
   const cancellingId = cancelling?.id
@@ -24,6 +26,7 @@ function LabPanel({ id, orders, canOrder, belongsHere, here, order, cancel }) {
   return (
     <Panel
       title="Lab tests"
+      note={note}
       action={
         canOrder && (
           <Button
@@ -40,14 +43,14 @@ function LabPanel({ id, orders, canOrder, belongsHere, here, order, cancel }) {
       }
     >
       {orders.length === 0 && <Typography color="textSecondary">None.</Typography>}
-      <Box sx={{ display: 'grid', gap: 2 }}>
+      <Box sx={{ display: 'grid', gap: 2, ...(wide && { columnGap: 4, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', alignItems: 'start' }) }}>
         {orders.map((item) => {
           const isHere = belongsHere(item)
           const hasStarted = item.samples.some((sample) => !sample.rejectedAt)
           return (
             <Box key={item.id} sx={{ pt: 1.5, borderTop: `1px solid ${tokens.line}` }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
-                <Typography variant="body2" color="textSecondary">{isHere ? here : formatDay(item.createdAt)}</Typography>
+                <Typography variant="body2" color="textSecondary">{isHere && here ? here : [formatDay(item.createdAt), wide && item.orderedBy].filter(Boolean).join(', ')}</Typography>
                 {item.status !== 'DONE' && <StatusChip status={item.status} meta={LAB_STATUS} />}
               </Box>
               {item.tests.map((test) => (
@@ -62,6 +65,11 @@ function LabPanel({ id, orders, canOrder, belongsHere, here, order, cancel }) {
                   ))}
                 </Box>
               ))}
+              {onPrint && item.tests.some((test) => test.report) && (
+                <Button size="small" color="inherit" startIcon={<PrintOutlined />} onClick={() => onPrint(item)} sx={{ ml: -0.5 }}>
+                  Print report
+                </Button>
+              )}
               {isHere && canOrder && !hasStarted && (item.status === 'UNPAID' || item.status === 'WAITING') && (
                 <Button
                   size="small"

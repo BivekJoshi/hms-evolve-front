@@ -69,7 +69,33 @@ export const PLAN_FIELDS = [
   { name: 'problem', label: 'Problem', required: true, full: true, hint: 'For example, Cannot turn over alone' },
   { name: 'goal', label: 'What we want to reach', full: true },
   { name: 'actions', label: 'What to do', required: true, full: true, multiline: true, minRows: 3, hint: 'For example, Turn every 2 hours, check the skin' },
+  { name: 'reviewOn', label: 'Look again on', type: 'date', hint: 'Optional' },
 ]
+
+export const PLAN_STATES = {
+  RUNNING: { label: 'Running', color: 'success' },
+  DUE: { label: 'Look at it again', color: 'warning' },
+  HELD: { label: 'On hold', color: 'default' },
+  ENDED: { label: 'Ended', color: 'default' },
+}
+
+/** `today` is the hospital's day. */
+export function planStateOf({ endedAt, heldSince, reviewOn }, today) {
+  if (endedAt) return 'ENDED'
+  if (heldSince) return 'HELD'
+  return reviewOn && reviewOn <= today ? 'DUE' : 'RUNNING'
+}
+
+export const PLAN_ENTRIES = { REVIEW: 'Looked at', HOLD: 'Put on hold', RESUME: 'Goes on' }
+export const PLAN_PROGRESS = { BETTER: 'better', SAME: 'no change', WORSE: 'worse' }
+
+export const REVIEW_PLAN_FIELDS = [
+  { name: 'progress', label: 'How it goes', type: 'select', options: toOptions({ BETTER: 'Better', SAME: 'No change', WORSE: 'Worse' }) },
+  { name: 'nextReviewOn', label: 'Look again on', type: 'date', hint: 'Optional' },
+  { name: 'text', label: 'What you found', required: true, full: true, multiline: true, minRows: 3 },
+]
+export const HOLD_PLAN_FIELDS = [{ name: 'text', label: 'Why it is not followed for now', required: true, full: true }]
+export const RESUME_PLAN_FIELDS = [{ name: 'text', label: 'Note', full: true, hint: 'Optional' }]
 
 export const END_PLAN_FIELDS = [{ name: 'outcome', label: 'How it turned out', required: true, full: true }]
 

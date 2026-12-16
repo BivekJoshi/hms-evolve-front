@@ -1,47 +1,128 @@
 import { useState } from 'react'
-import { flushSync } from 'react-dom'
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import PatientDialog from '../../components/booking/PatientDialog.jsx'
 import Columns from '../../components/common/Columns.jsx'
 import FormDialogs from '../../components/common/FormDialogs.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import RecordHeader from '../../components/common/RecordHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
+import BillsSection from '../../components/record/BillsSection.jsx'
+import CarePlansSection from '../../components/record/CarePlansSection.jsx'
 import ConsentsPanel from '../../components/record/ConsentsPanel.jsx'
 import ContactsPanel from '../../components/record/ContactsPanel.jsx'
 import DeathNotice from '../../components/record/DeathNotice.jsx'
-import LetterSheet from '../../components/record/LetterSheet.jsx'
 import DoctorsElsewherePanel from '../../components/record/DoctorsElsewherePanel.jsx'
+import DosesSection from '../../components/record/DosesSection.jsx'
+import LetterSheet from '../../components/record/LetterSheet.jsx'
+import MedicinesSection from '../../components/record/MedicinesSection.jsx'
+import { DepositSection, InsuranceSection } from '../../components/record/MoneySections.jsx'
+import NotesSection from '../../components/record/NotesSection.jsx'
+import NowStrip from '../../components/record/NowStrip.jsx'
+import OrdersSection from '../../components/record/OrdersSection.jsx'
 import PapersPanel from '../../components/record/PapersPanel.jsx'
 import PhotoButton from '../../components/record/PhotoButton.jsx'
+import PhotosSection from '../../components/record/PhotosSection.jsx'
 import ProblemsPanel from '../../components/record/ProblemsPanel.jsx'
+import ReadingsSection from '../../components/record/ReadingsSection.jsx'
+import RecordMenu from '../../components/record/RecordMenu.jsx'
 import ReferralsPanel from '../../components/record/ReferralsPanel.jsx'
 import ResuscitationPanel from '../../components/record/ResuscitationPanel.jsx'
+import SafetyAlert from '../../components/record/SafetyAlert.jsx'
+import StaysSection from '../../components/record/StaysSection.jsx'
+import SummarySection from '../../components/record/SummarySection.jsx'
+import TimelineSection from '../../components/record/TimelineSection.jsx'
 import VaccinationsPanel from '../../components/record/VaccinationsPanel.jsx'
 import VisitsPanel from '../../components/record/VisitsPanel.jsx'
 import WarningsPanel from '../../components/record/WarningsPanel.jsx'
 import WoundsPanel from '../../components/record/WoundsPanel.jsx'
-import TasksPanel from '../../components/team/TasksPanel.jsx'
 import AllergiesPanel from '../../components/visit/AllergiesPanel.jsx'
 import HistoryPanel from '../../components/visit/HistoryPanel.jsx'
-import { DEATH_FIELDS, RECORD_VIEWS, referralFields, WARNING_KINDS } from '../../constants/record.js'
-import { depositPath, patientAuditPath, patientInsurancePath, patientPath, ROUTES } from '../../constants/routes.js'
+import { DEATH_FIELDS, RECORD_GROUPS, referralFields } from '../../constants/record.js'
+import { patientAuditPath, patientPath, ROUTES } from '../../constants/routes.js'
 import { patientFacts } from '../../helper/patient.js'
 import { consentForm, deathNote, referralLetter } from '../../helper/recordLetter.js'
 import { useAuth } from '../../hooks/useAuth.js'
+import { usePaper } from '../../hooks/usePaper.js'
 import { useAddRecordAllergy, useColleagues, useRecord, useRecordForms, useRemoveRecordAllergy } from '../../hooks/useRecords.js'
 import { formatPastDay, toLocalInput, toMoment } from '../../utils/hospitalTime.js'
 
 const DIED = { DIED: { label: 'Died', color: 'default' } }
+const HALF = 'minmax(0, 1fr)'
+
+/** One section of the record. `ask` shows its short forms, and `onPrint` takes what goes on paper. */
+function RecordSection({ view, record, isDoctor, ask, onPrint }) {
+  const { patient, hospital, contacts, papers, appointments, warnings, health, notes } = record
+  const allergyChanges = { add: useAddRecordAllergy(), none: useAddRecordAllergy(), remove: useRemoveRecordAllergy() }
+  const printLetter = (write) => (entry) => onPrint(<LetterSheet hospital={hospital} {...write(record, entry)} />)
+
+  switch (view) {
+    case 'history':
+      return <TimelineSection record={record} />
+    case 'visits':
+      return <Columns side={notes && <HistoryPanel history={notes.history} total={notes.historyTotal} />} sideWidth={HALF}><VisitsPanel appointments={appointments} /></Columns>
+    case 'notes':
+      return <NotesSection record={record} isDoctor={isDoctor} onPrint={onPrint} />
+    case 'problems':
+      return <ProblemsPanel problems={notes.problems} ask={ask} />
+    case 'allergies':
+      return (
+        <Columns side={<ResuscitationPanel decisions={health.resuscitations} canDecide={isDoctor} ask={ask} />} sideWidth={HALF}>
+          <AllergiesPanel id={patient.id} allergies={health.allergies} checked={health.allergiesChecked} canEdit {...allergyChanges} />
+          <WarningsPanel warnings={warnings} ask={ask} />
+        </Columns>
+      )
+    case 'readings':
+      return <ReadingsSection record={record} />
+    case 'care-plans':
+      return <CarePlansSection record={record} />
+    case 'wounds':
+      return <Columns><WoundsPanel patientId={patient.id} wounds={health.wounds} ask={ask} /></Columns>
+    case 'vaccinations':
+      return <VaccinationsPanel vaccinations={health.vaccinations} ask={ask} />
+    case 'medicines':
+      return <MedicinesSection record={record} isDoctor={isDoctor} onPrint={onPrint} />
+    case 'doses':
+      return <DosesSection record={record} />
+    case 'lab':
+      return <OrdersSection record={record} part="lab-orders" onPrint={onPrint} />
+    case 'scans':
+      return <OrdersSection record={record} part="imaging-orders" onPrint={onPrint} />
+    case 'referrals':
+      return <ReferralsPanel referrals={notes.referrals} ask={ask} onPrint={printLetter(referralLetter)} />
+    case 'stays':
+      return <StaysSection record={record} />
+    case 'papers':
+      return (
+        <Columns side={health && <ConsentsPanel consents={health.consents} ask={ask} onPrint={printLetter(consentForm)} />} sideWidth={HALF}>
+          <PapersPanel patientId={patient.id} papers={papers} isDoctor={isDoctor} ask={ask} />
+        </Columns>
+      )
+    case 'photos':
+      return <PhotosSection record={record} ask={ask} />
+    case 'contacts':
+      return (
+        <Columns side={health && <DoctorsElsewherePanel doctors={health.doctorsElsewhere} ask={ask} />} sideWidth={HALF}>
+          <ContactsPanel contacts={contacts} ask={ask} />
+        </Columns>
+      )
+    case 'bills':
+      return <BillsSection record={record} />
+    case 'deposit':
+      return <DepositSection record={record} onPrint={onPrint} />
+    case 'insurance':
+      return <InsuranceSection record={record} />
+    default:
+      return <SummarySection record={record} ask={ask} />
+  }
+}
 
 /**
- * One patient: what stays true from visit to visit. The front desk sees contacts,
- * visits and papers; nurses and doctors the medical side, in parts.
+ * One patient, in sections (constants/record.js RECORD_GROUPS): the front desk sees
+ * visits, papers and money; nurses and doctors the medical side. Where the patient is
+ * now and what to watch out for stay above whichever section is open.
  */
 function PatientPage() {
   const { patientId } = useParams()
@@ -52,22 +133,18 @@ function PatientPage() {
   const isDoctor = can('consultation:write')
   const { data: colleagues } = useColleagues(isDoctor)
   const { ask, dialogs } = useRecordForms(patientId)
-  const allergyChanges = { add: useAddRecordAllergy(), none: useAddRecordAllergy(), remove: useRemoveRecordAllergy() }
   const [isEditing, setIsEditing] = useState(false)
-  const [letter, setLetter] = useState(null) // what is being printed
+  const { paper, print } = usePaper()
 
   if (isPending) return <PageLoader />
-  if (error) return <Alert severity="error">{error.message}</Alert>
+  if (error && !record) return <Alert severity="error">{error.message}</Alert>
 
-  const { patient, hospital, contacts, papers, appointments, stays, warnings, toBook, health, notes } = record
+  const { patient, hospital, now, warnings, toBook, health } = record
   const isDesk = can('patient:manage')
-  const views = Object.keys(RECORD_VIEWS).filter((key) => key !== 'referrals' || isDoctor)
-  const view = views.includes(searchParams.get('view')) ? searchParams.get('view') : 'summary'
-
-  const print = (write) => (entry) => {
-    flushSync(() => setLetter(write(record, entry)))
-    window.print()
-  }
+  const groups = RECORD_GROUPS.map(({ label, sections }) => ({ label, sections: sections.filter(({ needs }) => !needs || can(needs)) })).filter(({ sections }) => sections.length)
+  const asked = searchParams.get('view')
+  const view = groups.some(({ sections }) => sections.some(({ key }) => key === asked)) ? asked : 'summary'
+  const open = (key) => setSearchParams(key === 'summary' ? {} : { view: key }, { replace: true })
 
   const refer = () => {
     const requestKey = crypto.randomUUID()
@@ -89,11 +166,6 @@ function PatientPage() {
       submitLabel: 'Record death',
     })
 
-  const people = <ContactsPanel contacts={contacts} ask={ask} />
-  const paperwork = <PapersPanel patientId={patient.id} papers={papers} isDoctor={isDoctor} ask={ask} />
-  const tasks = <TasksPanel patient={patient} />
-  const visits = <VisitsPanel appointments={appointments} stays={stays} />
-
   return (
     <>
       <Box sx={{ '@media print': { display: 'none' } }}>
@@ -101,11 +173,18 @@ function PatientPage() {
           photo={<PhotoButton patient={patient} />}
           name={patient.name}
           status={patient.diedAt && <StatusChip status="DIED" meta={DIED} />}
-          facts={[...patientFacts(patient), ['Born', patient.dateOfBirth && formatPastDay(patient.dateOfBirth)], ['Phone', patient.phone], ['Address', patient.address], ['Registered', formatPastDay(patient.createdAt)]]}
+          facts={[
+            ...patientFacts(patient),
+            ['Born', patient.dateOfBirth && formatPastDay(patient.dateOfBirth)],
+            ['Blood group', patient.bloodGroup],
+            ['Phone', patient.phone],
+            ['Email', patient.email],
+            ['Address', patient.address],
+            ['Identity card', patient.nationalId],
+            ['Registered', formatPastDay(patient.createdAt)],
+          ]}
           action={
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-              {isDesk && <Button color="inherit" component={RouterLink} to={patientInsurancePath(patient.id)}>Insurance</Button>}
-              {isDesk && can('deposit:view') && <Button color="inherit" component={RouterLink} to={depositPath(patient.id)}>Deposit</Button>}
               {can('audit:view') && <Button color="inherit" component={RouterLink} to={patientAuditPath(patient.id)}>Who opened it</Button>}
               {isDesk && <Button variant="outlined" onClick={() => setIsEditing(true)}>Edit</Button>}
               {isDesk && !patient.diedAt && <Button variant="contained" onClick={() => navigate(ROUTES.NEW_APPOINTMENT, { state: { patient } })}>Book</Button>}
@@ -114,7 +193,7 @@ function PatientPage() {
             </Box>
           }
         />
-        {patient.diedAt && <DeathNotice diedAt={patient.diedAt} death={health?.death} canChange={isDoctor} ask={ask} onPrint={print(deathNote)} />}
+        {patient.diedAt && <DeathNotice diedAt={patient.diedAt} death={health?.death} canChange={isDoctor} ask={ask} onPrint={(death) => print(<LetterSheet hospital={hospital} {...deathNote(record, death)} />)} />}
         {toBook?.map(({ id, toDoctor, isUrgent }) => (
           <Alert
             key={id}
@@ -125,59 +204,16 @@ function PatientPage() {
             {isUrgent && 'Urgent: '}{toDoctor.name} has accepted this patient. Book an appointment with them.
           </Alert>
         ))}
+        <SafetyAlert patient={patient} warnings={warnings} health={health} />
+        <NowStrip patient={patient} now={now} />
 
-        {!health && (
-          <Columns side={<>{tasks}{people}{paperwork}</>} sideWidth="minmax(0, 1fr)">
-            {warnings.map((warning) => (
-              <Alert key={warning.id} severity="warning"><strong>{WARNING_KINDS[warning.kind]}:</strong> {warning.detail}</Alert>
-            ))}
-            {visits}
-          </Columns>
-        )}
-        {health && (
-          <>
-            <Tabs value={view} onChange={(event, next) => setSearchParams(next === 'summary' ? {} : { view: next }, { replace: true })} variant="scrollable" allowScrollButtonsMobile sx={{ mb: 2.5 }}>
-              {views.map((key) => (
-                <Tab key={key} value={key} label={RECORD_VIEWS[key]} />
-              ))}
-            </Tabs>
-            {view === 'summary' && (
-              <Columns
-                sideWidth="minmax(0, 1fr)"
-                sideFirst
-                side={
-                  <>
-                    <WarningsPanel warnings={warnings} ask={ask} />
-                    <ResuscitationPanel decisions={health.resuscitations} canDecide={isDoctor} ask={ask} />
-                    <AllergiesPanel id={patient.id} allergies={health.allergies} checked={health.allergiesChecked} canEdit {...allergyChanges} />
-                  </>
-                }
-              >
-                {tasks}
-                {notes && <ProblemsPanel problems={notes.problems} ask={ask} />}
-                <VaccinationsPanel vaccinations={health.vaccinations} ask={ask} />
-                {people}
-                <DoctorsElsewherePanel doctors={health.doctorsElsewhere} ask={ask} />
-              </Columns>
-            )}
-            {view === 'visits' && (
-              <Columns side={notes && <HistoryPanel history={notes.history} total={notes.historyTotal} />} sideWidth="minmax(0, 1fr)">
-                {visits}
-              </Columns>
-            )}
-            {view === 'wounds' && (
-              <Columns>
-                <WoundsPanel patientId={patient.id} wounds={health.wounds} ask={ask} />
-              </Columns>
-            )}
-            {view === 'papers' && (
-              <Columns side={<ConsentsPanel consents={health.consents} ask={ask} onPrint={print(consentForm)} />} sideWidth="minmax(0, 1fr)">
-                {paperwork}
-              </Columns>
-            )}
-            {view === 'referrals' && <ReferralsPanel referrals={notes.referrals} ask={ask} onPrint={print(referralLetter)} />}
-          </>
-        )}
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '188px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
+          <RecordMenu patientId={patient.id} groups={groups} current={view} onChoose={open} />
+          <Box sx={{ minWidth: 0 }}>
+            <RecordSection key={`${patient.id}-${view}`} view={view} record={record} isDoctor={isDoctor} ask={ask} onPrint={print} />
+          </Box>
+        </Box>
+
         <FormDialogs {...dialogs} />
         {isEditing && (
           <PatientDialog
@@ -190,7 +226,7 @@ function PatientPage() {
           />
         )}
       </Box>
-      {letter && <LetterSheet hospital={hospital} {...letter} />}
+      {paper}
     </>
   )
 }

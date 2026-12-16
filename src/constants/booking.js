@@ -32,12 +32,17 @@ export const GENDER_LABELS = Object.fromEntries(GENDERS.map((gender) => [gender.
 
 export const ROLE_OPTIONS = HOSPITAL_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] }))
 
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+
 export const PATIENT_FIELDS = [
   { name: 'name', label: 'Full name', required: true, full: true },
   { name: 'gender', label: 'Gender', type: 'select', options: GENDERS, required: true },
   { name: 'dateOfBirth', label: 'Date of birth', type: 'date' },
   { name: 'phone', label: 'Phone', type: 'tel' },
   { name: 'address', label: 'Address' },
+  { name: 'bloodGroup', label: 'Blood group', type: 'select', options: [{ value: '', label: 'Not known' }, ...BLOOD_GROUPS.map((group) => ({ value: group, label: group }))] },
+  { name: 'email', label: 'Email', type: 'email' },
+  { name: 'nationalId', label: 'Identity card no.', full: true, hint: 'Citizenship or national ID. It shows when somebody is already registered' },
 ]
 
 const STAFF_DETAILS = [

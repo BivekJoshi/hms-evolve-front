@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
+import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import Panel from '../common/Panel.jsx'
 import StatusChip from '../common/StatusChip.jsx'
 import ImagingReport from '../imaging/ImagingReport.jsx'
@@ -13,7 +14,7 @@ import { tokens } from '../../theme/tokens.js'
 import { formatDay } from '../../utils/hospitalTime.js'
 
 /** The patient's X-rays and scans, laid out like LabPanel: what was ordered here, then earlier reports. */
-function ImagingPanel({ id, orders, canOrder, belongsHere, here, order, cancel }) {
+function ImagingPanel({ id, orders, canOrder, belongsHere, here, note, wide = false, onPrint, order, cancel }) {
   const [ordering, setOrdering] = useState(false)
   const [cancelling, setCancelling] = useState(null) // the order
   const cancellingId = cancelling?.id
@@ -21,6 +22,7 @@ function ImagingPanel({ id, orders, canOrder, belongsHere, here, order, cancel }
   return (
     <Panel
       title="X-rays and scans"
+      note={note}
       action={
         canOrder && (
           <Button
@@ -37,14 +39,14 @@ function ImagingPanel({ id, orders, canOrder, belongsHere, here, order, cancel }
       }
     >
       {orders.length === 0 && <Typography color="textSecondary">None.</Typography>}
-      <Box sx={{ display: 'grid', gap: 2 }}>
+      <Box sx={{ display: 'grid', gap: 2, ...(wide && { columnGap: 4, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', alignItems: 'start' }) }}>
         {orders.map((item) => {
           const isHere = belongsHere(item)
           const hasStarted = item.studies.some((study) => study.takenAt)
           return (
             <Box key={item.id} sx={{ pt: 1.5, borderTop: `1px solid ${tokens.line}` }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
-                <Typography variant="body2" color="textSecondary">{isHere ? here : formatDay(item.createdAt)}</Typography>
+                <Typography variant="body2" color="textSecondary">{isHere && here ? here : [formatDay(item.createdAt), wide && item.orderedBy].filter(Boolean).join(', ')}</Typography>
                 {item.status !== 'DONE' && <StatusChip status={item.status} meta={IMAGING_STATUS} />}
               </Box>
               {item.studies.map((study) => (
@@ -58,6 +60,11 @@ function ImagingPanel({ id, orders, canOrder, belongsHere, here, order, cancel }
                   ))}
                 </Box>
               ))}
+              {onPrint && item.studies.some((study) => study.report) && (
+                <Button size="small" color="inherit" startIcon={<PrintOutlined />} onClick={() => onPrint(item)} sx={{ ml: -0.5 }}>
+                  Print report
+                </Button>
+              )}
               {isHere && canOrder && !hasStarted && (item.status === 'UNPAID' || item.status === 'WAITING') && (
                 <Button
                   size="small"

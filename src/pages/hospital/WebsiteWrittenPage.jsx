@@ -1,0 +1,165 @@
+import { useState } from 'react'
+import { Navigate, useParams } from 'react-router'
+import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import InputAdornment from '@mui/material/InputAdornment'
+import Snackbar from '@mui/material/Snackbar'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
+import Columns from '../../components/common/Columns.jsx'
+import FormDialogs from '../../components/common/FormDialogs.jsx'
+import PageHeader from '../../components/common/PageHeader.jsx'
+import PageLoader from '../../components/common/PageLoader.jsx'
+import Panel from '../../components/common/Panel.jsx'
+import StatusChip from '../../components/common/StatusChip.jsx'
+import UnsavedGuard from '../../components/common/UnsavedGuard.jsx'
+import SectionEditor from '../../components/website/SectionEditor.jsx'
+import FormFieldGrid from '../../form/FormFieldGrid.jsx'
+import { previewPath, ROUTES } from '../../constants/routes.js'
+import { keyed, PAGE_STATUS, pageStatus } from '../../constants/siteSections.js'
+import { useDraft } from '../../hooks/useDraft.js'
+import { useFormDialog } from '../../hooks/useFormDialog.js'
+import { usePage, usePublishPage, useRemovePage, useRestorePage, useSavePage, useUnpublishPage } from '../../hooks/useWebsiteContent.js'
+import { tokens } from '../../theme/tokens.js'
+import { formatDateTime } from '../../utils/format.js'
+
+const TITLE_FIELDS = [
+  { name: 'title', label: 'Title', required: true, full: true, maxLength: 150 },
+  { name: 'summary', label: 'Line under the title', full: true, maxLength: 300, hint: 'Also what search engines show' },
+]
+
+const toForm = ({ title, slug, summary, sections }) => ({ title, slug, summary: summary ?? '', sections: keyed(sections) })
+
+/** Earlier published versions. One taken back becomes the draft; visitors see it once it is published. */
+function Versions({ versions, hasUnsaved, restore, onRestore }) {
+  const earlier = versions.slice(1) // the first is the one that is out, or was last
+  if (earlier.length === 0) return null
+  return (
+    <Panel title="Earlier versions" note={hasUnsaved ? 'Save your draft first to take one back.' : 'One taken back becomes your draft.'} flush>
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, maxHeight: 300, overflowY: 'auto' }}>
+        {earlier.map(({ id, createdAt }) => (
+          <Box key={id} component="li" sx={{ display: 'flex', alignItems: 'center', px: 2.5, py: 0.75, borderTop: `1px solid ${tokens.lineSoft}` }}>
+            <Typography variant="body2">{formatDateTime(createdAt)}</Typography>
+            <Button size="small" color="inherit" aria-label={`Take back the version of ${formatDateTime(createdAt)}`} disabled={hasUnsaved || restore.isPending} onClick={() => onRestore(id)} sx={{ ml: 'auto' }}>Take back</Button>
+          </Box>
+        ))}
+      </Box>
+    </Panel>
+  )
+}
+
+function Editor({ page }) {
+  const { values, hasChanges, change, reset } = useDraft(page, toForm)
+  const [message, setMessage] = useState('')
+  const [isGone, setIsGone] = useState(false)
+  const save = useSavePage()
+  const publish = usePublishPage()
+  const unpublish = useUnpublishPage()
+  const restore = useRestorePage()
+  const dialogs = useFormDialog({ remove: useRemovePage() })
+  const { id, isHome, isPublished, gaps } = page
+  const failed = [save, publish, unpublish, restore].find((mutation) => mutation.isError)
+  const isBusy = save.isPending || publish.isPending
+
+  const set = (name, value) => {
+    failed?.reset()
+    change(name, value)
+  }
+  const done = (answer) => {
+    reset(answer.page)
+    setMessage(answer.message)
+  }
+  const saveDraft = (onSuccess = done) => save.mutate({ id, ...values }, { onSuccess })
+  /** What was just written is what they mean to publish. */
+  const publishNow = () => {
+    publish.reset()
+    const send = () => publish.mutate(id, { onSuccess: done })
+    if (!hasChanges) send()
+    else saveDraft((answer) => {
+      reset(answer.page)
+      send()
+    })
+  }
+  const askRemove = () =>
+    dialogs.open('remove', {
+      title: `Delete “${page.title}”?`,
+      text: 'The page and its earlier versions can’t be brought back.',
+      fields: [],
+      toPayload: () => ({ id }),
+      submitLabel: 'Delete',
+      onSaved: () => setIsGone(true),
+    })
+
+  if (isGone) return <Navigate to={ROUTES.WEBSITE_PAGES} replace />
+
+  return (
+    <Box component="form" noValidate onSubmit={(event) => { event.preventDefault(); saveDraft() }}>
+      <PageHeader
+        title={page.title}
+        status={<StatusChip status={pageStatus(page)} meta={PAGE_STATUS} />}
+        description={isHome ? 'Your own sections on the front page. They stand after “About”, before the news.' : undefined}
+        action={
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            <Button variant="outlined" size="large" href={previewPath(isHome ? '' : `/page/${page.slug}`)} target="_blank" disabled={hasChanges}>Preview</Button>
+            <Button type="submit" variant="outlined" size="large" disabled={!hasChanges || isBusy} loading={save.isPending}>Save draft</Button>
+            <Button variant="contained" size="large" loading={publish.isPending} disabled={isBusy || (!hasChanges && (gaps.length > 0 || (isPublished && !page.hasChanges)))} onClick={publishNow}>Publish</Button>
+          </Box>
+        }
+      />
+      {failed && <Alert severity="error" sx={{ mb: 2 }} onClose={failed.reset}>{failed.error.message}</Alert>}
+      <Columns
+        sideWidth="minmax(320px, 0.42fr)"
+        side={
+          <>
+            {gaps.length > 0 && (
+              <Panel title="Before you publish" note={hasChanges ? 'As of your last save.' : null}>
+                <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 0.75 }}>{gaps.map((gap) => <Typography key={gap} component="li" variant="body2">{gap}</Typography>)}</Box>
+              </Panel>
+            )}
+            {!isHome && (
+              <Panel title="Title and address">
+                <Box sx={{ display: 'grid', gap: 2.5, pt: 1 }}>
+                  <FormFieldGrid fields={TITLE_FIELDS} values={values} onChange={set} />
+                  <TextField
+                    label="Address"
+                    value={values.slug}
+                    onChange={({ target }) => set('slug', target.value.toLowerCase().replace(/\s+/g, '-'))}
+                    helperText={isPublished && values.slug !== page.slug ? 'Changes as soon as you save, also for visitors: links from other websites will stop working.' : 'Small letters, digits and dashes'}
+                    slotProps={{ htmlInput: { maxLength: 70, autoCapitalize: 'none', spellCheck: false }, input: { startAdornment: <InputAdornment position="start">/page/</InputAdornment> } }}
+                  />
+                </Box>
+              </Panel>
+            )}
+            <Versions versions={page.versions} hasUnsaved={hasChanges} restore={restore} onRestore={(versionId) => restore.mutate({ id, versionId }, { onSuccess: done })} />
+            <Panel title={isPublished ? 'Take it off' : 'Delete'} note={isPublished ? 'Visitors can’t open it then. Your draft stays.' : 'Only you can see this page.'}>
+              {isPublished ? (
+                <Button variant="outlined" color="inherit" loading={unpublish.isPending} onClick={() => unpublish.mutate(id, { onSuccess: ({ message: said }) => setMessage(said) })}>Take it off the web page</Button>
+              ) : (
+                <Button color="error" onClick={askRemove} sx={{ ml: -1 }}>Delete this page</Button>
+              )}
+            </Panel>
+          </>
+        }
+      >
+        <SectionEditor sections={values.sections} isHome={isHome} onChange={(sections) => set('sections', sections)} />
+      </Columns>
+      <Snackbar open={Boolean(message)} autoHideDuration={4000} onClose={() => setMessage('')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        <Alert severity="success" variant="filled" onClose={() => setMessage('')}>{message}</Alert>
+      </Snackbar>
+      <FormDialogs {...dialogs} />
+      <UnsavedGuard hasChanges={hasChanges} />
+    </Box>
+  )
+}
+
+/** One page of the hospital's: its sections, its title and address, and whether visitors see it. */
+function WebsiteWrittenPage() {
+  const { pageId } = useParams()
+  const { data, isPending, error } = usePage(pageId)
+  if (isPending) return <PageLoader />
+  if (error && !data) return <Alert severity="error">{error.message}</Alert>
+  return <Editor key={pageId} page={data} />
+}
+
+export default WebsiteWrittenPage

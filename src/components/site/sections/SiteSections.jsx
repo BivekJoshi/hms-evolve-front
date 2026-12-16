@@ -68,7 +68,7 @@ const Figures = ({ section: { items } }) => (
 const Steps = ({ section: { items } }) => (
   <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: `repeat(${items.length % 3 === 0 ? 3 : Math.min(4, items.length)}, minmax(0, 1fr))` }, columnGap: 4, rowGap: 4 }}>
     {items.map(({ title, text }, index) => (
-      <Box key={index} component="li" sx={{ display: 'grid', gridTemplateColumns: { xs: '40px minmax(0, 1fr)', sm: 'minmax(0, 1fr)' }, columnGap: 2, rowGap: 1.5 }}>
+      <Box key={index} component="li" sx={{ display: 'grid', gridTemplateColumns: { xs: '40px minmax(0, 1fr)', sm: 'minmax(0, 1fr)' }, columnGap: 2, rowGap: 1.5, alignContent: 'start' }}>
         <Box aria-hidden sx={{ width: 40, height: 40, display: 'grid', placeItems: 'center', borderRadius: '50%', bgcolor: 'primary.main', color: tokens.onWard, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{index + 1}</Box>
         <Box>
           <Typography variant="h3">{title}</Typography>

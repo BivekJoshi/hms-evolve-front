@@ -21,10 +21,10 @@ import ThemeMenu from '../../layout/ThemeMenu.jsx'
 import Look from '../../theme/Look.jsx'
 import { tokens } from '../../theme/tokens.js'
 
-/** The number to call in an emergency, above everything else. */
+/** The number to call in an emergency, above everything else. The same red on a dark screen. */
 function EmergencyBar({ phone }) {
   return (
-    <Box sx={{ bgcolor: tokens.brick, color: tokens.onBrick }}>
+    <Box sx={{ bgcolor: '#B3261E', color: '#FFFFFF' }}>
       <Container maxWidth="lg" sx={{ py: 1, fontSize: '0.95rem' }}>
         Emergency:{' '}
         <Link href={telLink(phone)} color="inherit" sx={{ fontWeight: 700, textUnderlineOffset: 3 }}>{phone}</Link>

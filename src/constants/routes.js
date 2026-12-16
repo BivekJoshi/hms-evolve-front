@@ -17,7 +17,6 @@ export const ROUTES = {
   VISIT: '/appointments/:appointmentId/visit',
   PATIENTS: '/patients',
   PATIENT: '/patients/:patientId',
-  PATIENT_INSURANCE: '/patients/:patientId/insurance',
   REFERRALS: '/referrals',
   TASKS: '/tasks',
   REMINDERS: '/calls',
@@ -120,6 +119,11 @@ export const medicinePath = (id) => `/medicines/${id}`
 /** Who got medicines of one batch. */
 export const batchPatientsPath = (batchId) => `/medicines/batches/${batchId}`
 
+/** The hospital's web page: one of its pages or its news to edit, and how a page looks before it is published. */
+export const websitePagePath = (id) => `/website/pages/${id}`
+export const websitePostPath = (id) => `/website/news/${id}`
+export const previewPath = (path = '') => `/website/preview${path}`
+
 export const equipmentPath = (id) => `/equipment/${id}`
 export const labOrderPath = (id) => `/lab/orders/${id}`
 
@@ -160,10 +164,8 @@ export const wardSalePath = (admissionId) => `/pharmacy/sale?admission=${admissi
 /** Who opened and changed this patient's record. */
 export const patientAuditPath = (patientId) => `/audit?patientId=${patientId}`
 
-/** A patient's record, opened at one of its parts (constants/record.js RECORD_VIEWS). */
+/** A patient's record, opened at one of its parts (constants/record.js RECORD_GROUPS). */
 export const patientPath = (patientId, view) => `/patients/${patientId}${view ? `?view=${view}` : ''}`
-
-export const patientInsurancePath = (patientId) => `/patients/${patientId}/insurance`
 
 export const depositPath = (patientId) => `/deposits/${patientId}`
 

@@ -7,7 +7,7 @@ import { tokens } from '../../../../theme/tokens.js'
 
 const round = '"Baloo 2 Variable", "Noto Sans Devanagari", system-ui, sans-serif'
 const heading = { fontFamily: round, fontWeight: 700, letterSpacing: '-0.01em' }
-const bed = { width: 'calc(100% - 24px)', mx: 'auto', borderRadius: { xs: '32px', md: '56px' } }
+const bed = { width: 'calc(100% - 24px)', mx: 'auto', mb: '12px', borderRadius: { xs: '32px', md: '56px' } }
 
 /** "Courtyard": bright and round, for hospitals with children and families. Its typeface has Nepali letters in the same hand. */
 export default {

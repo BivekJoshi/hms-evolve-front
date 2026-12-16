@@ -41,6 +41,7 @@ export const QUERY_KEYS = {
   records: (params) => ['records', 'list', params],
   recordFilters: ['records', 'filters'],
   record: (patientId) => ['records', 'one', String(patientId)],
+  recordSection: (patientId, part, params) => ['records', 'section', String(patientId), part, params].filter(Boolean),
   referrals: (params) => ['referrals', 'list', params],
   colleagues: ['referrals', 'doctors'],
   appointments: (params) => ['appointments', 'list', params],

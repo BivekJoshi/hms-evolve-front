@@ -45,7 +45,6 @@ import {
   ReviewsPage,
   WriteOffsPage,
   MedicinesPage,
-  PatientInsurancePage,
   PatientPage,
   PatientsPage,
   ReferralsPage,
@@ -101,10 +100,23 @@ import {
   PlansPage,
   ResetPasswordPage,
   SignupPage,
+  SiteFrontPage,
+  SiteNewsPage,
+  SiteNewsPostPage,
+  SiteWrittenPage,
   WebsitePage,
   WebsiteFaqsPage,
+  WebsiteFilesPage,
+  WebsiteFrontPage,
+  WebsiteLinksPage,
+  WebsiteLookPage,
+  WebsiteMessagesPage,
+  WebsitePagesPage,
+  WebsitePostPage,
+  WebsitePostsPage,
   WebsitePreviewPage,
   WebsiteTestimonialsPage,
+  WebsiteWrittenPage,
 } from './lazyPages.js'
 import { HOSPITAL_SLUG, SITE_SLUG } from '../config/env.js'
 import { HOSPITAL_ROLES } from '../constants/roles.js'
@@ -114,6 +126,14 @@ import { ROUTES } from '../constants/routes.js'
 const publicPages = [
   ...(SITE_SLUG ? [] : [{ path: ROUTES.HOME, element: <LandingPage /> }]),
   { path: '*', element: <NotFoundPage /> },
+]
+
+// The web page of a hospital: at its own address, and in its admin's preview. They share their top and foot.
+const sitePages = [
+  { index: true, element: <SiteFrontPage /> },
+  { path: 'page/:slug', element: <SiteWrittenPage /> },
+  { path: 'news', element: <SiteNewsPage /> },
+  { path: 'news/:slug', element: <SiteNewsPostPage /> },
 ]
 
 // Sign in / sign up. A signed-in user is sent on to their home.
@@ -147,6 +167,8 @@ const pharmacyCrumb = { label: 'Pharmacy', to: ROUTES.PHARMACY }
 const purchasesCrumb = { label: 'Purchases', to: ROUTES.PURCHASES }
 
 const accountsCrumb = { label: 'Accounts', to: ROUTES.ACCOUNTS }
+const websiteCrumb = { label: 'Web page', to: ROUTES.WEBSITE }
+const newsCrumb = { label: 'News', to: ROUTES.WEBSITE_POSTS }
 
 const hospitalPages = [
   hospitalPage(ROUTES.APPOINTMENTS, AppointmentsPage, 'appointment:view', { title: 'Appointments' }),
@@ -160,7 +182,6 @@ const hospitalPages = [
   hospitalPage(ROUTES.TASKS, TasksPage, undefined, { title: 'Tasks' }),
   hospitalPage(ROUTES.REMINDERS, RemindersPage, 'appointment:book', { title: 'Calls to make' }),
   hospitalPage(ROUTES.AUDIT, AuditPage, 'audit:view', { title: 'Audit log' }),
-  hospitalPage(ROUTES.PATIENT_INSURANCE, PatientInsurancePage, 'patient:manage', { title: 'Insurance', parent: patientsCrumb }),
   hospitalPage(ROUTES.ADMISSIONS, AdmissionsPage, 'admission:view', { title: 'Admissions' }),
   hospitalPage(ROUTES.ADMISSION, AdmissionPage, 'admission:view', { title: 'Stay', parent: { label: 'Admissions', to: ROUTES.ADMISSIONS } }),
   hospitalPage(ROUTES.THEATRE, TheatrePage, 'surgery:view', { title: 'Operating theatre' }),
@@ -210,8 +231,18 @@ const hospitalPages = [
   hospitalPage(ROUTES.JOURNAL_ENTRY, JournalEntryPage, 'accounts:manage', { title: 'Entry', parent: accountsCrumb }),
   hospitalPage(ROUTES.LETTERHEAD, LetterheadPage, 'letterhead:manage', { title: 'Letterhead' }),
   hospitalPage(ROUTES.WEBSITE, WebsitePage, 'website:manage', { title: 'Web page' }),
-  hospitalPage(ROUTES.WEBSITE_FAQS, WebsiteFaqsPage, 'website:manage', { title: 'FAQs' }),
-  hospitalPage(ROUTES.WEBSITE_TESTIMONIALS, WebsiteTestimonialsPage, 'website:manage', { title: 'Testimonials' }),
+  hospitalPage(ROUTES.WEBSITE_FRONT, WebsiteFrontPage, 'website:manage', { title: 'Front page', parent: websiteCrumb }),
+  hospitalPage(ROUTES.WEBSITE_LOOK, WebsiteLookPage, 'website:manage', { title: 'Look', parent: websiteCrumb }),
+  hospitalPage(ROUTES.WEBSITE_PAGES, WebsitePagesPage, 'website:manage', { title: 'Pages', parent: websiteCrumb }),
+  hospitalPage(ROUTES.WEBSITE_PAGE, WebsiteWrittenPage, 'website:manage', { title: 'Page', parent: { label: 'Pages', to: ROUTES.WEBSITE_PAGES } }),
+  hospitalPage(ROUTES.WEBSITE_POSTS, WebsitePostsPage, 'website:manage', { title: 'News', parent: websiteCrumb }),
+  hospitalPage(ROUTES.WEBSITE_NEW_POST, WebsitePostPage, 'website:manage', { title: 'Write news', parent: newsCrumb }),
+  hospitalPage(ROUTES.WEBSITE_POST, WebsitePostPage, 'website:manage', { title: 'Edit', parent: newsCrumb }),
+  hospitalPage(ROUTES.WEBSITE_FILES, WebsiteFilesPage, 'website:manage', { title: 'Pictures and files', parent: websiteCrumb }),
+  hospitalPage(ROUTES.WEBSITE_LINKS, WebsiteLinksPage, 'website:manage', { title: 'Menu and links', parent: websiteCrumb }),
+  hospitalPage(ROUTES.WEBSITE_MESSAGES, WebsiteMessagesPage, 'website:manage', { title: 'Messages', parent: websiteCrumb }),
+  hospitalPage(ROUTES.WEBSITE_FAQS, WebsiteFaqsPage, 'website:manage', { title: 'FAQs', parent: websiteCrumb }),
+  hospitalPage(ROUTES.WEBSITE_TESTIMONIALS, WebsiteTestimonialsPage, 'website:manage', { title: 'Testimonials', parent: websiteCrumb }),
   hospitalPage(ROUTES.LICENCES, LicencesPage, 'licence:manage', { title: 'Licences' }),
   hospitalPage(ROUTES.EQUIPMENT, EquipmentListPage, 'equipment:view', { title: 'Equipment' }),
   hospitalPage(ROUTES.EQUIPMENT_ITEM, EquipmentPage, 'equipment:view', { title: 'Register', parent: { label: 'Equipment', to: ROUTES.EQUIPMENT } }),
@@ -305,7 +336,7 @@ const router = createBrowserRouter([
         children: [{ element: <AuthLayout />, children: insideErrorBoundary(authPages) }],
       },
       { element: <AuthLayout />, children: insideErrorBoundary(emailedPages) },
-      ...(SITE_SLUG ? [{ path: ROUTES.HOME, element: <Suspense fallback={<PageLoader fullScreen />}><HospitalSitePage /></Suspense> }] : []),
+      ...(SITE_SLUG ? [{ path: ROUTES.HOME, element: <Suspense fallback={<PageLoader fullScreen />}><HospitalSitePage /></Suspense>, children: sitePages }] : []),
       { path: ROUTES.ENTER, element: <EnterPage /> },
       {
         path: ROUTES.WEBSITE_PREVIEW,
@@ -314,6 +345,7 @@ const router = createBrowserRouter([
             <Suspense fallback={<PageLoader fullScreen />}><WebsitePreviewPage /></Suspense>
           </ProtectedRoute>
         ),
+        children: sitePages,
       },
       { path: ROUTES.BOARD, element: <Suspense fallback={null}><WaitingRoomScreen /></Suspense> },
       {

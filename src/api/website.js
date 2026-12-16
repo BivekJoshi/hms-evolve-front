@@ -70,12 +70,12 @@ export const savePage = ({ id, ...values }) => client.put(`/hospital/website/pag
 export const publishPage = (id) => client.post(`/hospital/website/pages/${id}/publish`)
 export const unpublishPage = (id) => client.post(`/hospital/website/pages/${id}/unpublish`)
 export const restorePage = ({ id, versionId }) => client.post(`/hospital/website/pages/${id}/restore`, { versionId })
-export const removePage = (id) => client.delete(`/hospital/website/pages/${id}`)
+export const removePage = ({ id }) => client.delete(`/hospital/website/pages/${id}`)
 
 export const getPosts = (params) => client.get('/hospital/website/posts', { params })
 export const getPost = (id) => client.get(`/hospital/website/posts/${id}`).then((data) => data.post)
 export const savePost = ({ id, ...values }) => (id ? client.put(`/hospital/website/posts/${id}`, values) : client.post('/hospital/website/posts', values))
-export const removePost = (id) => client.delete(`/hospital/website/posts/${id}`)
+export const removePost = ({ id }) => client.delete(`/hospital/website/posts/${id}`)
 
 export const getFiles = () => client.get('/hospital/website/files').then((data) => data.files)
 /** A picture is made small enough first; a PDF goes as it is. */

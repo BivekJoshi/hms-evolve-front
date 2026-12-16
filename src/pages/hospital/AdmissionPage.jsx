@@ -15,6 +15,7 @@ import PatientPhoto from '../../components/common/PatientPhoto.jsx'
 import RecordHeader from '../../components/common/RecordHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import RecordAlerts from '../../components/record/RecordAlerts.jsx'
+import AllergyAlert from '../../components/visit/AllergyAlert.jsx'
 import WardChart from '../../components/ward/WardChart.jsx'
 import { ADMISSION_STATUS, describeBed, LEAVING_AS, statusOf, STAY_OUTCOMES } from '../../constants/admission.js'
 import { patientFacts } from '../../helper/patient.js'
@@ -70,7 +71,14 @@ function AdmissionPage() {
         </Tabs>
       )}
       {can('vitals:record') && view === 'care' && <StayCare admission={admission} />}
-      {view === 'chart' && <WardChart admissionId={admission.id} patient={patient} />}
+      {view === 'chart' && (
+        <>
+          <Box sx={{ mb: 2.5, '&:empty': { display: 'none' } }}>
+            <AllergyAlert allergies={admission.care.allergies} checked={admission.care.allergiesChecked} />
+          </Box>
+          <WardChart admissionId={admission.id} patient={patient} />
+        </>
+      )}
       {can('pharmacy:dispense') && (
         <Columns side={leaving} sideWidth="minmax(0, 1fr)" sideFirst>
           <StayMedicines admission={admission} />

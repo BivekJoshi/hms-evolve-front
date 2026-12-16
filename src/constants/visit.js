@@ -11,6 +11,7 @@ export const VITALS_FIELDS = [
   reading('respiration', 'Breaths (per minute)'),
   { ...reading('pain', 'Pain (0 to 10)'), hint: '0 is none' },
   reading('weight', 'Weight (kg)', 0.1),
+  reading('height', 'Height (cm)', 0.1),
 ]
 
 export const ALLERGY_FIELDS = [
@@ -58,6 +59,20 @@ export const NOTE_KINDS = {
 /** Offered while typing; anything else can be written too. */
 export const FREQUENCIES = ['Once a day', 'Twice a day', 'Three times a day', 'Four times a day', 'At bedtime', 'When needed']
 
+/** Readings taken down wrong are put right with all of them again, and what was wrong. */
+export const CORRECT_READINGS_FIELDS = [...VITALS_FIELDS, { name: 'reason', label: 'What was wrong', required: true, full: true, hint: 'The numbers that stood here stay to be seen' }]
+
+/** What can be followed over time: `lines` are the readings drawn, by name where there are two. */
+export const READING_TRENDS = {
+  pressure: { label: 'Blood pressure', unit: 'mmHg', lines: { systolic: 'Upper', diastolic: 'Lower' } },
+  pulse: { label: 'Pulse', unit: '/min', lines: { pulse: '' } },
+  temperature: { label: 'Temperature', unit: '°F', lines: { temperature: '' } },
+  oxygen: { label: 'Oxygen', unit: '%', lines: { oxygen: '' } },
+  respiration: { label: 'Breathing', unit: 'breaths /min', lines: { respiration: '' } },
+  pain: { label: 'Pain', unit: 'of 10', lines: { pain: '' } },
+  weight: { label: 'Weight', unit: 'kg', lines: { weight: '' } },
+}
+
 /** "120/80 mmHg" and so on: `[label, text]` for each reading taken. */
 export const describeVitals = (vitals) =>
   [
@@ -68,6 +83,7 @@ export const describeVitals = (vitals) =>
     vitals.respiration && ['Breathing', `${vitals.respiration} breaths /min`],
     Number.isInteger(vitals.pain) && ['Pain', `Pain ${vitals.pain} of 10`],
     vitals.weight && ['Weight', `${vitals.weight} kg`],
+    vitals.height && ['Height', `${vitals.height} cm`],
   ].filter(Boolean)
 
 /** "1 tablet, Twice a day, 5 days, 10 in all" */

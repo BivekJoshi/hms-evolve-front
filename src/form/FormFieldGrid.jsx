@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useId } from 'react'
 import Box from '@mui/material/Box'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -7,6 +7,7 @@ import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 import ChoiceField from './ChoiceField.jsx'
 import FileField from './FileField.jsx'
+import RichField from './RichField.jsx'
 
 /** Date and time inputs always show something, so their label must stay out of the way. */
 const isDate = (field) => ['date', 'datetime-local', 'time'].includes(field.type)
@@ -19,11 +20,12 @@ function numberInputProps(field) {
 
 /**
  * Renders fields from config (constants/kyb.js, plans.js, booking.js): text,
- * email, tel, number, date, datetime-local, password, select, choice (a long list, found by typing), checkbox or file, two
+ * email, tel, number, date, datetime-local, password, select, choice (a long list, found by typing), rich (a long text with bold words, headings, lists and links), checkbox or file, two
  * to a row on wider screens. `suggestions` are offered while typing. `full` fields span the row; `multiline` text fields grow from
  * `minRows`, and `maxLength` stops any text there. `wide` is for a form that has the whole page: three to a row there.
  */
 function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false, wide = false }) {
+  const gridId = useId() // a page can have the same fields twice: each label must find its own
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', ...(wide && { lg: 'repeat(3, 1fr)' }) }, columnGap: 2, rowGap: 2.5 }}>
       {fields.map((field) => {
@@ -36,6 +38,9 @@ function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false
         if (field.type === 'choice') {
           return <ChoiceField key={field.name} field={field} value={values[field.name]} error={error} disabled={disabled} onChange={(value) => onChange(field.name, value)} sx={column} />
         }
+        if (field.type === 'rich') {
+          return <RichField key={field.name} id={`${gridId}-${field.name}`} field={field} value={values[field.name]} error={error} disabled={disabled} onChange={(value) => onChange(field.name, value)} sx={column} />
+        }
         if (field.type === 'checkbox') {
           return (
             <Box key={field.name} sx={column}>
@@ -47,11 +52,11 @@ function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false
             </Box>
           )
         }
-        const listId = field.suggestions && `suggestions-${field.name}`
+        const listId = field.suggestions && `${gridId}-suggestions-${field.name}`
         const input = (
           <TextField
             key={field.name}
-            id={`field-${field.name}`}
+            id={`${gridId}-${field.name}`}
             name={field.name}
             label={field.label}
             required={field.required}

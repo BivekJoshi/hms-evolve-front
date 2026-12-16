@@ -29,6 +29,7 @@ import { useWitnesses } from '../../hooks/useControlled.js'
 import { useDispense } from '../../hooks/usePharmacy.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
+import { formatMoment } from '../../utils/hospitalTime.js'
 
 const isCount = (value) => Number.isInteger(Number(value)) && Number(value) >= 1
 
@@ -225,7 +226,12 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
                     .filter(Boolean)
                     .join(' · ')}
                 </Typography>
-                {isDone && <Typography sx={{ mt: 1, color: 'primary.main', fontWeight: 600 }}>All given</Typography>}
+                {line.stop && (
+                  <Typography sx={{ mt: 1, color: 'error.main', fontWeight: 600 }}>
+                    Stopped by {line.stop.stoppedBy}, {formatMoment(line.stop.stoppedAt)}{line.stop.reason && `: ${line.stop.reason}`}
+                  </Typography>
+                )}
+                {isDone && !line.stop && <Typography sx={{ mt: 1, color: 'primary.main', fontWeight: 600 }}>All given</Typography>}
                 {controlled && !prescription.givesControlled && (
                   <Alert severity="warning" sx={{ mt: 1 }}>This is a controlled medicine. It can't be given out here; use the legal register.</Alert>
                 )}
