@@ -28,7 +28,7 @@ function validate(values) {
 
 function SectionLabel({ children }) {
   return (
-    <Typography variant="overline" component="p" color="primary" sx={{ mt: 1 }}>
+    <Typography variant="h3" component="h2" sx={{ mt: 1 }}>
       {children}
     </Typography>
   )

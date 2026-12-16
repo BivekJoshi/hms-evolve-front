@@ -13,7 +13,12 @@ export const usePatients = (params, { enabled = true } = {}) =>
 
 function usePatientChange(mutationFn) {
   const queryClient = useQueryClient()
-  return useMutationOnce({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ['patients'] }) })
+  return useMutationOnce({
+    mutationFn,
+    onSuccess: () => {
+      for (const queryKey of [['patients'], ['records']]) queryClient.invalidateQueries({ queryKey })
+    },
+  })
 }
 
 export const useCreatePatient = () => usePatientChange(createPatient)

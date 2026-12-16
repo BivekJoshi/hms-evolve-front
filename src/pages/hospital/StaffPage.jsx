@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
+import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import DataTable from '../../components/common/DataTable.jsx'
@@ -11,10 +13,13 @@ import StatusChip from '../../components/common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { EDIT_SELF_FIELDS, EDIT_STAFF_FIELDS, NEW_STAFF_FIELDS, STAFF_STATUS } from '../../constants/booking.js'
 import { ROLE_LABELS } from '../../constants/roles.js'
+import { staffMemberPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { useCreateStaff, useStaff, useUpdateStaff } from '../../hooks/useStaff.js'
+import { useRunningOut } from '../../hooks/useHr.js'
 import { formatDate } from '../../utils/format.js'
+import { formatDay, hospitalDay } from '../../utils/hospitalTime.js'
 
 function StaffPage() {
   const { user } = useAuth()
@@ -27,6 +32,8 @@ function StaffPage() {
   const update = useUpdateStaff()
   const toggle = useUpdateStaff()
   const [notice, setNotice] = useState('')
+  const { data: papers = [] } = useRunningOut()
+  const today = hospitalDay()
 
   const person = dialog?.person
   const personId = person?.id
@@ -48,20 +55,31 @@ function StaffPage() {
             {row.name}
             {row.id === user.id && ' (you)'}
           </Typography>
-          <Typography variant="body2" color="text.secondary">{row.email}</Typography>
+          <Typography variant="body2" color="textSecondary">{row.email}</Typography>
         </>
       ),
     },
     { label: 'Role', render: (row) => ROLE_LABELS[row.role] },
     { label: 'Phone', nowrap: true, render: (row) => row.phone ?? '—' },
     { label: 'Last signed in', nowrap: true, render: (row) => formatDate(row.lastLogin) },
-    { label: 'Status', render: (row) => <StatusChip status={String(row.isActive)} meta={STAFF_STATUS} /> },
+    {
+      label: 'Status',
+      render: (row) => (
+        <>
+          <StatusChip status={String(row.isActive)} meta={STAFF_STATUS} />
+          {row.twoStepOn && <Typography variant="body2" color="textSecondary" noWrap>Two-step sign-in</Typography>}
+        </>
+      ),
+    },
     {
       label: 'Actions',
       align: 'right',
       nowrap: true,
       render: (row) => (
         <Box sx={{ display: 'inline-flex', gap: 1 }}>
+          <Button size="small" variant="outlined" component={RouterLink} to={staffMemberPath(row.id)}>
+            Details
+          </Button>
           <Button size="small" variant="outlined" onClick={() => open({ person: row })}>
             Edit
           </Button>
@@ -92,6 +110,15 @@ function StaffPage() {
         }
       />
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {papers.length > 0 && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {papers.map(({ id, paperId, name, what, until }) => (
+            <Typography key={`${id}-${paperId}`} variant="body2">
+              <Link component={RouterLink} to={staffMemberPath(id)} color="inherit">{name}</Link>: {what} {until < today ? 'ran out on' : 'runs out on'} {formatDay(until)}
+            </Typography>
+          ))}
+        </Alert>
+      )}
       {toggle.isError && <Alert severity="error" sx={{ mb: 2 }} onClose={toggle.reset}>{toggle.error.message}</Alert>}
       <DataTable
         query={query}

@@ -10,5 +10,5 @@ export const bookAppointment = (values) => client.post('/hospital/appointments',
 
 export const addWalkIn = (values) => client.post('/hospital/appointments/walk-in', values)
 
-/** `action` is check-in, complete, no-show, cancel or reschedule. */
+/** `action` is check-in, call, complete, no-show, cancel or reschedule. */
 export const actOnAppointment = ({ id, action, ...values }) => client.post(`/hospital/appointments/${id}/${action}`, values)

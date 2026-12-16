@@ -25,7 +25,7 @@ const columns = [
     render: (row) => (
       <>
         <Typography sx={{ fontWeight: 600 }}>{row.patient.name}</Typography>
-        <Typography variant="body2" color="text.secondary">No. {row.patient.patientNo}</Typography>
+        <Typography variant="body2" color="textSecondary">No. {row.patient.patientNo}</Typography>
         {row.stay && <Typography variant="body2">{describeBed(row.stay)}</Typography>}
       </>
     ),
@@ -37,7 +37,7 @@ const columns = [
     label: 'Actions',
     align: 'right',
     render: (row) => (
-      <Button size="small" variant={row.status === 'DONE' ? 'outlined' : 'contained'} component={RouterLink} to={prescriptionPath(row.id)}>
+      <Button size="small" variant="outlined" component={RouterLink} to={prescriptionPath(row.id)}>
         Open
       </Button>
     ),

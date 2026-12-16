@@ -1,6 +1,22 @@
 import { useContext } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { changePassword, forgotPassword, login, logout, resetPassword, signup, updateProfile } from '../api/auth.js'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  changePassword,
+  confirmTwoStep,
+  forgotPassword,
+  getSecurity,
+  login,
+  loginWithCode,
+  logout,
+  renewCodes,
+  resetPassword,
+  signOutDevice,
+  signOutOthers,
+  signup,
+  startTwoStep,
+  turnOffTwoStep,
+  updateProfile,
+} from '../api/auth.js'
 import { replaceSession } from '../config/queryClient.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { AuthContext } from '../context/authContext.js'
@@ -13,8 +29,12 @@ export function useAuth() {
   return context
 }
 
+/** With two-step sign-in the answer is only a ticket for the next step, useLoginCode. */
 export const useLogin = () =>
-  useMutationOnce({ mutationFn: login, onSuccess: (data) => replaceSession(pickSession(data)) })
+  useMutationOnce({ mutationFn: login, onSuccess: (data) => (data.ticket ? undefined : replaceSession(pickSession(data))) })
+
+export const useLoginCode = () =>
+  useMutationOnce({ mutationFn: loginWithCode, onSuccess: (data) => replaceSession(pickSession(data)) })
 
 export const useSignup = () =>
   useMutationOnce({ mutationFn: signup, onSuccess: (data) => replaceSession(pickSession(data)) })
@@ -34,7 +54,22 @@ export function useUpdateProfile() {
   })
 }
 
-export const useChangePassword = () => useMutationOnce({ mutationFn: changePassword })
+/** Where you are signed in, and whether a second step is on. */
+export const useSecurity = () => useQuery({ queryKey: QUERY_KEYS.security, queryFn: getSecurity })
+
+/** Anything that changes how your account is protected. */
+function useSecurityChange(mutationFn) {
+  const queryClient = useQueryClient()
+  return useMutationOnce({ mutationFn, onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.security }) })
+}
+
+export const useChangePassword = () => useSecurityChange(changePassword)
+export const useSignOutDevice = () => useSecurityChange(signOutDevice)
+export const useSignOutOthers = () => useSecurityChange(signOutOthers)
+export const useStartTwoStep = () => useMutationOnce({ mutationFn: startTwoStep })
+export const useConfirmTwoStep = () => useSecurityChange(confirmTwoStep)
+export const useRenewCodes = () => useSecurityChange(renewCodes)
+export const useTurnOffTwoStep = () => useSecurityChange(turnOffTwoStep)
 
 export const useForgotPassword = () => useMutationOnce({ mutationFn: forgotPassword })
 

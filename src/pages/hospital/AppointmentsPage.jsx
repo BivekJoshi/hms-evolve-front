@@ -8,15 +8,17 @@ import Tabs from '@mui/material/Tabs'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
+import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
 import CheckInPayment from '../../components/billing/CheckInPayment.jsx'
 import DoctorSelect from '../../components/booking/DoctorSelect.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
+import { IMAGING_PROGRESS } from '../../constants/imaging.js'
 import { LAB_PROGRESS } from '../../constants/lab.js'
 import { appointmentPath, ROUTES, visitPath } from '../../constants/routes.js'
-import { useAppointmentAction, useAppointments, useFindTicket } from '../../hooks/useAppointments.js'
+import { useAppointmentAction, useAppointments, useCallNext, useFindTicket } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { formatMoney } from '../../utils/format.js'
 import { formatTime, hospitalDay } from '../../utils/hospitalTime.js'
@@ -35,7 +37,7 @@ function TicketLookup() {
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start', flexWrap: 'wrap', mb: 3 }}>
+    <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', minWidth: 0 }}>
       <TextField
         label="Scan or type a ticket code"
         value={code}
@@ -46,9 +48,9 @@ function TicketLookup() {
         error={find.isError}
         helperText={find.error?.message}
         autoComplete="off"
-        sx={{ width: 300 }}
+        sx={{ flex: '0 1 230px', minWidth: 0, '& .MuiInputBase-root': { height: 44 } }}
       />
-      <Button type="submit" variant="outlined" size="large" loading={find.isPending} sx={{ minHeight: 56 }}>
+      <Button type="submit" variant="outlined" size="large" loading={find.isPending} sx={{ flexShrink: 0 }}>
         Open ticket
       </Button>
     </Box>
@@ -62,6 +64,7 @@ function AppointmentsPage() {
   const seesVisits = can('vitals:record')
   const [searchParams, setSearchParams] = useSearchParams()
   const action = useAppointmentAction()
+  const next = useCallNext()
   const [paying, setPaying] = useState(null) // the appointment being paid for
   const [notice, setNotice] = useState('')
 
@@ -79,19 +82,23 @@ function AppointmentsPage() {
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
 
   const setFilter = (change) => {
-    const next = { ...Object.fromEntries(searchParams), page: '1', ...change }
-    setSearchParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value !== '')), { replace: true })
+    const values = { ...Object.fromEntries(searchParams), page: '1', ...change }
+    setSearchParams(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== '')), { replace: true })
   }
 
+  // A doctor calls their own patients; the desk, those of the doctor chosen above the list.
+  const canCall = can('appointment:complete')
+  const callsNext = canCall && day === hospitalDay() && (isDoctor || doctorId) && counts.CHECKED_IN > 0
+
   const columns = [
-    { label: 'Token', render: (row) => <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{row.tokenNo ?? '—'}</Typography> },
+    { label: 'Token', render: (row) => <Typography sx={{ fontWeight: 700 }}>{row.tokenNo ?? '—'}</Typography> },
     { label: 'Time', nowrap: true, render: (row) => (row.isWalkIn ? 'Walk-in' : formatTime(row.startsAt)) },
     {
       label: 'Patient',
       render: (row) => (
         <>
           <Typography sx={{ fontWeight: 600 }}>{row.patient.name}</Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {[`No. ${row.patient.patientNo}`, row.patient.phone].filter(Boolean).join(' · ')}
           </Typography>
         </>
@@ -103,7 +110,9 @@ function AppointmentsPage() {
       render: (row) => (
         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
           <StatusChip status={row.status} meta={APPOINTMENT_STATUS} />
+          {row.status === 'CHECKED_IN' && row.calledAt && <Typography variant="body2" color="textSecondary" sx={{ alignSelf: 'center' }}>Called {formatTime(row.calledAt)}</Typography>}
           {row.lab && <StatusChip status={row.lab} meta={LAB_PROGRESS} />}
+          {row.imaging && <StatusChip status={row.imaging} meta={IMAGING_PROGRESS} />}
         </Box>
       ),
     },
@@ -133,6 +142,11 @@ function AppointmentsPage() {
                 {row.paymentDue ? 'Pay and check in' : 'Check in'}
               </Button>
             )}
+            {row.status === 'CHECKED_IN' && canCall && day === hospitalDay() && (
+              <Button size="small" variant="outlined" loading={busy && action.variables.action === 'call'} onClick={() => action.mutate({ id: row.id, action: 'call' })}>
+                {row.calledAt ? 'Call again' : 'Call'}
+              </Button>
+            )}
             {seesVisits && (row.status === 'CHECKED_IN' || (isDoctor && row.status === 'COMPLETED')) && (
               <Button size="small" variant={row.status === 'CHECKED_IN' ? 'contained' : 'outlined'} component={RouterLink} to={visitPath(row.id)}>
                 {!isDoctor ? 'Take readings' : row.status === 'CHECKED_IN' ? 'See patient' : 'Open visit'}
@@ -157,17 +171,27 @@ function AppointmentsPage() {
       <PageHeader
         title="Appointments"
         action={
-          can('appointment:book') && (
-            <Button variant="contained" size="large" startIcon={<AddOutlined />} component={RouterLink} to={ROUTES.NEW_APPOINTMENT}>
-              New appointment
-            </Button>
-          )
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
+            {can('appointment:check-in') && <TicketLookup />}
+            {callsNext && (
+              <Button variant={isDoctor ? 'contained' : 'outlined'} size="large" startIcon={<CampaignOutlined />} loading={next.isPending} onClick={() => next.mutate(isDoctor ? {} : { doctorId })}>
+                Call next
+              </Button>
+            )}
+            {can('appointment:book') && (
+              <Button variant="contained" size="large" startIcon={<AddOutlined />} component={RouterLink} to={ROUTES.NEW_APPOINTMENT}>
+                New appointment
+              </Button>
+            )}
+          </Box>
         }
       />
 
-      {can('appointment:check-in') && <TicketLookup />}
       {action.isSuccess && <Alert severity="success" sx={{ mb: 2 }} onClose={action.reset}>{action.data.message}</Alert>}
       {action.isError && <Alert severity="error" sx={{ mb: 2 }} onClose={action.reset}>{action.error.message}</Alert>}
+
+      {next.isSuccess && <Alert severity="success" sx={{ mb: 2 }} onClose={next.reset}>{next.data.message}</Alert>}
+      {next.isError && <Alert severity="error" sx={{ mb: 2 }} onClose={next.reset}>{next.error.message}</Alert>}
 
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice('')}>{notice}</Alert>}
       {paying && (

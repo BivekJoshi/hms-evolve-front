@@ -17,6 +17,7 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import PlanFormDialog from '../../components/admin/PlanFormDialog.jsx'
+import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import { PLAN_STATUS } from '../../constants/plans.js'
@@ -70,23 +71,15 @@ function PlansPage() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 3 }}>
-        <Box>
-          <Typography variant="overline" component="p" color="primary" sx={{ mb: 1 }}>
-            Platform administration
-          </Typography>
-          <Typography variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '3.25rem' } }}>
-            Subscription plans
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 1 }}>
-            Hospitals choose one of the plans you offer while verifying. Turning a plan off keeps the hospitals
-            already on it.
-          </Typography>
-        </Box>
-        <Button variant="contained" size="large" startIcon={<AddOutlined />} onClick={() => openEditor()}>
-          New plan
-        </Button>
-      </Box>
+      <PageHeader
+        title="Plans"
+        description="Hospitals choose one of the plans you offer while verifying. Turning a plan off keeps the hospitals already on it."
+        action={
+          <Button variant="contained" size="large" startIcon={<AddOutlined />} onClick={() => openEditor()}>
+            New plan
+          </Button>
+        }
+      />
 
       {notice && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice('')}>{notice}</Alert>}
       {actionError && <Alert severity="error" sx={{ mb: 2 }}>{actionError}</Alert>}
@@ -96,12 +89,12 @@ function PlansPage() {
         </Alert>
       )}
 
-      <Paper variant="outlined" sx={{ borderColor: tokens.line, borderRadius: 3, overflow: 'hidden' }}>
+      <Paper variant="outlined" sx={{ borderColor: tokens.line, overflow: 'hidden' }}>
         {isPending && <PageLoader />}
         {error && <Alert severity="error" sx={{ m: 2 }}>{error.message}</Alert>}
 
         {!isPending && !error && plans.length === 0 && (
-          <Typography color="text.secondary" sx={{ px: 3, py: 6, textAlign: 'center' }}>
+          <Typography color="textSecondary" sx={{ px: 3, py: 6, textAlign: 'center' }}>
             No plans yet.
           </Typography>
         )}
@@ -135,14 +128,14 @@ function PlansPage() {
                         {plan.code}
                       </Typography>
                       {plan.description && (
-                        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                        <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
                           {plan.description}
                         </Typography>
                       )}
                     </TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       <Typography sx={{ fontWeight: 500 }}>{formatMoney(plan.priceMonthly, plan.currency)} / month</Typography>
-                      <Typography variant="body2" color="text.secondary">
+                      <Typography variant="body2" color="textSecondary">
                         {plan.priceYearly === null ? 'Not sold yearly' : `${formatMoney(plan.priceYearly, plan.currency)} / year`}
                       </Typography>
                     </TableCell>
@@ -150,7 +143,7 @@ function PlansPage() {
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>
                       {hospitalsLabel(plan.hospitalCount)}
                       {plan.hospitalCount > 0 && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="textSecondary">
                           {plan.activeHospitalCount} live
                         </Typography>
                       )}

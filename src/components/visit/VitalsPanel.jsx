@@ -33,7 +33,7 @@ function VitalsPanel({ id, vitals, canRecord, record }) {
         )
       }
     >
-      {!latest && <Typography color="text.secondary">None taken.</Typography>}
+      {!latest && <Typography color="textSecondary">None taken.</Typography>}
       {latest && (
         <>
           <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5 }}>
@@ -44,13 +44,13 @@ function VitalsPanel({ id, vitals, canRecord, record }) {
               </Box>
             ))}
           </Box>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 1.5 }}>
             {latest.recordedBy}, {moment(latest.createdAt)}
           </Typography>
         </>
       )}
       {earlier.map((reading) => (
-        <Typography key={reading.id} variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography key={reading.id} variant="body2" color="textSecondary" sx={{ mt: 1 }}>
           {moment(reading.createdAt)}: {describeVitals(reading).map(([, text]) => text).join(', ')}
         </Typography>
       ))}

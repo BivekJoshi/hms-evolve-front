@@ -22,7 +22,7 @@ function StayAccount({ admission }) {
   const navigate = useNavigate()
   const discharge = useDischarge()
   const [dialog, setDialog] = useState(null) // 'deposit' | 'bill' | null
-  const { id, status, patient, account, deposit, paidBill, readyAt } = admission
+  const { id, status, patient, account, deposit, paidBill, readyAt, leaving } = admission
   const sums = calculateBill(account.lines, account.taxRules)
   const covered = coveredBy(deposit, sums)
   const isOpen = !paidBill && status !== 'CANCELLED'
@@ -46,7 +46,7 @@ function StayAccount({ admission }) {
               <Box>
                 <Typography>{line.description}</Typography>
                 {(line.quantity > 1 || line.kind === 'BED') && (
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="textSecondary">
                     {line.quantity}{line.kind === 'BED' && (line.quantity === 1 ? ' day' : ' days')} × {formatMoney(line.unitPrice)}
                   </Typography>
                 )}
@@ -59,9 +59,9 @@ function StayAccount({ admission }) {
         {isOpen && (
           <Box sx={{ display: 'grid', gap: 1.25, mt: 2 }}>
             {status === 'ADMITTED' && covered < sums.total && <Alert severity="warning">The deposit does not cover this any more. Ask for another deposit.</Alert>}
-            {account.pendingTests > 0 && (
+            {leaving?.resultsToCome > 0 && (
               <Alert severity="warning">
-                {account.pendingTests === 1 ? 'One lab order is' : `${account.pendingTests} lab orders are`} not finished yet, but already on this account.
+                {leaving.resultsToCome === 1 ? 'One order for tests or scans is' : `${leaving.resultsToCome} orders for tests or scans are`} not finished yet, but already on this account.
               </Alert>
             )}
             {!readyAt && <Alert severity="info">The final bill can be made once the doctor has written the discharge summary.</Alert>}

@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import Figures from './Figures.jsx'
+import Figures from '../common/Figures.jsx'
 import DataTable from '../common/DataTable.jsx'
 import { formatMoney } from '../../utils/format.js'
 

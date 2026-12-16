@@ -1,28 +1,62 @@
 import { Link as RouterLink, Outlet, ScrollRestoration } from 'react-router'
 import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
 import Logo from '../components/common/Logo.jsx'
 import { ROUTES } from '../constants/routes.js'
+import { fonts, tokens } from '../theme/tokens.js'
 
+// The logo's four beds, grown into a ward: T taken, F free, R ready to go home.
+const WARD = ['TTFTTT', 'TFTTRT', 'TTTTTF', 'FTTTTT', 'TTRTFT']
+const BED_FILL = { T: 'rgba(255, 255, 255, 0.07)', F: tokens.chart, R: tokens.amber }
+
+function WardWall() {
+  return (
+    <Box aria-hidden sx={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 'clamp(8px, 1vw, 14px)', width: '100%', maxWidth: 460 }}>
+      {WARD.join('').split('').map((bed, i) => (
+        <Box key={i} sx={{ aspectRatio: '1', borderRadius: '18%', bgcolor: BED_FILL[bed] }} />
+      ))}
+    </Box>
+  )
+}
+
+/** Signing in and up: the form on one side, and where the desk's screen is wide enough, the ward beside it. */
 function AuthLayout() {
   return (
-    <Box
-      component="main"
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 4,
-        px: 2,
-        py: 6,
-      }}
-    >
-      <Box component={RouterLink} to={ROUTES.HOME} aria-label="HMS Evolve home" sx={{ textDecoration: 'none' }}>
-        <Logo />
+    <Box sx={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 6fr)' }, bgcolor: tokens.surface }}>
+      <Box
+        sx={{
+          display: { xs: 'none', md: 'flex' },
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          gap: 4,
+          overflow: 'hidden',
+          p: { md: 5, lg: 6 },
+          bgcolor: tokens.ink,
+          color: '#FFFFFF',
+        }}
+      >
+        <Box component={RouterLink} to={ROUTES.HOME} aria-label="HMS Evolve home" sx={{ alignSelf: 'flex-start', textDecoration: 'none' }}>
+          <Logo inverted />
+        </Box>
+        <WardWall />
+        <Typography
+          component="p"
+          sx={{ maxWidth: 420, fontFamily: fonts.display, fontStretch: '80%', fontWeight: 700, fontSize: 'clamp(1.75rem, 2.6vw, 2.5rem)', lineHeight: 1.05, letterSpacing: '-0.015em', textWrap: 'balance' }}
+        >
+          Every bed, every patient, one board.
+        </Typography>
       </Box>
-      <Box sx={{ width: '100%', maxWidth: 460 }}>
-        <Outlet />
+
+      <Box component="main" sx={{ display: 'flex', flexDirection: 'column', justifyContent: { md: 'center' }, px: { xs: 2.5, sm: 5 }, py: { xs: 4, md: 6 } }}>
+        <Box sx={{ width: '100%', maxWidth: 420, mx: 'auto' }}>
+          <Box component={RouterLink} to={ROUTES.HOME} aria-label="HMS Evolve home" sx={{ display: { xs: 'inline-block', md: 'none' }, mb: 5, textDecoration: 'none' }}>
+            <Logo />
+          </Box>
+          <Outlet />
+        </Box>
       </Box>
       <ScrollRestoration />
     </Box>

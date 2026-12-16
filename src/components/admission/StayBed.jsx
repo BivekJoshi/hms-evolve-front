@@ -26,12 +26,12 @@ function StayBed({ admission }) {
   return (
     <Panel title="Bed">
       {note && <Typography sx={{ mb: 1 }}>{note}</Typography>}
-      {status === 'REQUESTED' && <Typography color="text.secondary">No bed yet.</Typography>}
-      {status === 'CANCELLED' && <Typography color="text.secondary">Cancelled.{cancelReason && ` ${cancelReason}`}</Typography>}
+      {status === 'REQUESTED' && <Typography color="textSecondary">No bed yet.</Typography>}
+      {status === 'CANCELLED' && <Typography color="textSecondary">Cancelled.{cancelReason && ` ${cancelReason}`}</Typography>}
       {stays.toReversed().map((stay) => (
         <Box key={stay.id} sx={{ mb: 1 }}>
           <Typography sx={{ fontWeight: stay.endedAt ? 400 : 700 }}>{describeBed(stay)}</Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             {formatMoney(stay.dailyPrice)} a day, from {moment(stay.startedAt)}
             {stay.endedAt && ` to ${moment(stay.endedAt)}`}
           </Typography>

@@ -51,7 +51,7 @@ function Modules() {
               <Typography variant="h3" sx={{ mb: 1 }}>
                 {title}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {text}
               </Typography>
             </Box>

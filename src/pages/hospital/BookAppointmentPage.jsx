@@ -13,6 +13,7 @@ import PaymentDialog from '../../components/billing/PaymentDialog.jsx'
 import DoctorSelect from '../../components/booking/DoctorSelect.jsx'
 import PatientPicker from '../../components/booking/PatientPicker.jsx'
 import SlotPicker from '../../components/booking/SlotPicker.jsx'
+import Columns from '../../components/common/Columns.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import { appointmentPath } from '../../constants/routes.js'
 import { useAddWalkIn, useBookAppointment } from '../../hooks/useAppointments.js'
@@ -38,7 +39,7 @@ function BookAppointmentPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [patient, setPatient] = useState(location.state?.patient ?? null) // chosen on the Patients page
-  const [doctorId, setDoctorId] = useState('')
+  const [doctorId, setDoctorId] = useState(location.state?.doctorId ?? '') // from a referral
   const [isWalkIn, setIsWalkIn] = useState(false)
   const [day, setDay] = useState(hospitalDay)
   const [startsAt, setStartsAt] = useState(null)
@@ -74,58 +75,67 @@ function BookAppointmentPage() {
   }
 
   return (
-    <Box sx={{ maxWidth: 820, mx: 'auto' }}>
+    <Box>
       <PageHeader title="New appointment" />
-      <Paper component="form" noValidate onSubmit={handleSubmit} variant="outlined" sx={{ borderColor: tokens.line, borderRadius: 3 }}>
-        <Section title="Patient">
-          <PatientPicker value={patient} onChange={setPatient} />
-        </Section>
+      <Box component="form" noValidate onSubmit={handleSubmit}>
+        <Columns
+          sideWidth="minmax(0, 1fr)"
+          side={
+            <Paper variant="outlined" sx={{ borderColor: tokens.line }}>
+              <Section title="When">
+                {can('appointment:check-in') && (
+                  <RadioGroup row value={String(isWalkIn)} onChange={(event) => setIsWalkIn(event.target.value === 'true')} aria-label="When" sx={{ mb: 2 }}>
+                    <FormControlLabel value="false" control={<Radio />} label="Book a time" />
+                    <FormControlLabel value="true" control={<Radio />} label="Here now, without a booking" />
+                  </RadioGroup>
+                )}
+                {isWalkIn && <Typography color="textSecondary">They are checked in straight away and get the doctor's next token number.</Typography>}
+                {!isWalkIn && !doctorId && <Typography color="textSecondary">Choose a doctor to see the free times.</Typography>}
+                {!isWalkIn && doctorId && (
+                  <SlotPicker
+                    doctorId={doctorId}
+                    day={day}
+                    onDayChange={(next) => {
+                      setDay(next)
+                      setStartsAt(null)
+                    }}
+                    value={startsAt}
+                    onChange={setStartsAt}
+                  />
+                )}
+              </Section>
 
-        <Section title="Doctor">
-          <DoctorSelect
-            value={doctorId}
-            onChange={(id) => {
-              setDoctorId(id)
-              setStartsAt(null)
-            }}
-            fullWidth
-          />
-        </Section>
+              <Box sx={{ p: { xs: 2.5, md: 3.5 }, borderTop: `1px solid ${tokens.line}` }}>
+                {save.isError && !paying && <Alert severity="error" sx={{ mb: 2 }}>{save.error.message}</Alert>}
+                <Button type="submit" variant="contained" size="large" disabled={!ready} loading={save.isPending}>
+                  {paysNow ? 'Continue to payment' : isWalkIn ? 'Check in and give token' : 'Book appointment'}
+                </Button>
+              </Box>
+            </Paper>
+          }
+        >
+          <Paper variant="outlined" sx={{ borderColor: tokens.line }}>
+            <Section title="Patient">
+              <PatientPicker value={patient} onChange={setPatient} />
+            </Section>
 
-        <Section title="When">
-          {can('appointment:check-in') && (
-            <RadioGroup row value={String(isWalkIn)} onChange={(event) => setIsWalkIn(event.target.value === 'true')} aria-label="When" sx={{ mb: 2 }}>
-              <FormControlLabel value="false" control={<Radio />} label="Book a time" />
-              <FormControlLabel value="true" control={<Radio />} label="Here now, without a booking" />
-            </RadioGroup>
-          )}
-          {isWalkIn && <Typography color="text.secondary">They are checked in straight away and get the doctor's next token number.</Typography>}
-          {!isWalkIn && !doctorId && <Typography color="text.secondary">Choose a doctor to see the free times.</Typography>}
-          {!isWalkIn && doctorId && (
-            <SlotPicker
-              doctorId={doctorId}
-              day={day}
-              onDayChange={(next) => {
-                setDay(next)
-                setStartsAt(null)
-              }}
-              value={startsAt}
-              onChange={setStartsAt}
-            />
-          )}
-        </Section>
+            <Section title="Doctor">
+              <DoctorSelect
+                value={doctorId}
+                onChange={(id) => {
+                  setDoctorId(id)
+                  setStartsAt(null)
+                }}
+                fullWidth
+              />
+            </Section>
 
-        <Section title="Reason for the visit">
-          <TextField label="Reason" value={reason} onChange={(event) => setReason(event.target.value)} fullWidth helperText="Optional" slotProps={{ htmlInput: { maxLength: 255 } }} />
-        </Section>
-
-        <Box sx={{ p: { xs: 2.5, md: 3.5 }, borderTop: `1px solid ${tokens.line}` }}>
-          {save.isError && !paying && <Alert severity="error" sx={{ mb: 2 }}>{save.error.message}</Alert>}
-          <Button type="submit" variant="contained" size="large" disabled={!ready} loading={save.isPending}>
-            {paysNow ? 'Continue to payment' : isWalkIn ? 'Check in and give token' : 'Book appointment'}
-          </Button>
-        </Box>
-      </Paper>
+            <Section title="Reason for the visit">
+              <TextField label="Reason" value={reason} onChange={(event) => setReason(event.target.value)} fullWidth helperText="Optional" slotProps={{ htmlInput: { maxLength: 255 } }} />
+            </Section>
+          </Paper>
+        </Columns>
+      </Box>
       {paying && doctor && (
         <PaymentDialog
           patientId={patient?.id}

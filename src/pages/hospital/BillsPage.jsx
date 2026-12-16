@@ -2,19 +2,18 @@ import { useState } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import PaymentDialog from '../../components/billing/PaymentDialog.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
+import Figures from '../../components/common/Figures.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import { PAID_BY, PAYMENT_METHODS } from '../../constants/billing.js'
 import { billPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBills, useCreateBill } from '../../hooks/useBilling.js'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
-import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 import { formatDay, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 
@@ -26,19 +25,18 @@ function Takings({ takings }) {
     takings.depositsIn > 0 && `${formatMoney(takings.depositsIn)} paid in as deposits`,
     takings.depositsOut > 0 && `${formatMoney(takings.depositsOut)} of deposits given back`,
   ].filter(Boolean)
+  const items = methods.map((method) => {
+    const refunded = takings.refunded[method] ?? 0
+    return {
+      label: PAYMENT_METHODS[method],
+      value: formatMoney((takings.collected[method] ?? 0) - refunded),
+      note: refunded > 0 && `after ${formatMoney(refunded)} refunded`,
+    }
+  })
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 3 }}>
-      {methods.map((method) => {
-        const refunded = takings.refunded[method] ?? 0
-        return (
-          <Paper key={method} variant="outlined" sx={{ px: 2.5, py: 2, borderColor: tokens.line, borderRadius: 3, minWidth: 180 }}>
-            <Typography variant="body2" color="text.secondary">{PAYMENT_METHODS[method]}</Typography>
-            <Typography sx={{ fontWeight: 700, fontSize: '1.3rem' }}>{formatMoney((takings.collected[method] ?? 0) - refunded)}</Typography>
-            {refunded > 0 && <Typography variant="body2" color="text.secondary">after {formatMoney(refunded)} refunded</Typography>}
-          </Paper>
-        )
-      })}
-      {deposits.length > 0 && <Typography variant="body2" color="text.secondary" sx={{ flexBasis: '100%' }}>This includes {deposits.join(' and ')}.</Typography>}
+    <Box sx={{ mb: 2.5 }}>
+      <Figures items={items} />
+      {deposits.length > 0 && <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>This includes {deposits.join(' and ')}.</Typography>}
     </Box>
   )
 }

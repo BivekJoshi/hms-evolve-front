@@ -24,7 +24,7 @@ function DemoRequestsPage() {
         row.answeredAt ? (
           <>
             {formatDateTime(row.answeredAt)}
-            {row.answeredBy && <Typography variant="body2" color="text.secondary">{row.answeredBy.name}</Typography>}
+            {row.answeredBy && <Typography variant="body2" color="textSecondary">{row.answeredBy.name}</Typography>}
           </>
         ) : (
           'Waiting'

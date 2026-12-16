@@ -7,13 +7,40 @@ import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
+import SetupList from '../../components/common/SetupList.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import LabTestDialog from '../../components/lab/LabTestDialog.jsx'
 import { SETUP_STATUS } from '../../constants/billing.js'
 import { SAMPLE_TYPES } from '../../constants/lab.js'
+import { OUTSIDE_LAB_FIELDS } from '../../constants/labSafety.js'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { useLabTests, useSwitchLabTest } from '../../hooks/useLab.js'
+import { useCreateOutsideLab, useOutsideLabs, useUpdateOutsideLab } from '../../hooks/useLabSafety.js'
 import { formatMoney } from '../../utils/format.js'
+
+/** Laboratories that do what this one can't. */
+function OutsideLabs() {
+  return (
+    <Box sx={{ mt: 5 }}>
+      <SetupList
+        title="Other laboratories"
+        description="Where you send samples for tests you can't do here."
+        addLabel="Add laboratory"
+        query={useOutsideLabs()}
+        create={useCreateOutsideLab()}
+        update={useUpdateOutsideLab()}
+        toggle={useUpdateOutsideLab()}
+        fields={OUTSIDE_LAB_FIELDS}
+        columns={[
+          { label: 'Laboratory', render: (row) => <Typography sx={{ fontWeight: 600 }}>{row.name}</Typography> },
+          { label: 'Phone', render: (row) => row.phone ?? '—' },
+          { label: 'Address', wide: true, render: (row) => row.address ?? '—' },
+        ]}
+        empty="None yet."
+      />
+    </Box>
+  )
+}
 
 /** The tests the lab does, with prices and normal ranges. */
 function LabTestsPage() {
@@ -77,6 +104,7 @@ function LabTestsPage() {
           />
         }
       />
+      <OutsideLabs />
       {dialog && (
         <LabTestDialog
           test={dialog.test}

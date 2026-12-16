@@ -30,7 +30,7 @@ function AdmissionPanel({ id, admission, canAsk, ask }) {
         )
       }
     >
-      {!admission && <Typography color="text.secondary">Not admitted.</Typography>}
+      {!admission && <Typography color="textSecondary">Not admitted.</Typography>}
       {admission?.status === 'REQUESTED' && <Typography>You asked for a bed. The front desk is finding one.</Typography>}
       {admission?.status === 'ADMITTED' && (
         <>
@@ -45,8 +45,9 @@ function AdmissionPanel({ id, admission, canAsk, ask }) {
           title="Ask for a bed?"
           text="The front desk gives the patient a bed and takes a deposit. Save your notes first, so the ward can see what you prescribed."
           fields={BED_REQUEST_FIELDS}
+          initialValues={{ urgency: 'ROUTINE' }}
           mutation={ask}
-          toPayload={(values) => ({ id, ...values })}
+          toPayload={({ expectedDays, ...values }) => ({ id, ...values, ...(expectedDays && { expectedDays: Number(expectedDays) }) })}
           submitLabel="Ask for a bed"
           onClose={() => setAsking(false)}
           onSaved={() => setAsking(false)}

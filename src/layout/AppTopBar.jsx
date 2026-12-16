@@ -9,27 +9,51 @@ import Typography from '@mui/material/Typography'
 import ChevronRightOutlined from '@mui/icons-material/ChevronRightOutlined'
 import MenuOpenOutlined from '@mui/icons-material/MenuOpenOutlined'
 import MenuOutlined from '@mui/icons-material/MenuOutlined'
-import Logo from '../components/common/Logo.jsx'
+import HospitalLogo from '../components/common/HospitalLogo.jsx'
+import StatusChip from '../components/common/StatusChip.jsx'
+import { HOSPITAL_STATUS } from '../constants/kyb.js'
 import { getHomeRoute } from '../helper/session.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { tokens } from '../theme/tokens.js'
+import { BAR_HEIGHT } from './AppSidebar.jsx'
+import NoticeBell from './NoticeBell.jsx'
 import UserMenu from './UserMenu.jsx'
 
-/** Where you are, from the route's `handle` ({ title, parent? }) in router/index.jsx. */
-function PageTrail({ page }) {
-  const title = (
-    <Typography component="p" aria-current="page" noWrap sx={{ fontWeight: 600, fontSize: '1rem' }}>
-      {page.title}
-    </Typography>
-  )
-  if (!page.parent) return title
+/**
+ * Who the app is working for, then where you are in it: the hospital, or the
+ * platform for super admins, and the page from the route's `handle`
+ * ({ title, parent? }) in router/index.jsx. A phone has room for the last link only.
+ */
+function Trail({ workspace, home, page }) {
+  const step = { fontSize: '0.875rem', lineHeight: 1.5 }
+  const parent = page?.parent
 
   return (
-    <Breadcrumbs aria-label="Breadcrumb" separator={<ChevronRightOutlined sx={{ fontSize: 18 }} />}>
-      <Link component={RouterLink} to={page.parent.to} underline="hover" color="text.secondary" sx={{ fontSize: '1rem' }}>
-        {page.parent.label}
+    <Breadcrumbs
+      aria-label="Breadcrumb"
+      separator={<ChevronRightOutlined sx={{ fontSize: 16 }} />}
+      sx={{
+        minWidth: 0,
+        '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' },
+        '& .MuiBreadcrumbs-li': { display: 'flex', minWidth: 0, whiteSpace: 'nowrap' },
+        '& .MuiBreadcrumbs-li:not(:first-of-type)': { flexShrink: 0 },
+        '& .MuiBreadcrumbs-separator': { mx: 0.75 },
+        ...(parent && { '& .MuiBreadcrumbs-li:first-of-type, & .MuiBreadcrumbs-li:first-of-type + .MuiBreadcrumbs-separator': { display: { xs: 'none', sm: 'flex' } } }),
+      }}
+    >
+      <Link component={RouterLink} to={home} underline="none" color="textPrimary" noWrap sx={{ ...step, fontWeight: 600 }}>
+        {workspace}
       </Link>
-      {title}
+      {parent && (
+        <Link component={RouterLink} to={parent.to} underline="hover" color="textSecondary" sx={step}>
+          {parent.label}
+        </Link>
+      )}
+      {page && (
+        <Typography component="span" aria-current="page" color="textSecondary" sx={step}>
+          {page.title}
+        </Typography>
+      )}
     </Breadcrumbs>
   )
 }
@@ -41,6 +65,7 @@ function PageTrail({ page }) {
 function AppTopBar({ isDesktop, collapsed, onToggleNav }) {
   const { user, hospital } = useAuth()
   const page = useMatches().findLast((match) => match.handle?.title)?.handle
+  const workspace = hospital?.name ?? 'Platform administration'
 
   const toggleLabel = !isDesktop ? 'Open navigation' : collapsed ? 'Expand sidebar' : 'Collapse sidebar'
   const ToggleIcon = isDesktop && !collapsed ? MenuOpenOutlined : MenuOutlined
@@ -52,25 +77,22 @@ function AppTopBar({ isDesktop, collapsed, onToggleNav }) {
       color="inherit"
       sx={{ bgcolor: tokens.surface, borderBottom: `1px solid ${tokens.line}`, '@media print': { display: 'none' } }}
     >
-      <Toolbar disableGutters sx={{ gap: 1.5, minHeight: { xs: 64 }, px: { xs: 1.5, sm: 2, md: 3 } }}>
-        <IconButton edge="start" onClick={onToggleNav} aria-label={toggleLabel} sx={{ color: 'text.secondary' }}>
-          <ToggleIcon />
+      {/* Named in the browser tab too: people keep several open. */}
+      <title>{page ? `${page.title} · HMS Evolve` : 'HMS Evolve'}</title>
+      <Toolbar disableGutters sx={{ gap: 1, minHeight: { xs: BAR_HEIGHT - 1 }, px: { xs: 1, md: 2 } }}>
+        <IconButton onClick={onToggleNav} aria-label={toggleLabel} sx={{ color: 'text.secondary' }}>
+          <ToggleIcon sx={{ fontSize: 20 }} />
         </IconButton>
-
-        {isDesktop ? (
-          page && <Box sx={{ minWidth: 0 }}><PageTrail page={page} /></Box>
-        ) : (
-          <Box
-            component={RouterLink}
-            to={getHomeRoute({ user, hospital })}
-            aria-label="HMS Evolve home"
-            sx={{ display: 'flex', textDecoration: 'none' }}
-          >
-            <Logo />
+        <HospitalLogo at={hospital?.logoAt} height={28} maxWidth={96} sx={{ display: { xs: 'none', sm: 'block' } }} />
+        <Trail workspace={workspace} home={getHomeRoute({ user, hospital })} page={page} />
+        {/* Being verified is the normal state, and needs no label. */}
+        {hospital && hospital.status !== 'ACTIVE' && (
+          <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+            <StatusChip status={hospital.status} meta={HOSPITAL_STATUS} />
           </Box>
         )}
-
-        <Box sx={{ ml: 'auto' }}>
+        <Box sx={{ ml: 'auto', flexShrink: 0, display: 'flex', alignItems: 'center', gap: { xs: 0.5, md: 1 } }}>
+          {hospital?.status === 'ACTIVE' && <NoticeBell />}
           <UserMenu />
         </Box>
       </Toolbar>

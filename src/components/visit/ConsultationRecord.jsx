@@ -15,7 +15,7 @@ function Part({ label, children }) {
 
 /** A finished note, to read: of a visit, a round or a discharge. */
 function ConsultationRecord({ consultation }) {
-  const { medicines, followUpOn, notes } = consultation
+  const { medicines, followUpOn, notes, warnings, warningReason } = consultation
 
   return (
     <Box sx={{ display: 'grid', gap: 2 }}>
@@ -33,6 +33,12 @@ function ConsultationRecord({ consultation }) {
               </li>
             ))}
           </Box>
+        </Part>
+      )}
+      {warnings?.length > 0 && (
+        <Part label="Warned about, and why it was right">
+          {warnings.map((text) => <div key={text}>{text}</div>)}
+          <strong>{warningReason}</strong>
         </Part>
       )}
       {followUpOn && <Part label="Come back on">{formatDay(followUpOn)}</Part>}

@@ -34,7 +34,7 @@ function BankAccountCard({ account, actions }) {
             </Typography>
             {account.isPrimary && <Chip size="small" label="Primary" color="success" />}
           </Box>
-          <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+          <Typography variant="body2" color="textSecondary" sx={{ overflowWrap: 'anywhere' }}>
             {account.accountName}
             {' · '}
             <Box component="span" sx={{ fontFamily: fonts.mono, color: 'text.primary' }}>

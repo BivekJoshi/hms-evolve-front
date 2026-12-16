@@ -48,7 +48,7 @@ function KybPlanStep({ kyb }) {
 
       {choose.isError && <Alert severity="error" sx={{ mt: 3 }}>{choose.error.message}</Alert>}
 
-      <Typography role="status" variant="body2" color="text.secondary" sx={{ mt: 3 }}>
+      <Typography role="status" variant="body2" color="textSecondary" sx={{ mt: 3 }}>
         {choose.isPending && 'Saving…'}
         {!choose.isPending &&
           kyb.plan &&

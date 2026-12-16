@@ -37,7 +37,7 @@ function KybBankAccountsStep({ accounts }) {
 
       {accounts.length === 0 ? (
         <Box sx={{ p: 3, border: `1px dashed ${tokens.line}`, borderRadius: 2, textAlign: 'center' }}>
-          <Typography color="text.secondary">No bank accounts added. You can skip this step.</Typography>
+          <Typography color="textSecondary">No bank accounts added. You can skip this step.</Typography>
         </Box>
       ) : (
         <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 1.5 }}>
@@ -82,7 +82,7 @@ function KybBankAccountsStep({ accounts }) {
           Add bank account
         </Button>
         {atLimit && (
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="textSecondary">
             You can add up to {MAX_BANK_ACCOUNTS} accounts. Remove one to add another.
           </Typography>
         )}

@@ -84,7 +84,7 @@ function StayCharges({ admission, canChange }) {
         )
       }
     >
-      {charges.length === 0 && <Typography color="text.secondary">None yet.</Typography>}
+      {charges.length === 0 && <Typography color="textSecondary">None yet.</Typography>}
       <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
         {charges.map((charge) => (
           <Box component="li" key={charge.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1, borderTop: `1px solid ${tokens.line}` }}>
@@ -93,7 +93,7 @@ function StayCharges({ admission, canChange }) {
                 {charge.description}
                 {charge.quantity > 1 && ` × ${charge.quantity}`}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {charge.createdBy}, {formatDay(charge.createdAt)}, {formatTime(charge.createdAt)}
                 {charge.cancelledAt && `. Taken off${charge.cancelReason ? `: ${charge.cancelReason}` : ''}`}
               </Typography>

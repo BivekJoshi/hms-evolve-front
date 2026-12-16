@@ -1,3 +1,5 @@
+import { tokens } from '../theme/tokens.js'
+
 // Mirrors the backend's rules in services/hospital/{admission,ward,admissionCare}.service.js.
 
 /** Where patients stand, as the list's tabs. READY is part of ADMITTED: the doctor has written the discharge summary. */
@@ -23,10 +25,48 @@ export function statusOf({ status, readyAt, paidBill }) {
   return status === 'DISCHARGED' && paidBill === null ? 'UNPAID' : status
 }
 
+/**
+ * A bed on the ward board, drawn like the one on the landing page: ink where
+ * someone is, amber where they are about to leave, open and green where it is free.
+ */
+export const BED_LOOK = {
+  taken: { label: 'Taken', fill: tokens.ink, border: tokens.ink, text: '#FFFFFF' },
+  ready: { label: 'Ready to go home', fill: tokens.amber, border: tokens.amber, text: tokens.ink },
+  free: { label: 'Free', fill: tokens.wardTint, border: tokens.ward, text: tokens.ward },
+  off: { label: 'Not in use', fill: 'transparent', border: tokens.line, text: tokens.slate },
+}
+
+export function lookOf(bed, ward) {
+  if (bed.patient) return bed.patient.isReady ? 'ready' : 'taken'
+  return bed.isActive && ward.isActive ? 'free' : 'off'
+}
+
 /** "General, bed 2" */
 export const describeBed = ({ wardName, bedName }) => `${wardName}, bed ${bedName}`
 
-export const BED_REQUEST_FIELDS = [{ name: 'note', label: 'Note for the front desk', full: true, hint: 'Optional. For example, a private room. Nothing medical.' }]
+/** How soon a bed is needed. */
+export const BED_URGENCY = {
+  ROUTINE: { label: 'Can wait', color: 'default' },
+  URGENT: { label: 'Today', color: 'warning' },
+  EMERGENCY: { label: 'At once', color: 'error' },
+}
+
+export const EXPECTED_DAYS_FIELD = { name: 'expectedDays', label: 'Days in the hospital', type: 'number', min: 1, hint: 'Roughly, if you can tell' }
+
+export const BED_REQUEST_FIELDS = [
+  { name: 'urgency', label: 'How soon', type: 'select', required: true, options: Object.entries(BED_URGENCY).map(([value, { label }]) => ({ value, label })) },
+  EXPECTED_DAYS_FIELD,
+  { name: 'note', label: 'Note for the front desk', full: true, hint: 'Optional. For example, a private room. Nothing medical.' },
+]
+
+/** How a stay ended. DIED follows from the death on the patient's record, so it isn't offered. */
+export const STAY_OUTCOMES = { HOME: 'Went home', REFERRED: 'Sent to another hospital', AGAINST_ADVICE: 'Left against advice', LEFT: 'Left without telling anyone', DIED: 'Died', UNKNOWN: 'Not written down' }
+export const LEAVING_AS = { HOME: 'Goes home', REFERRED: 'Goes to another hospital', AGAINST_ADVICE: 'Leaves against advice', LEFT: 'Left without telling anyone' }
+/** What has to be said with it. */
+export const OUTCOME_NOTES = { REFERRED: 'Which hospital, and why', AGAINST_ADVICE: 'Why they leave, and what you warned them of', LEFT: 'Note' }
+
+/** The choice for a patient no nurse in particular looks after. */
+export const NO_NURSE = '0'
 
 export const CANCEL_STAY_FIELDS = [{ name: 'reason', label: 'Reason', full: true, hint: 'Optional' }]
 
@@ -43,3 +83,14 @@ export const BED_COUNT_FIELD = { name: 'bedCount', label: 'How many beds', type:
 export const ADD_BEDS_FIELDS = [{ name: 'count', label: 'How many more beds', type: 'number', min: 1, required: true }]
 
 export const BED_FIELDS = [{ name: 'name', label: 'Bed', required: true, full: true, hint: 'What is written on it, such as 1 or A-3' }]
+
+/** What is done before a patient goes home (services/hospital/leaving.service.js). */
+export const LEAVING_STEPS = {
+  LINES_OUT: 'Drips, catheters and drains are out',
+  MEDICINES_BACK: 'Leftover medicines are back at the pharmacy',
+  EXPLAINED: 'Medicines and the next visit are explained',
+  PAPERS_GIVEN: 'Summary, results and prescriptions are handed over',
+  BELONGINGS: 'The patient has their belongings',
+}
+
+export const LEAVING_NOTE_FIELDS = [{ name: 'note', label: 'Note', full: true, hint: 'For example, Nothing was left over' }]

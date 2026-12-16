@@ -35,7 +35,7 @@ function PatientInsurancePage() {
   }
 
   return (
-    <Box sx={{ maxWidth: 760, mx: 'auto' }}>
+    <Box>
       <PageHeader
         title={patient.name}
         description={[`Patient no. ${patient.patientNo}`, patient.phone].filter(Boolean).join(' · ')}
@@ -48,8 +48,8 @@ function PatientInsurancePage() {
         }
       />
       <Alert severity="info" sx={{ mb: 2.5 }}>Claims are not made here yet. If the insurer has a discount, you can tick it when the patient pays.</Alert>
-      {insurances.length === 0 && <Typography color="text.secondary">{insurers.length ? 'No insurance on record.' : 'No insurance on record. An admin has to add the insurers first.'}</Typography>}
-      <Box sx={{ display: 'grid', gap: 2.5 }}>
+      {insurances.length === 0 && <Typography color="textSecondary">{insurers.length ? 'No insurance on record.' : 'No insurance on record. An admin has to add the insurers first.'}</Typography>}
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: 2.5 }}>
         {insurances.map((insurance) => (
           <InsuranceCard
             key={insurance.id}

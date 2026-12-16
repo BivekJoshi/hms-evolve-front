@@ -40,7 +40,7 @@ function AllergiesPanel({ id, allergies, checked, canEdit, add, none, remove }) 
       {allergies.length === 0 && checked && <Typography>None, the patient was asked.</Typography>}
       {allergies.length === 0 && !checked && (
         <Box>
-          <Typography color="text.secondary" sx={{ mb: canEdit ? 1 : 0 }}>Not asked yet.</Typography>
+          <Typography color="textSecondary" sx={{ mb: canEdit ? 1 : 0 }}>Not asked yet.</Typography>
           {canEdit && (
             <Button size="small" variant="contained" onClick={() => none.mutate({ id, none: true })} loading={none.isPending}>
               Asked: no allergies
@@ -54,6 +54,7 @@ function AllergiesPanel({ id, allergies, checked, canEdit, add, none, remove }) 
             <Typography sx={{ flex: 1 }}>
               <Box component="span" sx={{ fontWeight: 700, color: 'error.main' }}>{allergy.substance}</Box>
               {allergy.reaction && ` · ${allergy.reaction}`}
+              {allergy.isSevere && <Box component="span" sx={{ fontWeight: 600, color: 'error.main' }}> · life-threatening</Box>}
             </Typography>
             {canEdit && (
               <IconButton

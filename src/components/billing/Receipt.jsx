@@ -14,13 +14,7 @@ function Receipt({ bill }) {
   const paidNow = subtractMoney(bill.total, fromDeposit)
 
   return (
-    <PrintSlip label="Receipt" heading={seller.name}>
-      {(seller.address || seller.phone || seller.panVat) && (
-        <Typography sx={{ textAlign: 'center', fontSize: '0.8rem', color: 'text.secondary', mt: -1.5, pb: 1.5 }}>
-          {[seller.address, seller.phone].filter(Boolean).join(' · ')}
-          {seller.panVat && <Box component="span" sx={{ display: 'block' }}>PAN / VAT: {seller.panVat}</Box>}
-        </Typography>
-      )}
+    <PrintSlip label="Receipt" hospital={seller}>
       <SlipSection>
         <SlipRows
           rows={[

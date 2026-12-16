@@ -9,7 +9,7 @@ function PaymentMethodFields({ value, onChange }) {
     <>
       <ToggleButtonGroup exclusive fullWidth value={value.method} onChange={(event, method) => method && onChange({ ...value, method })} aria-label="Paid by">
         {Object.entries(PAYMENT_METHODS).map(([method, label]) => (
-          <ToggleButton key={method} value={method} sx={{ textTransform: 'none' }}>
+          <ToggleButton key={method} value={method} sx={{ textTransform: 'none', px: 0.75, lineHeight: 1.4 }}>
             {label}
           </ToggleButton>
         ))}

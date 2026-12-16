@@ -56,7 +56,7 @@ function DepartmentsPage() {
   ]
 
   return (
-    <Box sx={{ maxWidth: 820, mx: 'auto' }}>
+    <Box>
       <PageHeader
         title="Departments"
         description="Doctors belong to a department, and it shows on the patient's ticket."

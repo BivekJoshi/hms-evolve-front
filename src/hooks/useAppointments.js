@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { actOnAppointment, addWalkIn, bookAppointment, findByTicket, getAppointment, listAppointments } from '../api/appointments.js'
+import { callNext } from '../api/queue.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { hospitalDay } from '../utils/hospitalTime.js'
 import { useMutationOnce } from './useMutationOnce.js'
 
 /** `live` keeps today's list current while it is on screen: patients arrive at other desks. */
@@ -11,6 +13,9 @@ export const useAppointments = (params, { live = false } = {}) =>
     placeholderData: keepPreviousData,
     refetchInterval: live ? 60 * 1000 : false, // pauses while the tab is hidden
   })
+
+/** Everyone checked in and waiting today, in token order, with the day's counts. */
+export const useWaitingPatients = () => useAppointments({ day: hospitalDay(), page: 1, status: 'CHECKED_IN' }, { live: true })
 
 export const useAppointment = (id) => useQuery({ queryKey: QUERY_KEYS.appointment(id), queryFn: () => getAppointment(id) })
 
@@ -46,6 +51,7 @@ function useAppointmentChange(mutationFn) {
 export const useBookAppointment = () => useAppointmentChange(bookAppointment)
 export const useAddWalkIn = () => useAppointmentChange(addWalkIn)
 export const useAppointmentAction = () => useAppointmentChange(actOnAppointment)
+export const useCallNext = () => useAppointmentChange(callNext)
 
 /** Looking a ticket up changes nothing; it only fills the ticket page. */
 export function useFindTicket() {

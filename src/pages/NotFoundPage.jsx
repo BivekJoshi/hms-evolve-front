@@ -13,7 +13,7 @@ function NotFoundPage() {
       <Typography variant="h2" component="h1" sx={{ mb: 2 }}>
         This page doesn't exist
       </Typography>
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+      <Typography variant="body1" color="textSecondary" sx={{ mb: 4 }}>
         Check the address, or go back to the home page.
       </Typography>
       <Button component={RouterLink} to={ROUTES.HOME} variant="contained" size="large">

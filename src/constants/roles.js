@@ -6,6 +6,7 @@ export const ROLE_LABELS = {
   RECEPTIONIST: 'Receptionist',
   PHARMACIST: 'Pharmacist',
   LAB_TECHNICIAN: 'Lab technician',
+  RADIOGRAPHER: 'Radiographer',
   ACCOUNTANT: 'Accountant',
   STAFF: 'Staff',
 }

@@ -8,12 +8,20 @@ export const VITALS_FIELDS = [
   reading('pulse', 'Pulse (per minute)'),
   reading('temperature', 'Temperature (°F)', 0.1),
   reading('oxygen', 'Oxygen (%)'),
+  reading('respiration', 'Breaths (per minute)'),
+  { ...reading('pain', 'Pain (0 to 10)'), hint: '0 is none' },
   reading('weight', 'Weight (kg)', 0.1),
 ]
 
 export const ALLERGY_FIELDS = [
   { name: 'substance', label: 'Allergic to', required: true, hint: 'For example, Penicillin' },
   { name: 'reaction', label: 'What happens', hint: 'For example, Rash' },
+  { name: 'isSevere', label: 'It was life-threatening', type: 'checkbox', full: true, hint: 'It can then neither be prescribed nor given out here' },
+]
+
+export const TEMPLATE_FIELDS = [
+  { name: 'name', label: 'Name', required: true, full: true, hint: 'For example, Fever in children' },
+  { name: 'isShared', label: 'The other doctors here may use it too', type: 'checkbox', full: true },
 ]
 
 export const NOTE_FIELDS = [{ name: 'text', label: 'Note', required: true, full: true, multiline: true, minRows: 4 }]
@@ -57,6 +65,8 @@ export const describeVitals = (vitals) =>
     vitals.pulse && ['Pulse', `${vitals.pulse} /min`],
     vitals.temperature && ['Temperature', `${vitals.temperature} °F`],
     vitals.oxygen && ['Oxygen', `${vitals.oxygen}%`],
+    vitals.respiration && ['Breathing', `${vitals.respiration} breaths /min`],
+    Number.isInteger(vitals.pain) && ['Pain', `Pain ${vitals.pain} of 10`],
     vitals.weight && ['Weight', `${vitals.weight} kg`],
   ].filter(Boolean)
 

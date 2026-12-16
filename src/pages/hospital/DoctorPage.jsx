@@ -8,6 +8,7 @@ import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import WeeklyHours from '../../components/booking/WeeklyHours.jsx'
+import Columns from '../../components/common/Columns.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
@@ -18,7 +19,7 @@ import { useDepartments } from '../../hooks/useStaff.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatDay, formatTime, toMoment } from '../../utils/hospitalTime.js'
 
-const panel = { p: { xs: 2.5, md: 3.5 }, borderColor: tokens.line, borderRadius: 3 }
+const panel = { p: { xs: 2, md: 3 }, borderColor: tokens.line }
 
 /** The profile and the week, saved together in one request. */
 function DoctorForm({ doctor, departments }) {
@@ -27,6 +28,7 @@ function DoctorForm({ doctor, departments }) {
     specialty: doctor.specialty ?? '',
     qualification: doctor.qualification ?? '',
     registrationNo: doctor.registrationNo ?? '',
+    room: doctor.room ?? '',
     slotMinutes: String(doctor.slotMinutes),
     consultationFee: String(doctor.consultationFee),
   }))
@@ -40,6 +42,7 @@ function DoctorForm({ doctor, departments }) {
     { name: 'specialty', label: 'Specialty', hint: 'For example, Cardiologist' },
     { name: 'qualification', label: 'Qualification', hint: 'For example, MBBS, MD' },
     { name: 'registrationNo', label: 'Council registration number' },
+    { name: 'room', label: 'Room', hint: 'Shown in the waiting room when a patient is called' },
     { name: 'slotMinutes', label: 'Minutes per appointment', type: 'number', min: 5 },
     { name: 'consultationFee', label: 'Consultation fee (NPR)', type: 'number', min: 0, step: 0.01, hint: 'Before tax. 0 means free: no payment before check-in' },
   ]
@@ -63,7 +66,7 @@ function DoctorForm({ doctor, departments }) {
       <Typography variant="h3" component="h2" sx={{ mt: 4, mb: 0.5 }}>
         Weekly hours
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
         Patients can be booked within these times. Appointments already booked stay as they are.
       </Typography>
       <WeeklyHours
@@ -114,7 +117,7 @@ function TimeOff({ doctor }) {
         </Alert>
       )}
       {remove.isError && <Alert severity="error" sx={{ mb: 2 }}>{remove.error.message}</Alert>}
-      {doctor.timeOff.length === 0 && <Typography color="text.secondary">None planned.</Typography>}
+      {doctor.timeOff.length === 0 && <Typography color="textSecondary">None planned.</Typography>}
       <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
         {doctor.timeOff.map((item) => (
           <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1 }}>
@@ -122,7 +125,7 @@ function TimeOff({ doctor }) {
               <Typography>
                 {formatDay(item.startsAt)}, {formatTime(item.startsAt)} – {formatDay(item.endsAt)}, {formatTime(item.endsAt)}
               </Typography>
-              {item.reason && <Typography variant="body2" color="text.secondary">{item.reason}</Typography>}
+              {item.reason && <Typography variant="body2" color="textSecondary">{item.reason}</Typography>}
             </Box>
             <IconButton
               aria-label={`Remove time off from ${formatDay(item.startsAt)}`}
@@ -159,10 +162,11 @@ function DoctorPage() {
   if (doctor.isPending || departments.isPending) return <PageLoader />
 
   return (
-    <Box sx={{ maxWidth: 820, mx: 'auto', display: 'grid', gap: 3 }}>
+    <Box>
       <PageHeader title={doctor.data.name} />
-      <DoctorForm key={doctor.data.id} doctor={doctor.data} departments={departments.data} />
-      <TimeOff doctor={doctor.data} />
+      <Columns side={<TimeOff doctor={doctor.data} />}>
+        <DoctorForm key={doctor.data.id} doctor={doctor.data} departments={departments.data} />
+      </Columns>
     </Box>
   )
 }

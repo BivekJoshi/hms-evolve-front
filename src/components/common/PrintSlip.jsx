@@ -1,10 +1,12 @@
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
+import HospitalLogo from './HospitalLogo.jsx'
 import { tokens } from '../../theme/tokens.js'
 
-/** A slip for the patient: a ticket or a receipt. Sized for an 80 mm receipt printer; it prints on ordinary paper as well. */
-export function PrintSlip({ label, heading, children }) {
+/** A slip for the patient: a ticket or a receipt, with the hospital's letterhead small. Sized for an 80 mm receipt printer; it prints on ordinary paper as well. */
+export function PrintSlip({ label, hospital, children }) {
+  const { name, address, phone, line, panVat, logoAt } = hospital
   return (
     <Paper
       variant="outlined"
@@ -13,15 +15,19 @@ export function PrintSlip({ label, heading, children }) {
       sx={{
         p: 2.5,
         width: '100%',
-        maxWidth: 340,
+        maxWidth: { sm: 340 },
         borderColor: tokens.line,
         borderRadius: 3,
         '@media print': { border: 0, p: 0, maxWidth: '72mm', mx: 'auto' },
       }}
     >
       <Box sx={{ textAlign: 'center', pb: 2 }}>
-        <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{heading}</Typography>
-        <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>{label}</Typography>
+        <HospitalLogo at={logoAt} height={48} maxWidth={180} sx={{ mx: 'auto', mb: 1 }} />
+        <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{name}</Typography>
+        {[[address, phone].filter(Boolean).join(' · '), line, panVat && `PAN / VAT: ${panVat}`].filter(Boolean).map((text) => (
+          <Typography key={text} sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{text}</Typography>
+        ))}
+        <Typography sx={{ mt: 0.75, fontSize: '0.9rem', fontWeight: 600 }}>{label}</Typography>
       </Box>
       {children}
     </Paper>

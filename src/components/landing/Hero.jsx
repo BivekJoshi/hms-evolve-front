@@ -24,7 +24,7 @@ function Hero() {
             <Typography variant="h1" sx={{ mb: 3 }}>
               Every bed, every patient, one board.
             </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 480, mb: 4 }}>
+            <Typography variant="body1" color="textSecondary" sx={{ maxWidth: 480, mb: 4 }}>
               HMS Evolve connects the front desk, wards, pharmacy and billing. When a nurse marks a
               bed clean, admissions sees it free straight away.
             </Typography>

@@ -12,7 +12,7 @@ import { formatDay } from '../../utils/hospitalTime.js'
 function Fact({ label, children }) {
   return (
     <Box>
-      <Typography component="dt" variant="body2" color="text.secondary">{label}</Typography>
+      <Typography component="dt" variant="body2" color="textSecondary">{label}</Typography>
       <Typography component="dd" sx={{ m: 0, fontWeight: 600, overflowWrap: 'anywhere' }}>{children}</Typography>
     </Box>
   )
@@ -31,7 +31,7 @@ function InsuranceCard({ patientId, insurance, onEdit, onRemove }) {
 
   return (
     <Panel title={insurer.name} action={<StatusChip status={state} meta={INSURANCE_STATE} />}>
-      <Typography color="text.secondary" sx={{ mb: 2 }}>{INSURER_KINDS[insurer.kind]}</Typography>
+      <Typography color="textSecondary" sx={{ mb: 2 }}>{INSURER_KINDS[insurer.kind]}</Typography>
       <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
         <Fact label="Member number">{memberNo}</Fact>
         <Fact label="Patient's share">

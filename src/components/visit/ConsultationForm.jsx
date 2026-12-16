@@ -10,10 +10,14 @@ import DialogTitle from '@mui/material/DialogTitle'
 import TextField from '@mui/material/TextField'
 import AllergyAlert from './AllergyAlert.jsx'
 import PrescriptionEditor from './PrescriptionEditor.jsx'
+import PrescriptionWarnings from './PrescriptionWarnings.jsx'
+import TemplateTools from './TemplateTools.jsx'
 import Panel from '../common/Panel.jsx'
 import UnsavedGuard from '../common/UnsavedGuard.jsx'
 import { CONSULTATION_FIELDS } from '../../constants/visit.js'
 import { newEditorId, newMedicine, toFormValues, toPayload } from '../../helper/consultation.js'
+import { addTemplate, isAnswered } from '../../helper/prescribing.js'
+import { useMedicineWarnings } from '../../hooks/usePrescribing.js'
 import { useSaveConsultation } from '../../hooks/useVisit.js'
 import { formatDay, hospitalDay } from '../../utils/hospitalTime.js'
 
@@ -31,10 +35,14 @@ function ConsultationForm({ visit }) {
   const [editor] = useState(newEditorId)
   const [finishing, setFinishing] = useState(false)
   const [checkedFor, setCheckedFor] = useState(null) // 'draft' | 'finish': which rules to show as unmet
+  const [reason, setReason] = useState('') // to go on in spite of a warning
   const save = useSaveConsultation()
 
   const payload = toPayload(values, medicines)
   const hasChanges = JSON.stringify(payload) !== saved
+
+  const { warnings, recheck } = useMedicineWarnings({ visitId: appointment.id }, payload.medicines, allergies)
+  const isSafe = isAnswered(warnings, reason)
 
   const unnamed = payload.medicines.some((medicine) => !medicine.name)
   const lastPrescription = history.find((past) => past.medicines.length > 0)
@@ -45,13 +53,14 @@ function ConsultationForm({ visit }) {
       return
     }
     save.mutate(
-      { id: appointment.id, ...payload, version, editor, finish },
+      { id: appointment.id, ...payload, version, editor, finish, warningReason: reason },
       {
         onSuccess: ({ visit: next }) => {
           setVersion(next.consultation.version)
           setSaved(JSON.stringify(payload))
           setCheckedFor(null)
         },
+        onError: (error) => error.code === 'REASON_NEEDED' && recheck(),
         onSettled: () => setFinishing(false),
       },
     )
@@ -59,12 +68,23 @@ function ConsultationForm({ visit }) {
 
   const askToFinish = () => {
     setCheckedFor('finish')
-    if (values.diagnosis.trim() && !unnamed) setFinishing(true)
+    if (values.diagnosis.trim() && !unnamed && isSafe) setFinishing(true)
   }
 
   return (
     <Box sx={{ display: 'grid', gap: 2.5 }}>
-      <Panel title="Notes">
+      <Panel
+        title="Notes"
+        action={
+          <TemplateTools
+            payload={payload}
+            onUse={(template) => {
+              setValues((current) => addTemplate(current, template))
+              setMedicines((current) => [...current, ...template.medicines.map(newMedicine)])
+            }}
+          />
+        }
+      >
         <Box sx={{ display: 'grid', gap: 2 }}>
           {CONSULTATION_FIELDS.map((field) => {
             const missing = field.name === 'diagnosis' && checkedFor === 'finish' && !values.diagnosis.trim()
@@ -99,6 +119,7 @@ function ConsultationForm({ visit }) {
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           <AllergyAlert allergies={allergies} checked={allergiesChecked} />
           <PrescriptionEditor medicines={medicines} onChange={setMedicines} showMissing={checkedFor !== null && unnamed} />
+          <PrescriptionWarnings warnings={warnings} reason={reason} onReason={setReason} isMissing={checkedFor === 'finish' && !isSafe} />
         </Box>
       </Panel>
 

@@ -14,9 +14,14 @@ import {
   orderStayTests,
   recordStayVitals,
   removeStayAllergy,
+  setHomeDay,
+  setNurse,
+  tickLeaving,
+  untickLeaving,
   writeRound,
   writeSummary,
 } from '../api/admissions.js'
+import { cancelImagingFromStay, orderImagingFromStay } from '../api/imaging.js'
 import { returnFromStay } from '../api/pharmacy.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useMutationOnce } from './useMutationOnce.js'
@@ -64,6 +69,11 @@ export const useAddCharge = () => useStayChange(addCharge)
 export const useCancelCharge = () => useStayChange(cancelCharge)
 export const useReturnFromStay = () => useStayChange(returnFromStay, [['prescriptions'], ['medicines'], QUERY_KEYS.stockAlerts])
 
+export const useSetNurse = () => useStayChange(setNurse, [QUERY_KEYS.wardBoard])
+export const useSetHomeDay = () => useStayChange(setHomeDay, [QUERY_KEYS.wardBoard, QUERY_KEYS.wards])
+export const useTickLeaving = () => useStayChange(tickLeaving)
+export const useUntickLeaving = () => useStayChange(untickLeaving)
+
 export const useRecordStayVitals = () => useStayChange(recordStayVitals)
 export const useAddStayAllergy = () => useStayChange(addStayAllergy)
 export const useRemoveStayAllergy = () => useStayChange(removeStayAllergy)
@@ -72,3 +82,5 @@ export const useWriteSummary = () => useStayChange(writeSummary)
 export const useKeepInHospital = () => useStayChange(keepInHospital)
 export const useOrderStayTests = () => useStayChange(orderStayTests)
 export const useCancelStayTests = () => useStayChange(cancelStayTests)
+export const useOrderStayImaging = () => useStayChange(orderImagingFromStay)
+export const useCancelStayImaging = () => useStayChange(cancelImagingFromStay)

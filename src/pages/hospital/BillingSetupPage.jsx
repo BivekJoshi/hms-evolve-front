@@ -21,7 +21,7 @@ function BillingSetupPage() {
   const toggleService = useUpdateService()
 
   return (
-    <Box sx={{ maxWidth: 900, mx: 'auto' }}>
+    <Box>
       <PageHeader title="Prices and tax" description="What new bills charge. Each doctor's consultation fee is set on the doctor's own page." />
       <SetupList
         title="Tax rules"

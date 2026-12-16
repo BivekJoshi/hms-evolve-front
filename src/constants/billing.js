@@ -21,6 +21,7 @@ export const TAX_SCOPES = {
   SERVICE: 'Services',
   MEDICINE: 'Medicines',
   LAB: 'Lab tests',
+  IMAGING: 'X-rays and scans',
   BED: 'Beds',
 }
 

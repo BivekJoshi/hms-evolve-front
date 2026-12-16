@@ -12,6 +12,7 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
+import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import { HOSPITAL_TYPES, KYB_QUEUE_TABS, KYB_STATUS } from '../../constants/kyb.js'
@@ -34,17 +35,9 @@ function KybQueuePage() {
 
   return (
     <Box>
-      <Typography variant="overline" component="p" color="primary" sx={{ mb: 1 }}>
-        Platform administration
-      </Typography>
-      <Typography variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '3.25rem' } }}>
-        Hospital verifications
-      </Typography>
-      <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
-        Check each hospital's details and documents, then approve it or send it back.
-      </Typography>
+      <PageHeader title="Verifications" description="Check each hospital's details and documents, then approve it or send it back." />
 
-      <Paper variant="outlined" sx={{ borderColor: tokens.line, borderRadius: 3, overflow: 'hidden' }}>
+      <Paper variant="outlined" sx={{ borderColor: tokens.line, overflow: 'hidden' }}>
         <Tabs
           value={tab.status}
           onChange={(event, status) => setSearchParams({ status })}
@@ -61,7 +54,7 @@ function KybQueuePage() {
         {error && <Alert severity="error" sx={{ m: 2 }}>{error.message}</Alert>}
 
         {!isPending && !error && rows.length === 0 && (
-          <Typography color="text.secondary" sx={{ px: 3, py: 6, textAlign: 'center' }}>
+          <Typography color="textSecondary" sx={{ px: 3, py: 6, textAlign: 'center' }}>
             {tab.empty}
           </Typography>
         )}
@@ -94,7 +87,7 @@ function KybQueuePage() {
                     <TableCell>
                       <Typography sx={{ fontWeight: 600 }}>{row.hospital.name}</Typography>
                       {row.legalName && row.legalName !== row.hospital.name && (
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography variant="body2" color="textSecondary">
                           {row.legalName}
                         </Typography>
                       )}
@@ -105,12 +98,12 @@ function KybQueuePage() {
                       {row.hospital.plan ? (
                         <>
                           {row.hospital.plan.name}
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography variant="body2" color="textSecondary">
                             {BILLING_CYCLES[row.hospital.billingCycle]?.label}
                           </Typography>
                         </>
                       ) : (
-                        <Typography component="span" color="text.secondary">Not chosen</Typography>
+                        <Typography component="span" color="textSecondary">Not chosen</Typography>
                       )}
                     </TableCell>
                     <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatDate(row[tab.dateField])}</TableCell>

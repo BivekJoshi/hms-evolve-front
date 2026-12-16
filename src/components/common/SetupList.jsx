@@ -5,12 +5,13 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import DataTable from './DataTable.jsx'
+import PageHeader from './PageHeader.jsx'
 import StatusChip from './StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { SETUP_STATUS } from '../../constants/billing.js'
 
-/** A short list the admin adds to, edits, and turns on or off. `create`, `update` and `toggle` are its mutations, `editNote` what an edit leaves alone. */
-function SetupList({ title, description, addLabel, query, create, update, toggle, fields, newValues, editNote, columns, empty }) {
+/** A short list the admin adds to, edits, and turns on or off. `create`, `update` and `toggle` are its mutations, `editNote` what an edit leaves alone. `isPage`: the list is the whole page, and its title the page's. */
+function SetupList({ isPage = false, title, description, addLabel, query, create, update, toggle, fields, newValues, editNote, columns, empty }) {
   const [dialog, setDialog] = useState(null) // { item } | null; item undefined = new
   const item = dialog?.item
   const itemId = item?.id
@@ -21,17 +22,25 @@ function SetupList({ title, description, addLabel, query, create, update, toggle
     setDialog(next)
   }
 
+  const addButton = (
+    <Button variant="contained" size={isPage ? 'large' : 'medium'} startIcon={<AddOutlined />} onClick={() => open({})}>
+      {addLabel}
+    </Button>
+  )
+
   return (
     <Box component="section" sx={{ mb: 5 }}>
-      <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 2 }}>
-        <Box sx={{ maxWidth: 560 }}>
-          {title && <Typography variant="h3" component="h2">{title}</Typography>}
-          <Typography variant="body2" color="text.secondary">{description}</Typography>
+      {isPage ? (
+        <PageHeader title={title} description={description} action={addButton} />
+      ) : (
+        <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 2 }}>
+          <Box sx={{ maxWidth: 560 }}>
+            <Typography variant="h3" component="h2">{title}</Typography>
+            <Typography variant="body2" color="textSecondary">{description}</Typography>
+          </Box>
+          {addButton}
         </Box>
-        <Button variant="contained" startIcon={<AddOutlined />} onClick={() => open({})}>
-          {addLabel}
-        </Button>
-      </Box>
+      )}
       {toggle.isError && <Alert severity="error" sx={{ mb: 2 }} onClose={toggle.reset}>{toggle.error.message}</Alert>}
       <DataTable
         query={query}

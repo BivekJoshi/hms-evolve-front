@@ -24,12 +24,12 @@ function SlotPicker({ doctorId, day, onDayChange, value, onChange }) {
       {error && <Alert severity="error">{error.message}</Alert>}
       {!slots && isFetching && <CircularProgress size={24} aria-label="Loading free times" sx={{ display: 'block' }} />}
       {slots?.length === 0 && (
-        <Typography color="text.secondary">
+        <Typography color="textSecondary">
           No free times on this day. Try another day, or another doctor.
         </Typography>
       )}
       {slots?.length > 0 && (
-        <Box role="group" aria-label="Free times" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+        <Box role="group" aria-label="Free times" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(92px, 1fr))', gap: 1 }}>
           {slots.map((slot) => (
             <ToggleButton
               key={slot.startsAt}
@@ -38,7 +38,7 @@ function SlotPicker({ doctorId, day, onDayChange, value, onChange }) {
               onChange={() => onChange(slot.startsAt)}
               color="primary"
               size="small"
-              sx={{ minWidth: 92, textTransform: 'none', borderRadius: '8px' }}
+              sx={{ textTransform: 'none' }}
             >
               {formatTime(slot.startsAt)}
             </ToggleButton>

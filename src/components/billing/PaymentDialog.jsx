@@ -101,7 +101,7 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
                 <Box key={index} sx={{ display: 'flex', justifyContent: 'space-between', py: 1, borderBottom: `1px solid ${tokens.line}` }}>
                   <Box>
                     <Typography>{line.description}</Typography>
-                    {line.quantity > 1 && <Typography variant="body2" color="text.secondary">{line.quantity} × {formatMoney(line.unitPrice)}</Typography>}
+                    {line.quantity > 1 && <Typography variant="body2" color="textSecondary">{line.quantity} × {formatMoney(line.unitPrice)}</Typography>}
                   </Box>
                   <Typography sx={{ fontWeight: 600 }}>{formatMoney(line.quantity * line.unitPrice)}</Typography>
                 </Box>

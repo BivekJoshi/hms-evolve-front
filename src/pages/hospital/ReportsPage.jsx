@@ -1,8 +1,10 @@
 import { useSearchParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
+import FormDialogs from '../../components/common/FormDialogs.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import BedReport from '../../components/report/BedReport.jsx'
@@ -10,11 +12,15 @@ import DepositReport from '../../components/report/DepositReport.jsx'
 import IncomeReport from '../../components/report/IncomeReport.jsx'
 import MedicineReport from '../../components/report/MedicineReport.jsx'
 import PeriodPicker from '../../components/report/PeriodPicker.jsx'
-import { REPORTS } from '../../constants/reports.js'
-import { useReport } from '../../hooks/useReport.js'
+import TheatreReport from '../../components/report/TheatreReport.jsx'
+import WaitingReport from '../../components/report/WaitingReport.jsx'
+import { LIMIT_FIELDS, REPORTS } from '../../constants/reports.js'
+import { useAuth } from '../../hooks/useAuth.js'
+import { useFormDialog } from '../../hooks/useFormDialog.js'
+import { useLimits, useReport, useSaveLimits } from '../../hooks/useReport.js'
 import { hospitalDay, monthOf } from '../../utils/hospitalTime.js'
 
-const VIEWS = { income: IncomeReport, deposits: DepositReport, beds: BedReport, medicines: MedicineReport }
+const VIEWS = { income: IncomeReport, deposits: DepositReport, beds: BedReport, medicines: MedicineReport, theatre: TheatreReport, waiting: WaitingReport }
 
 /** One report, read only when it is opened. */
 function Report({ name, params, onPageChange }) {
@@ -30,8 +36,29 @@ function Report({ name, params, onPageChange }) {
   )
 }
 
+/** When the dashboard warns. Only the admin sets this. */
+function LimitsButton() {
+  const { data: limits } = useLimits({ enabled: true })
+  const dialogs = useFormDialog({ limits: useSaveLimits() })
+  const set = () =>
+    dialogs.open('limits', {
+      title: 'Set warnings',
+      text: 'The dashboard shows a warning to the people who can help when one of these is passed. Leave a field empty for no warning.',
+      fields: LIMIT_FIELDS,
+      initialValues: limits,
+      submitLabel: 'Save warnings',
+    })
+  return (
+    <>
+      <Button variant="outlined" onClick={set} disabled={!limits}>Set warnings</Button>
+      <FormDialogs {...dialogs} />
+    </>
+  )
+}
+
 /** Reports over a period. The address keeps which one and which days, so it can be shared or reopened. */
 function ReportsPage() {
+  const { can } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const today = hospitalDay()
   const asked = searchParams.get('report')
@@ -43,7 +70,7 @@ function ReportsPage() {
 
   return (
     <Box>
-      <PageHeader title="Reports" />
+      <PageHeader title="Reports" action={can('limit:manage') && <LimitsButton />} />
       <Box sx={{ mb: 2 }}>
         <PeriodPicker from={from} to={to} onChange={change} />
       </Box>

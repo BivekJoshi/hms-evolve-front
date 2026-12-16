@@ -100,7 +100,7 @@ function KybWizard({ kyb }) {
       <Box sx={{ px: { xs: 2.5, md: 4 }, pt: { xs: 2.5, md: 3.5 }, pb: { xs: 2, md: 3 }, borderBottom: `1px solid ${tokens.line}` }}>
         {compact ? (
           <>
-            <Typography variant="overline" component="p" color="text.secondary">
+            <Typography variant="overline" component="p" color="textSecondary">
               Step {activeStep + 1} of {KYB_STEPS.length}
             </Typography>
             <LinearProgress
@@ -127,15 +127,15 @@ function KybWizard({ kyb }) {
         onSubmit={step.kind === 'fields' ? handleSaveStep : undefined}
         sx={{ px: { xs: 2.5, md: 4 }, py: { xs: 3, md: 4 } }}
       >
-        <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', md: '2.1rem' }, mb: 0.75 }}>
+        <Typography variant="h2" sx={{ mb: 0.75 }}>
           {step.title}
         </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3.5 }}>
+        <Typography color="textSecondary" sx={{ mb: 3.5 }}>
           {step.blurb}
         </Typography>
 
         {step.kind === 'fields' && (
-          <FormFieldGrid fields={step.fields} values={values} errors={errors} onChange={handleChange} />
+          <FormFieldGrid wide fields={step.fields} values={values} errors={errors} onChange={handleChange} />
         )}
         {step.kind === 'bankAccounts' && <KybBankAccountsStep accounts={kyb.bankAccounts} />}
         {step.kind === 'documents' && <KybDocumentsStep documents={kyb.documents} />}

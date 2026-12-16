@@ -12,33 +12,59 @@ import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import Panel from '../../components/common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
-import { ADD_BEDS_FIELDS, BED_COUNT_FIELD, BED_FIELDS, WARD_FIELDS } from '../../constants/admission.js'
+import { ADD_BEDS_FIELDS, BED_COUNT_FIELD, BED_FIELDS, BED_LOOK, lookOf, WARD_FIELDS } from '../../constants/admission.js'
 import { admissionPath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useAddBeds, useCreateWard, useUpdateBed, useUpdateWard, useWards } from '../../hooks/useWards.js'
-import { tokens } from '../../theme/tokens.js'
+import { tokens, tones } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
+import { formatShortDay } from '../../utils/hospitalTime.js'
 
-function Bed({ bed, isWardOpen, onEdit }) {
+/** Paper colour of a bed's card; its edge is the colour it has on the dashboard's board. */
+const CARD_TINT = { taken: tokens.surface, ready: tones.warning.tint, free: tones.success.tint, off: tokens.wash }
+
+function Bed({ bed, ward, onEdit }) {
   const { patient } = bed
-  const isOff = !bed.isActive || !isWardOpen
+  const look = lookOf(bed, ward)
+  const { label, border, text } = BED_LOOK[look]
   return (
-    <Box component="li" sx={{ border: `1px solid ${patient ? tokens.ward : tokens.line}`, borderRadius: 2, p: 1.5, minHeight: 84, bgcolor: patient ? tokens.wardTint : 'transparent', opacity: isOff ? 0.6 : 1 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 30 }}>
-        <Typography variant="body2" color="text.secondary">Bed {bed.name}</Typography>
+    <Box
+      component="li"
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
+        minHeight: 78,
+        pl: 1.75,
+        pr: 1,
+        py: 1,
+        border: `1px solid ${look === 'free' ? tones.success.tint : tokens.line}`,
+        borderRadius: 2,
+        bgcolor: CARD_TINT[look],
+        '&::before': { content: '""', position: 'absolute', inset: '0 auto 0 0', width: 4, bgcolor: border },
+        // Where there is a pointer, editing waits until it is over the bed.
+        '@media (hover: hover)': {
+          '& .hms-bed-edit': { opacity: 0, transition: 'opacity 120ms ease' },
+          '&:hover .hms-bed-edit, & .hms-bed-edit:focus-visible': { opacity: 1 },
+        },
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 28 }}>
+        <Typography sx={{ fontSize: '0.8125rem', fontWeight: 500, color: 'text.secondary' }}>Bed {bed.name}</Typography>
         {onEdit && (
-          <IconButton size="small" onClick={onEdit} aria-label={`Edit bed ${bed.name}`}>
-            <EditOutlined fontSize="inherit" />
+          <IconButton className="hms-bed-edit" size="small" onClick={onEdit} aria-label={`Edit bed ${bed.name}`}>
+            <EditOutlined sx={{ fontSize: 16 }} />
           </IconButton>
         )}
       </Box>
-      {patient && (
-        <Link component={RouterLink} to={admissionPath(patient.admissionId)} color="inherit" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
+      {patient ? (
+        <Link component={RouterLink} to={admissionPath(patient.admissionId)} color="textPrimary" underline="hover" sx={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, lineHeight: 1.35, overflowWrap: 'anywhere' }}>
           {patient.name}
         </Link>
+      ) : (
+        <Typography sx={{ fontSize: '0.875rem', fontWeight: 600, lineHeight: 1.35, color: text }}>{label}</Typography>
       )}
-      {patient?.isReady && <Typography variant="body2">Ready to go home</Typography>}
-      {!patient && <Typography sx={{ color: isOff ? 'text.secondary' : 'primary.main', fontWeight: 600 }}>{isOff ? 'Not in use' : 'Free'}</Typography>}
+      {look === 'ready' && <Typography sx={{ mt: 0.25, fontSize: '0.78125rem', fontWeight: 500, color: tones.warning.ink }}>{label}</Typography>}
+      {look === 'taken' && patient.homeOn && <Typography sx={{ mt: 0.25, fontSize: '0.78125rem', color: 'text.secondary' }}>Until about {formatShortDay(patient.homeOn)}</Typography>}
     </Box>
   )
 }
@@ -90,9 +116,10 @@ function BedsPage() {
             <Panel
               key={item.id}
               title={item.isActive ? item.name : `${item.name} (turned off)`}
+              note={`${inUse.filter((entry) => !entry.patient).length} of ${inUse.length} free · ${formatMoney(item.dailyPrice)} a day`}
               action={
                 canSetUp && (
-                  <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                  <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', justifyContent: 'flex-end', mr: -1.5 }}>
                     <Button size="small" onClick={() => open({ name: 'ward', ward: item })} aria-label={`Edit ${item.name}`}>Edit</Button>
                     <Button size="small" onClick={() => open({ name: 'beds', ward: item })} aria-label={`Add beds to ${item.name}`}>Add beds</Button>
                     <Button
@@ -108,12 +135,9 @@ function BedsPage() {
                 )
               }
             >
-              <Typography color="text.secondary" sx={{ mb: 1.5 }}>
-                {formatMoney(item.dailyPrice)} a day · {inUse.filter((entry) => !entry.patient).length} of {inUse.length} free
-              </Typography>
-              <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 1.25 }}>
+              <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', gap: 1 }}>
                 {item.beds.map((entry) => (
-                  <Bed key={entry.id} bed={entry} isWardOpen={item.isActive} onEdit={canSetUp ? () => open({ name: 'bed', ward: item, bed: entry }) : undefined} />
+                  <Bed key={entry.id} bed={entry} ward={item} onEdit={canSetUp ? () => open({ name: 'bed', ward: item, bed: entry }) : undefined} />
                 ))}
               </Box>
             </Panel>

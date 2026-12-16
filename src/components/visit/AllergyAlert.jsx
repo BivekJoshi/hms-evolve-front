@@ -5,7 +5,7 @@ function AllergyAlert({ allergies, checked }) {
   if (allergies.length) {
     return (
       <Alert severity="error" variant="filled">
-        Allergic to {allergies.map(({ substance, reaction }) => (reaction ? `${substance} (${reaction})` : substance)).join(', ')}
+        Allergic to {allergies.map(({ substance, reaction, isSevere }) => { const detail = [reaction, isSevere && 'life-threatening'].filter(Boolean).join(', '); return detail ? `${substance} (${detail})` : substance }).join(', ')}
       </Alert>
     )
   }

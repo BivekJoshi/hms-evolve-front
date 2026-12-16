@@ -46,7 +46,10 @@ function TestPartsEditor({ parts, onChange }) {
               </IconButton>
             </Box>
             {part.isText ? (
-              <Box sx={{ mt: 1.5 }}>{field('normalText', 'Usual answer', { helperText: 'For example, Negative. Any other answer is marked as unusual.' })}</Box>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5, mt: 1.5 }}>
+                {field('normalText', 'Usual answer', { helperText: 'For example, Negative. Any other answer is marked as unusual.' })}
+                {field('criticalText', 'Critical answers', { helperText: 'Separated by commas. A doctor is told at once.' })}
+              </Box>
             ) : (
               <Box sx={{ display: 'grid', gap: 1, mt: 1.5 }}>
                 {GROUPS.map(([group, label]) => (
@@ -61,6 +64,12 @@ function TestPartsEditor({ parts, onChange }) {
                     )}
                   </Box>
                 ))}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 0.5 }}>
+                  <Typography variant="body2" sx={{ width: 130, fontWeight: 600 }}>Critical</Typography>
+                  {field('criticalLow', 'At or below', { type: 'number', sx: { width: 120 }, slotProps: { htmlInput: { step: 'any', 'aria-label': `Critical at or below, part ${index + 1}` } } })}
+                  {field('criticalHigh', 'At or above', { type: 'number', sx: { width: 120 }, slotProps: { htmlInput: { step: 'any', 'aria-label': `Critical at or above, part ${index + 1}` } } })}
+                  <Typography variant="body2" color="textSecondary">A doctor is told at once.</Typography>
+                </Box>
               </Box>
             )}
           </Box>

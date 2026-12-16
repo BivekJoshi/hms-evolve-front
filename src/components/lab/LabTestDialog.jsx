@@ -35,7 +35,7 @@ function LabTestDialog({ test, onClose, onSaved }) {
           <FormFieldGrid fields={FIELDS} values={values} onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))} disabled={save.isPending} />
         </Box>
         <Typography variant="h3" component="h2" sx={{ mt: 3 }}>What it measures</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
           With the normal range for each. Leave a range blank if there is none.{test && ' Reports already made keep the ranges they had.'}
         </Typography>
         <TestPartsEditor parts={parts} onChange={setParts} />

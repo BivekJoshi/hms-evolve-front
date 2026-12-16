@@ -1,5 +1,5 @@
-const TEXTS = ['name', 'unit', 'normalText']
-const LIMITS = ['menLow', 'menHigh', 'womenLow', 'womenHigh', 'childLow', 'childHigh']
+const TEXTS = ['name', 'unit', 'normalText', 'criticalText']
+const LIMITS = ['menLow', 'menHigh', 'womenLow', 'womenHigh', 'childLow', 'childHigh', 'criticalLow', 'criticalHigh']
 
 let lastKey = 0
 

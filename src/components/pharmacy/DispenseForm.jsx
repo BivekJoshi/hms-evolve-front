@@ -15,14 +15,17 @@ import MedicinePicker from './MedicinePicker.jsx'
 import InsuranceDiscount from '../billing/InsuranceDiscount.jsx'
 import PayFields from '../billing/PayFields.jsx'
 import Totals from '../billing/Totals.jsx'
+import Columns from '../common/Columns.jsx'
 import Panel from '../common/Panel.jsx'
+import FormFieldGrid from '../../form/FormFieldGrid.jsx'
 import { listMedicines } from '../../api/pharmacy.js'
 import { describeBed } from '../../constants/admission.js'
-import { fullName } from '../../constants/pharmacy.js'
+import { fullName, toWitness, witnessFields } from '../../constants/pharmacy.js'
 import { admissionPath, billPath } from '../../constants/routes.js'
 import { describeDose } from '../../constants/visit.js'
 import { calculateBill, newRequestKey } from '../../helper/billMath.js'
 import { insuranceDiscount, NEW_PAYMENT, toPayment } from '../../helper/payment.js'
+import { useWitnesses } from '../../hooks/useControlled.js'
 import { useDispense } from '../../hooks/usePharmacy.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
@@ -30,8 +33,8 @@ import { formatMoney } from '../../utils/format.js'
 const isCount = (value) => Number.isInteger(Number(value)) && Number(value) >= 1
 
 /** What to fill in to begin with: the rest of what is prescribed, as far as there is stock. */
-function startingRow(line) {
-  const sellable = line.medicine && line.medicine.isActive && line.medicine.saleRule !== 'CONTROLLED' ? line.medicine : null
+function startingRow(line, givesControlled) {
+  const sellable = line.medicine && line.medicine.isActive && (givesControlled || line.medicine.saleRule !== 'CONTROLLED') ? line.medicine : null
   return {
     prescribedId: line.id,
     medicine: sellable,
@@ -39,6 +42,13 @@ function startingRow(line) {
     quantity: sellable && line.remaining ? String(Math.min(line.remaining, sellable.available) || '') : '',
   }
 }
+
+/** Who takes a controlled medicine, and who watches: both go into the register. */
+const handOverFields = (people) => [
+  { name: 'receiverName', label: 'Who takes it', required: true, hint: 'The patient, or who collects it' },
+  { name: 'receiverIdNo', label: 'Identity card no.' },
+  ...witnessFields(people),
+]
 
 /** One medicine's number to give, with what is in stock and the price. */
 function QuantityFields({ row, limit, askNeeded, onChange }) {
@@ -55,7 +65,7 @@ function QuantityFields({ row, limit, askNeeded, onChange }) {
           onChange={(event) => onChange({ needed: event.target.value })}
           helperText="For the whole course"
           slotProps={{ htmlInput: { min: 1 } }}
-          sx={{ width: 140 }}
+          sx={{ width: 170 }}
         />
       )}
       <TextField
@@ -67,7 +77,7 @@ function QuantityFields({ row, limit, askNeeded, onChange }) {
         error={tooMany}
         helperText={tooMany ? (medicine.available < Number(quantity) ? `Only ${medicine.available} left` : `Only ${limit} prescribed`) : `${medicine.available} in stock`}
         slotProps={{ htmlInput: { min: 1, 'aria-label': `Give now, ${fullName(medicine)}` } }}
-        sx={{ width: 140 }}
+        sx={{ width: 170 }}
       />
       <Typography sx={{ pt: 1 }}>
         × {formatMoney(medicine.price)}
@@ -89,12 +99,14 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
   const navigate = useNavigate()
   const give = useDispense()
   const [requestKey] = useState(newRequestKey)
-  const [rows, setRows] = useState(() => (prescription?.lines ?? []).map(startingRow))
+  const [rows, setRows] = useState(() => (prescription?.lines ?? []).map((line) => startingRow(line, prescription.givesControlled)))
   const [extras, setExtras] = useState([]) // [{ medicine, quantity }]
   const [asked, setAsked] = useState(false)
   const [allergyReason, setAllergyReason] = useState('')
   const [payment, setPayment] = useState(NEW_PAYMENT)
   const [onStay, setOnStay] = useState(Boolean(stay))
+  const [handOver, setHandOver] = useState({})
+  const witnesses = useWitnesses()
 
   const editRow = (index, change) => setRows((current) => current.map((row, i) => (i === index ? { ...row, ...change } : row)))
   const editExtra = (id, change) => setExtras((current) => current.map((row) => (row.medicine.id === id ? { ...row, ...change } : row)))
@@ -113,8 +125,10 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
     const limit = row.prescribedId ? (lineOf(row).remaining ?? Infinity) : Infinity
     return isCount(row.quantity) && Number(row.quantity) <= Math.min(row.medicine.available, limit) && (!row.needed || Number(row.needed) >= Number(row.quantity))
   })
+  const hasControlled = chosen.some((row) => row.medicine.saleRule === 'CONTROLLED')
+  const isHandedOver = !hasControlled || Boolean(handOver.receiverName?.trim() && handOver.witnessId && handOver.witnessPassword)
   const matchesAllergy = give.error?.code === 'ALLERGY_MATCH'
-  const ready = chosen.length > 0 && fits && asked && (!matchesAllergy || allergyReason.trim() !== '')
+  const ready = chosen.length > 0 && fits && asked && isHandedOver && (!matchesAllergy || allergyReason.trim() !== '')
 
   /** A refusal can mean another counter sold some, or a price changed: show the numbers as they are now. */
   const refreshMedicines = async () => {
@@ -140,6 +154,7 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
         })),
         allergiesAsked: asked,
         allergyReason: allergyReason.trim(),
+        ...(hasControlled && { ...handOver, ...toWitness(handOver) }),
         ...(onStay ? { onStay: true, requestKey } : { payment: { ...toPayment(payment, deposit, sums), requestKey } }),
       },
       {
@@ -152,7 +167,50 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
   }
 
   return (
-    <Box sx={{ display: 'grid', gap: 2.5 }}>
+    <Columns
+      sideWidth="460px"
+      side={
+        <Panel title="Payment">
+          <Box sx={{ display: 'grid', gap: 2 }}>
+            {children}
+            <FormControlLabel
+              control={<Checkbox checked={asked} onChange={(event) => setAsked(event.target.checked)} />}
+              label="I asked about allergies"
+            />
+            {hasControlled && (
+              <Box sx={{ p: 2, borderRadius: '8px', bgcolor: tokens.amberTint }}>
+                <Typography sx={{ fontWeight: 700, mb: 1.5 }}>Controlled medicine</Typography>
+                <Box sx={{ '& .MuiOutlinedInput-root': { bgcolor: tokens.surface } }}>
+                  <FormFieldGrid fields={handOverFields(witnesses)} values={handOver} onChange={(name, value) => setHandOver((current) => ({ ...current, [name]: value }))} disabled={give.isPending} />
+                </Box>
+              </Box>
+            )}
+            {stay && (
+              <RadioGroup value={String(onStay)} onChange={(event) => setOnStay(event.target.value === 'true')} aria-label="When it is paid">
+                <FormControlLabel value="true" control={<Radio />} label={`On the bill of the hospital stay (${describeBed(stay)})`} />
+                <FormControlLabel value="false" control={<Radio />} label="Pay now" />
+              </RadioGroup>
+            )}
+            {!onStay && <InsuranceDiscount insurances={insurances} value={payment} onChange={setPayment} />}
+            {onStay ? <Totals sums={sums} /> : <PayFields sums={sums} deposit={deposit} value={payment} onChange={setPayment} />}
+            {give.isError && <Alert severity="error">{give.error.message}</Alert>}
+            {matchesAllergy && (
+              <TextField
+                label="Why it is safe to give"
+                value={allergyReason}
+                onChange={(event) => setAllergyReason(event.target.value)}
+                helperText="Kept on record with your name"
+                required
+                slotProps={{ htmlInput: { maxLength: 255 } }}
+              />
+            )}
+            <Button variant="contained" size="large" onClick={handleGive} disabled={!ready} loading={give.isPending}>
+              {onStay ? 'Give out, pay at the end of the stay' : 'Take payment and give out'}
+            </Button>
+          </Box>
+        </Panel>
+      }
+    >
       {prescription && (
         <Panel title="Prescribed medicines">
           {rows.map((row, index) => {
@@ -162,14 +220,17 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
             return (
               <Box key={line.id} sx={{ py: 2, borderTop: `1px solid ${tokens.line}` }}>
                 <Typography sx={{ fontWeight: 700 }}>{index + 1}. {line.name}</Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {[describeDose(line), line.instructions, !line.quantity && line.needed && `${line.needed} in all`, line.given > 0 && `${line.given} already given`]
                     .filter(Boolean)
                     .join(' · ')}
                 </Typography>
                 {isDone && <Typography sx={{ mt: 1, color: 'primary.main', fontWeight: 600 }}>All given</Typography>}
-                {controlled && (
+                {controlled && !prescription.givesControlled && (
                   <Alert severity="warning" sx={{ mt: 1 }}>This is a controlled medicine. It can't be given out here; use the legal register.</Alert>
+                )}
+                {!isDone && controlled && prescription.givesControlled && row.medicine && (
+                  <QuantityFields row={row} limit={line.remaining} askNeeded={line.needed === null} onChange={(change) => editRow(index, change)} />
                 )}
                 {!isDone && !controlled && (
                   <Box sx={{ mt: 1.5 }}>
@@ -179,6 +240,7 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
                       label={`Medicine for "${line.name}"`}
                       initialText={line.name}
                       hasPrescription
+                      givesControlled={prescription.givesControlled && !line.medicine}
                     />
                     {row.medicine && (
                       <QuantityFields row={row} limit={line.remaining} askNeeded={line.needed === null} onChange={(change) => editRow(index, change)} />
@@ -216,39 +278,7 @@ function DispenseForm({ prescription = null, taxRules, buyer = {}, deposit = nul
           label="Add a medicine anyone may buy"
         />
       </Panel>
-
-      <Panel title="Payment">
-        <Box sx={{ display: 'grid', gap: 2 }}>
-          {children}
-          <FormControlLabel
-            control={<Checkbox checked={asked} onChange={(event) => setAsked(event.target.checked)} />}
-            label="I asked about allergies"
-          />
-          {stay && (
-            <RadioGroup value={String(onStay)} onChange={(event) => setOnStay(event.target.value === 'true')} aria-label="When it is paid">
-              <FormControlLabel value="true" control={<Radio />} label={`On the bill of the hospital stay (${describeBed(stay)})`} />
-              <FormControlLabel value="false" control={<Radio />} label="Pay now" />
-            </RadioGroup>
-          )}
-          {!onStay && <InsuranceDiscount insurances={insurances} value={payment} onChange={setPayment} />}
-          {onStay ? <Totals sums={sums} /> : <PayFields sums={sums} deposit={deposit} value={payment} onChange={setPayment} />}
-          {give.isError && <Alert severity="error">{give.error.message}</Alert>}
-          {matchesAllergy && (
-            <TextField
-              label="Why it is safe to give"
-              value={allergyReason}
-              onChange={(event) => setAllergyReason(event.target.value)}
-              helperText="Kept on record with your name"
-              required
-              slotProps={{ htmlInput: { maxLength: 255 } }}
-            />
-          )}
-          <Button variant="contained" size="large" onClick={handleGive} disabled={!ready} loading={give.isPending}>
-            {onStay ? 'Give out, pay at the end of the stay' : 'Take payment and give out'}
-          </Button>
-        </Box>
-      </Panel>
-    </Box>
+    </Columns>
   )
 }
 

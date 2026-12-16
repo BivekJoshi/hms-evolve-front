@@ -3,30 +3,31 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import DownloadOutlined from '@mui/icons-material/DownloadOutlined'
 import Amounts from './Amounts.jsx'
-import Figures from './Figures.jsx'
+import ComparedWith from './ComparedWith.jsx'
+import Figures from '../common/Figures.jsx'
 import DataTable from '../common/DataTable.jsx'
 import Panel from '../common/Panel.jsx'
 import { PAYMENT_METHODS } from '../../constants/billing.js'
 import { INCOME_KINDS } from '../../constants/reports.js'
+import { describeChange } from '../../helper/compare.js'
 import { downloadCsv } from '../../helper/csv.js'
 import { subtractMoney } from '../../helper/billMath.js'
-import { formatMoney } from '../../utils/format.js'
+import { formatMoney, signedMoney } from '../../utils/format.js'
 import { formatDay } from '../../utils/hospitalTime.js'
-
-const money = (amount) => `${amount < 0 ? '− ' : ''}${formatMoney(Math.abs(amount))}`
 
 const columns = [
   { label: 'Day', nowrap: true, render: (row) => formatDay(row.day) },
   { label: 'Bills', align: 'right', render: (row) => row.bills },
-  { label: 'Discount', align: 'right', nowrap: true, render: (row) => money(row.discount) },
-  { label: 'Tax', align: 'right', nowrap: true, render: (row) => money(row.tax) },
-  { label: 'Refunded', align: 'right', nowrap: true, render: (row) => money(row.refunded) },
-  { label: 'Earned', align: 'right', nowrap: true, render: (row) => <strong>{money(row.earned)}</strong> },
+  { label: 'Discount', align: 'right', nowrap: true, render: (row) => signedMoney(row.discount) },
+  { label: 'Tax', align: 'right', nowrap: true, render: (row) => signedMoney(row.tax) },
+  { label: 'Refunded', align: 'right', nowrap: true, render: (row) => signedMoney(row.refunded) },
+  { label: 'Earned', align: 'right', nowrap: true, render: (row) => <strong>{signedMoney(row.earned)}</strong> },
 ]
 
 /** What was earned, for what, and what came into the till. */
 function IncomeReport({ data }) {
-  const { from, to, days, totals, kinds, insurers, takings } = data
+  const { from, to, days, totals, kinds, insurers, takings, before } = data
+  const earlier = before?.totals
   const inTill = Object.keys(PAYMENT_METHODS)
     .map((method) => [PAYMENT_METHODS[method], subtractMoney(takings.collected[method] ?? 0, takings.refunded[method] ?? 0)])
     .filter(([, amount]) => amount !== 0)
@@ -43,12 +44,13 @@ function IncomeReport({ data }) {
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2.5 }}>
       <Figures
         items={[
-          { label: 'Earned', value: money(totals.earned), note: totals.tax ? `${money(totals.tax)} of it is tax` : undefined },
-          { label: 'Bills', value: totals.bills },
-          { label: 'Refunded', value: money(totals.refunded) },
-          { label: 'Discounts given', value: money(totals.discount) },
+          { label: 'Earned', value: signedMoney(totals.earned), was: describeChange(totals.earned, earlier?.earned, signedMoney), note: totals.tax ? `${signedMoney(totals.tax)} of it is tax` : undefined },
+          { label: 'Bills', value: totals.bills, was: describeChange(totals.bills, earlier?.bills) },
+          { label: 'Refunded', value: signedMoney(totals.refunded), was: describeChange(totals.refunded, earlier?.refunded, signedMoney) },
+          { label: 'Discounts given', value: signedMoney(totals.discount), was: describeChange(totals.discount, earlier?.discount, signedMoney) },
         ]}
       />
+      <ComparedWith before={before} />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5, alignItems: 'start' }}>
         <Panel title="Earned from">
           <Amounts
@@ -60,14 +62,14 @@ function IncomeReport({ data }) {
             ]}
           />
           {insurers.length > 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ mt: 1.5 }}>
               Discounts for insurance: {insurers.map((row) => `${row.insurer} ${formatMoney(row.discount)} on ${row.bills === 1 ? '1 bill' : `${row.bills} bills`}`).join(', ')}.
             </Typography>
           )}
         </Panel>
         <Panel title="Money received">
           <Amounts rows={[...inTill, ['In all, after refunds', tillTotal, true]]} />
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 1.5 }}>
             {takings.depositsIn > 0 && `This includes ${formatMoney(takings.depositsIn)} paid in as deposits. `}
             {takings.depositsOut > 0 && `${formatMoney(takings.depositsOut)} of deposits was given back. `}
             A deposit counts as earned when it pays a bill, so the two totals can differ.

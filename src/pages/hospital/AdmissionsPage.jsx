@@ -11,7 +11,7 @@ import AdmitDialog from '../../components/admission/AdmitDialog.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
-import { ADMISSION_LISTS, ADMISSION_STATUS, describeBed, statusOf } from '../../constants/admission.js'
+import { ADMISSION_LISTS, ADMISSION_STATUS, BED_URGENCY, describeBed, statusOf, STAY_OUTCOMES } from '../../constants/admission.js'
 import { admissionPath } from '../../constants/routes.js'
 import { useAdmissions } from '../../hooks/useAdmissions.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -52,14 +52,20 @@ function AdmissionsPage() {
       render: (row) => (
         <>
           <Typography sx={{ fontWeight: 600 }}>{row.patient.name}</Typography>
-          <Typography variant="body2" color="text.secondary">No. {row.patient.patientNo}</Typography>
+          <Typography variant="body2" color="textSecondary">No. {row.patient.patientNo}</Typography>
         </>
       ),
     },
-    ...(isWaiting ? [{ label: 'Note', render: (row) => row.note ?? '—' }] : [{ label: 'Bed', render: (row) => (row.bed ? describeBed(row.bed) : '—') }]),
+    ...(isWaiting ? [
+          { label: 'How soon', render: (row) => <StatusChip status={row.urgency} meta={BED_URGENCY} /> },
+          { label: 'Note', render: (row) => [row.expectedDays && `About ${row.expectedDays === 1 ? 'one day' : `${row.expectedDays} days`}`, row.note].filter(Boolean).join('. ') || '—' },
+        ] : [{ label: 'Bed', render: (row) => (row.bed ? describeBed(row.bed) : '—') }]),
     { label: 'Doctor', render: (row) => row.doctor.name },
     { label: isWaiting ? 'Asked' : 'Admitted', nowrap: true, render: (row) => formatDay(row.admittedAt ?? row.createdAt) },
-    ...(status === 'DISCHARGED' ? [{ label: 'Discharged', nowrap: true, render: (row) => formatDay(row.dischargedAt) }] : []),
+    ...(status === 'ADMITTED' ? [{ label: 'Goes home', nowrap: true, render: (row) => (row.homeOn ? formatDay(row.homeOn) : '—') }] : []),
+    ...(status === 'DISCHARGED'
+      ? [{ label: 'Discharged', nowrap: true, render: (row) => <>{formatDay(row.dischargedAt)}{row.outcome && row.outcome !== 'HOME' && <Typography variant="body2" color="textSecondary">{STAY_OUTCOMES[row.outcome]}</Typography>}</> }]
+      : []),
     ...(seesMoney && !isWaiting
       ? [
           {
@@ -73,7 +79,7 @@ function AdmissionsPage() {
                 <>
                   <Typography sx={{ fontWeight: 600 }}>{formatMoney(row.paidBill?.total ?? row.total)}</Typography>
                   {isOpen && (
-                    <Typography variant="body2" color={held < row.total ? 'error' : 'text.secondary'}>
+                    <Typography variant="body2" color={held < row.total ? 'error' : 'textSecondary'}>
                       Deposit {formatMoney(held)}
                     </Typography>
                   )}
@@ -99,7 +105,7 @@ function AdmissionsPage() {
             </Button>
           </Box>
         ) : (
-          <Button size="small" variant="contained" component={RouterLink} to={admissionPath(row.id)}>
+          <Button size="small" variant="outlined" component={RouterLink} to={admissionPath(row.id)}>
             Open
           </Button>
         ),

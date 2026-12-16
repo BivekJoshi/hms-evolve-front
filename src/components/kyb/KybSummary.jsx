@@ -46,7 +46,7 @@ function KybSummary({ kyb, documentUrl, onEditStep }) {
             sx={{
               m: 0,
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', xl: 'repeat(3, 1fr)' },
               columnGap: 3,
               rowGap: 1.5,
             }}
@@ -74,7 +74,7 @@ function KybSummary({ kyb, documentUrl, onEditStep }) {
       <Box component="section" sx={{ pt: 2.5, borderTop: `1px solid ${tokens.line}` }}>
         <SectionHeader title="Bank accounts" onEdit={onEditStep && (() => onEditStep(stepIndexOf('bank')))} />
         {kyb.bankAccounts.length === 0 ? (
-          <Typography color="text.secondary">Not provided</Typography>
+          <Typography color="textSecondary">Not provided</Typography>
         ) : (
           <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 1 }}>
             {kyb.bankAccounts.map((account) => (
@@ -89,7 +89,7 @@ function KybSummary({ kyb, documentUrl, onEditStep }) {
       <Box component="section" sx={{ pt: 2.5, borderTop: `1px solid ${tokens.line}` }}>
         <SectionHeader title="Documents" onEdit={onEditStep && (() => onEditStep(stepIndexOf('documents')))} />
         {kyb.documents.length === 0 ? (
-          <Typography color="text.secondary">No documents uploaded.</Typography>
+          <Typography color="textSecondary">No documents uploaded.</Typography>
         ) : (
           <Box sx={{ display: 'grid', gap: 2 }}>
             {DOCUMENT_TYPES.filter((type) => kyb.documents.some((doc) => doc.type === type.value)).map(
@@ -116,7 +116,7 @@ function KybSummary({ kyb, documentUrl, onEditStep }) {
 }
 
 function PlanSummary({ plan, billingCycle }) {
-  if (!plan) return <Typography color="text.secondary">Not chosen</Typography>
+  if (!plan) return <Typography color="textSecondary">Not chosen</Typography>
 
   const cycle = BILLING_CYCLES[billingCycle] ?? BILLING_CYCLES.MONTHLY
   return (
@@ -124,13 +124,13 @@ function PlanSummary({ plan, billingCycle }) {
       <Typography sx={{ fontWeight: 600 }}>
         {plan.name}
         {!plan.isActive && (
-          <Typography component="span" color="text.secondary" sx={{ fontWeight: 400 }}>
+          <Typography component="span" color="textSecondary" sx={{ fontWeight: 400 }}>
             {' '}
             (no longer offered)
           </Typography>
         )}
       </Typography>
-      <Typography color="text.secondary">
+      <Typography color="textSecondary">
         {formatMoney(planPrice(plan, billingCycle), plan.currency)} a {cycle.per}, billed {cycle.label.toLowerCase()}
       </Typography>
     </Box>

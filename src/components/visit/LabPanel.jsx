@@ -39,7 +39,7 @@ function LabPanel({ id, orders, canOrder, belongsHere, here, order, cancel }) {
         )
       }
     >
-      {orders.length === 0 && <Typography color="text.secondary">None.</Typography>}
+      {orders.length === 0 && <Typography color="textSecondary">None.</Typography>}
       <Box sx={{ display: 'grid', gap: 2 }}>
         {orders.map((item) => {
           const isHere = belongsHere(item)
@@ -47,13 +47,14 @@ function LabPanel({ id, orders, canOrder, belongsHere, here, order, cancel }) {
           return (
             <Box key={item.id} sx={{ pt: 1.5, borderTop: `1px solid ${tokens.line}` }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
-                <Typography variant="body2" color="text.secondary">{isHere ? here : formatDay(item.createdAt)}</Typography>
+                <Typography variant="body2" color="textSecondary">{isHere ? here : formatDay(item.createdAt)}</Typography>
                 {item.status !== 'DONE' && <StatusChip status={item.status} meta={LAB_STATUS} />}
               </Box>
               {item.tests.map((test) => (
                 <Box key={test.id} sx={{ mb: 1.5 }}>
                   <Typography sx={{ fontWeight: 600 }}>{test.name}</Typography>
                   {test.report && <ResultsTable report={test.report} />}
+                  {!test.report && test.outsideLab && <Typography variant="body2" color="textSecondary">Sent to {test.outsideLab}</Typography>}
                   {test.replaced.map((report) => (
                     <Box key={report.version} sx={{ mt: 1 }}>
                       <ResultsTable report={report} isReplaced />

@@ -1,7 +1,7 @@
 import QRCode from 'qrcode'
 
-/** `value` as a QR code, drawn as one SVG path so it prints sharp at any size. */
-function QrCode({ value, size = 132 }) {
+/** `value` as a QR code, drawn as one SVG path so it prints sharp at any size. `label` says what it is when reading out the value would be no help. */
+function QrCode({ value, size = 132, label = `QR code for ${value}` }) {
   const { modules } = QRCode.create(value, { errorCorrectionLevel: 'M' })
   const margin = 2
   const side = modules.size + margin * 2
@@ -14,7 +14,7 @@ function QrCode({ value, size = 132 }) {
   }
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${side} ${side}`} role="img" aria-label={`QR code for ${value}`} shapeRendering="crispEdges">
+    <svg width={size} height={size} viewBox={`0 0 ${side} ${side}`} role="img" aria-label={label} shapeRendering="crispEdges">
       <rect width={side} height={side} fill="#FFFFFF" />
       <path d={path} fill="#000000" />
     </svg>

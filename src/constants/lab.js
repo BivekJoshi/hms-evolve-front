@@ -21,6 +21,9 @@ export const LAB_PROGRESS = {
 
 export const RESULT_FLAGS = { LOW: 'Low', HIGH: 'High', UNUSUAL: 'Unusual' }
 
+/** "High, critical", or undefined when there is nothing to say. `flag` is judge()'s word. */
+export const describeFlag = (flag, isCritical) => (isCritical ? [RESULT_FLAGS[flag], 'critical'].filter(Boolean).join(', ') : RESULT_FLAGS[flag])
+
 export const REJECT_FIELDS = [{ name: 'reason', label: 'What is wrong with it', required: true, full: true, hint: 'For example, Clotted or Too little' }]
 
 export const CANCEL_LAB_FIELDS = [{ name: 'reason', label: 'Reason', full: true, hint: 'Optional' }]

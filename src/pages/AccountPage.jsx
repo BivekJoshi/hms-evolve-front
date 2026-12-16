@@ -1,37 +1,48 @@
-import Box from '@mui/material/Box'
-import Paper from '@mui/material/Paper'
-import Typography from '@mui/material/Typography'
+import Alert from '@mui/material/Alert'
+import DevicesPanel from '../components/account/DevicesPanel.jsx'
+import TwoStepPanel from '../components/account/TwoStepPanel.jsx'
+import Columns from '../components/common/Columns.jsx'
+import FormDialogs from '../components/common/FormDialogs.jsx'
+import PageHeader from '../components/common/PageHeader.jsx'
+import PageLoader from '../components/common/PageLoader.jsx'
+import Panel from '../components/common/Panel.jsx'
 import ChangePasswordForm from '../form/ChangePasswordForm.jsx'
 import ProfileForm from '../form/ProfileForm.jsx'
-import { tokens } from '../theme/tokens.js'
+import { useRenewCodes, useSecurity, useTurnOffTwoStep } from '../hooks/useAuth.js'
+import { useFormDialog } from '../hooks/useFormDialog.js'
 
-function Section({ title, description, children }) {
-  return (
-    <Paper variant="outlined" component="section" sx={{ p: { xs: 2.5, md: 4 }, borderColor: tokens.line, borderRadius: 3 }}>
-      <Typography variant="h3" component="h2" sx={{ mb: 0.5 }}>
-        {title}
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        {description}
-      </Typography>
-      {children}
-    </Paper>
-  )
-}
-
+/** You, and how your account is protected. */
 function AccountPage() {
+  const { data: security, isPending, error } = useSecurity()
+  const dialogs = useFormDialog({ renew: useRenewCodes(), off: useTurnOffTwoStep() })
+
   return (
-    <Box sx={{ maxWidth: 620, mx: 'auto', display: 'grid', gap: 3 }}>
-      <Typography variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '3.25rem' } }}>
-        Your account
-      </Typography>
-      <Section title="Profile" description="The name your colleagues see, and how to reach you.">
-        <ProfileForm />
-      </Section>
-      <Section title="Password" description="Changing it signs you out on your other devices.">
-        <ChangePasswordForm />
-      </Section>
-    </Box>
+    <>
+      <PageHeader title="Your account" />
+      <Columns
+        sideWidth="minmax(0, 1fr)"
+        side={
+          <>
+            {isPending && <PageLoader />}
+            {error && <Alert severity="error">{error.message}</Alert>}
+            {security && (
+              <>
+                <TwoStepPanel isOn={security.twoStepOn} codesLeft={security.codesLeft} dialogs={dialogs} />
+                <DevicesPanel sessions={security.sessions} />
+              </>
+            )}
+          </>
+        }
+      >
+        <Panel title="Profile" note="The name your colleagues see, and how to reach you.">
+          <ProfileForm />
+        </Panel>
+        <Panel title="Password" note="Changing it signs you out on your other devices.">
+          <ChangePasswordForm />
+        </Panel>
+      </Columns>
+      <FormDialogs {...dialogs} />
+    </>
   )
 }
 

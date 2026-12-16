@@ -8,14 +8,18 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { useMedicines } from '../../hooks/usePharmacy.js'
 
 /** Why this medicine can't be chosen here, or null. */
-function refusal(medicine, hasPrescription) {
-  if (medicine.saleRule === 'CONTROLLED') return 'Controlled: use the legal register'
+function refusal(medicine, hasPrescription, givesControlled) {
+  if (medicine.saleRule === 'CONTROLLED' && !givesControlled) return hasPrescription ? 'Controlled' : 'Controlled: needs a prescription'
   if (medicine.saleRule === 'PRESCRIPTION' && !hasPrescription) return 'Needs a prescription'
   return medicine.available ? null : 'Out of stock'
 }
 
-/** Find a medicine to give out. Ones that can't be given stay in the list, with the reason. */
-function MedicinePicker({ value, onChange, label = 'Find a medicine', hasPrescription = false, initialText = '' }) {
+/**
+ * Find a medicine to give out. Ones that can't be given stay in the list, with the reason. `forOrdering`: to buy more of it, so any will do.
+ * `givesControlled`: for a prescription that may be for a controlled one.
+ */
+function MedicinePicker({ value, onChange, label = 'Find a medicine', hasPrescription = false, givesControlled = false, forOrdering = false, initialText = '' }) {
+  const refuse = (medicine) => (forOrdering ? null : refusal(medicine, hasPrescription, givesControlled))
   const [text, setText] = useState(value ? fullName(value) : initialText)
   const [isOpen, setIsOpen] = useState(false) // a name filled in beforehand is looked up once someone uses the box
   const search = useDebouncedValue(text.trim())
@@ -40,7 +44,7 @@ function MedicinePicker({ value, onChange, label = 'Find a medicine', hasPrescri
       filterOptions={(options) => options}
       getOptionLabel={fullName}
       getOptionKey={(medicine) => medicine.id}
-      getOptionDisabled={(medicine) => refusal(medicine, hasPrescription) !== null}
+      getOptionDisabled={(medicine) => refuse(medicine) !== null}
       isOptionEqualToValue={(a, b) => a.id === b.id}
       loading={searching && isFetching}
       noOptionsText={searching ? 'Not in the medicine list' : 'Type a name'}
@@ -48,8 +52,8 @@ function MedicinePicker({ value, onChange, label = 'Find a medicine', hasPrescri
         <Box component="li" key={key} {...props}>
           <Box>
             {fullName(medicine)}
-            <Typography variant="body2" color="text.secondary">
-              {MEDICINE_FORMS[medicine.form]} · {refusal(medicine, hasPrescription) ?? `${medicine.available} in stock`}
+            <Typography variant="body2" color="textSecondary">
+              {MEDICINE_FORMS[medicine.form]} · {refuse(medicine) ?? `${medicine.available} in stock`}
             </Typography>
           </Box>
         </Box>

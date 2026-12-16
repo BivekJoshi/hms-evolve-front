@@ -12,13 +12,13 @@ import { formatDay } from '../../utils/hospitalTime.js'
 function HistoryPanel({ history, total }) {
   return (
     <Panel title="Earlier visits">
-      {history.length === 0 && <Typography color="text.secondary">None in this hospital.</Typography>}
+      {history.length === 0 && <Typography color="textSecondary">None in this hospital.</Typography>}
       {history.map((visit) => (
         <Accordion key={visit.id} disableGutters elevation={0} sx={{ '&::before': { display: 'none' } }}>
           <AccordionSummary expandIcon={<ExpandMoreOutlined />} sx={{ px: 0 }}>
             <Box>
               <Typography sx={{ fontWeight: 600 }}>{visit.diagnosis}</Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {visit.kind === 'DISCHARGE' && 'Hospital stay, '}
                 {formatDay(visit.finishedAt)} · {visit.doctor.name}
               </Typography>
@@ -30,7 +30,7 @@ function HistoryPanel({ history, total }) {
         </Accordion>
       ))}
       {total > history.length && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
           Showing the latest {history.length} of {total}.
         </Typography>
       )}

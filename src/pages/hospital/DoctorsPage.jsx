@@ -26,7 +26,7 @@ function DoctorsPage() {
       render: (row) => (
         <>
           <Typography sx={{ fontWeight: 600 }}>{row.name}</Typography>
-          <Typography variant="body2" color="text.secondary">{[row.specialty, row.qualification].filter(Boolean).join(' · ')}</Typography>
+          <Typography variant="body2" color="textSecondary">{[row.specialty, row.qualification].filter(Boolean).join(' · ')}</Typography>
         </>
       ),
     },

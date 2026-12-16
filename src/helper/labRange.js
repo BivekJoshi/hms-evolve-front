@@ -30,6 +30,17 @@ export function judge(value, { isText, normalText, low, high }) {
   return high !== null && number > high ? 'HIGH' : 'NORMAL'
 }
 
+/** At or beyond the critical limits, or one of the critical answers: a doctor hears of it at once. */
+export function isCritical(value, { isText, criticalText, criticalLow, criticalHigh }) {
+  if (isText) {
+    const answers = (criticalText ?? '').split(',').map((answer) => answer.trim().toLowerCase()).filter(Boolean)
+    return answers.includes(value.trim().toLowerCase())
+  }
+  const reading = readNumber(value)
+  if (!reading) return false
+  return (reading.sign !== '>' && criticalLow !== null && reading.number <= criticalLow) || (reading.sign !== '<' && criticalHigh !== null && reading.number >= criticalHigh)
+}
+
 /** So far from normal that a slipped decimal point is likelier than an illness: 1.25 for 12.5. */
 export function isFarOff(value, { isText, low, high }) {
   const reading = isText ? null : readNumber(value)

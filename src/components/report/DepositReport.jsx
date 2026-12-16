@@ -27,7 +27,7 @@ function DepositReport({ data }) {
           </Panel>
         ))}
       </Box>
-      <Typography color="text.secondary">
+      <Typography color="textSecondary">
         This money belongs to the patients. {data.patientsNow === 1 ? '1 patient has' : `${data.patientsNow} patients have`} a deposit today:{' '}
         <Link component={RouterLink} to={ROUTES.DEPOSITS}>see who</Link>.
       </Typography>

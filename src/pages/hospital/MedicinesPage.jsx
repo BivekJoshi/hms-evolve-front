@@ -9,8 +9,9 @@ import AddOutlined from '@mui/icons-material/AddOutlined'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import Panel from '../../components/common/Panel.jsx'
+import StatusChip from '../../components/common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
-import { fullName, MEDICINE_FIELDS, MEDICINE_FORMS, NEW_MEDICINE, SALE_RULES, toMedicinePayload } from '../../constants/pharmacy.js'
+import { fullName, HIGH_ALERT, MEDICINE_FIELDS, MEDICINE_FORMS, NEW_MEDICINE, SALE_RULES, TIME_CRITICAL, toMedicinePayload } from '../../constants/pharmacy.js'
 import { medicinePath } from '../../constants/routes.js'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { useCreateMedicine, useMedicines, useStockAlerts } from '../../hooks/usePharmacy.js'
@@ -68,7 +69,13 @@ const columns = [
           {fullName(row)}
           {!row.isActive && ' (turned off)'}
         </Typography>
-        <Typography variant="body2" color="text.secondary">{MEDICINE_FORMS[row.form]}</Typography>
+        <Typography variant="body2" color="textSecondary">{[MEDICINE_FORMS[row.form], row.contains].filter(Boolean).join(' · ')}</Typography>
+        {(row.isHighAlert || row.isTimeCritical) && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+            {row.isHighAlert && <StatusChip status="YES" meta={HIGH_ALERT} />}
+            {row.isTimeCritical && <StatusChip status="YES" meta={TIME_CRITICAL} />}
+          </Box>
+        )}
       </>
     ),
   },

@@ -39,7 +39,7 @@ function ErrorFallback({ error, fullScreen = false }) {
         <Typography variant="h2" component="h1" sx={{ mb: 2 }}>
           Something went wrong
         </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+        <Typography variant="body1" color="textSecondary" sx={{ mb: 4 }}>
           This page ran into a problem and could not load. Try again, or go back to the home page.
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'center' }}>
@@ -53,7 +53,7 @@ function ErrorFallback({ error, fullScreen = false }) {
 
         {details && (
           <Box sx={{ mt: 6, textAlign: 'left' }}>
-            <Typography variant="overline" component="p" color="text.secondary" sx={{ mb: 1 }}>
+            <Typography variant="overline" component="p" color="textSecondary" sx={{ mb: 1 }}>
               Details · development only
             </Typography>
             <Box

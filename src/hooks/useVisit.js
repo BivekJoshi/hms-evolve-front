@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { cancelImagingFromVisit, orderImagingFromVisit } from '../api/imaging.js'
 import { cancelFromVisit, orderFromVisit } from '../api/lab.js'
 import { addAllergy, addVisitNote, askForBed, getVisit, recordVitals, removeAllergy, saveConsultation } from '../api/visits.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
@@ -31,5 +32,7 @@ export const useRemoveAllergy = () => useVisitChange(removeAllergy)
 export const useSaveConsultation = () => useVisitChange(saveConsultation)
 export const useOrderFromVisit = () => useVisitChange(orderFromVisit)
 export const useCancelFromVisit = () => useVisitChange(cancelFromVisit)
+export const useOrderImagingFromVisit = () => useVisitChange(orderImagingFromVisit)
+export const useCancelImagingFromVisit = () => useVisitChange(cancelImagingFromVisit)
 export const useAskForBed = () => useVisitChange(askForBed)
 export const useAddVisitNote = () => useVisitChange(addVisitNote)

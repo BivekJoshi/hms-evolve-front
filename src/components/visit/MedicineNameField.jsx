@@ -43,7 +43,7 @@ function MedicineNameField({ row, index, onChange, error }) {
         <Box component="li" key={key} {...props}>
           <Box>
             {fullName(option)}
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               {MEDICINE_FORMS[option.form]} · {stockText(option.available)}
             </Typography>
           </Box>

@@ -7,17 +7,22 @@ import AllergyAlert from '../visit/AllergyAlert.jsx'
 import Panel from '../common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { REASON_FIELD } from '../../constants/billing.js'
-import { BACK_TO_STOCK_FIELD } from '../../constants/pharmacy.js'
+import { BACK_TO_STOCK_FIELD, toWitness } from '../../constants/pharmacy.js'
 import { wardSalePath } from '../../constants/routes.js'
 import { useReturnFromStay } from '../../hooks/useAdmissions.js'
+import { useWitnessFields } from '../../hooks/useControlled.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatDay, formatTime } from '../../utils/hospitalTime.js'
 
-/** For the pharmacist: what was given out to this patient, and taking it back. One hand-over comes back as a whole. */
+const countName = (line) => `back-${line.id}`
+const countField = (line) => ({ name: countName(line), label: `${line.description}: how many come back`, type: 'number', min: 0, required: true, full: true, hint: `${line.quantity} were given out` })
+
+/** For the pharmacist: what was given out to this patient, and taking it or some of it back. */
 function StayMedicines({ admission }) {
   const { id, charges, care, status, readyAt } = admission
   const takeBack = useReturnFromStay()
-  const [returning, setReturning] = useState(null) // a dispense's id
+  const [returning, setReturning] = useState(null) // the charges of one hand-over
+  const moreFields = useWitnessFields()
   const groups = [...Map.groupBy(charges, (charge) => charge.dispenseId)]
 
   return (
@@ -33,7 +38,7 @@ function StayMedicines({ admission }) {
           )
         }
       >
-        {groups.length === 0 && <Typography color="text.secondary">None yet. Prescriptions from the ward are in the pharmacy queue.</Typography>}
+        {groups.length === 0 && <Typography color="textSecondary">None yet. Prescriptions from the ward are in the pharmacy queue.</Typography>}
         {groups.map(([dispenseId, lines]) => {
           const [first] = lines
           return (
@@ -44,7 +49,7 @@ function StayMedicines({ admission }) {
                     {line.description} × {line.quantity}
                   </Typography>
                 ))}
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {first.createdBy}, {formatDay(first.createdAt)}, {formatTime(first.createdAt)}
                   {first.cancelledAt && `. Taken back: ${first.cancelReason}`}
                 </Typography>
@@ -56,7 +61,7 @@ function StayMedicines({ admission }) {
                   aria-label={`Take back ${lines.map((line) => line.description).join(', ')}`}
                   onClick={() => {
                     takeBack.reset()
-                    setReturning(dispenseId)
+                    setReturning(lines)
                   }}
                 >
                   Take back
@@ -65,15 +70,24 @@ function StayMedicines({ admission }) {
             </Box>
           )
         })}
-        {readyAt && <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>The patient is about to go home. Take unused medicines back before the final bill.</Typography>}
+        {readyAt && <Typography variant="body2" color="textSecondary" sx={{ mt: 1.5 }}>The patient is about to go home. Take unused medicines back before the final bill.</Typography>}
       </Panel>
       {returning && (
         <FormDialog
-          title="Take these medicines back?"
-          text="Everything handed over together comes back and leaves the account. A prescription it was for can be filled again."
-          fields={[BACK_TO_STOCK_FIELD, REASON_FIELD]}
+          title="Take medicines back"
+          text="What comes back leaves the account. The rest stays on it."
+          fields={[...returning.map(countField), BACK_TO_STOCK_FIELD, REASON_FIELD]}
+          initialValues={Object.fromEntries(returning.map((line) => [countName(line), line.quantity]))}
           mutation={takeBack}
-          toPayload={(values) => ({ id, dispenseId: returning, ...values, backToStock: values.backToStock === 'true' })}
+          toPayload={(values) => ({
+            id,
+            dispenseId: returning[0].dispenseId,
+            returned: returning.map((line) => ({ chargeId: line.id, quantity: Number(values[countName(line)]) })),
+            reason: values.reason,
+            backToStock: values.backToStock === 'true',
+            ...toWitness(values),
+          })}
+          moreFields={moreFields}
           submitLabel="Take back"
           onClose={() => setReturning(null)}
           onSaved={() => setReturning(null)}

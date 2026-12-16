@@ -69,18 +69,18 @@ function PlanCard({ plan, selected, retired, disabled, onSelect }) {
         <Typography component="span" sx={{ fontFamily: fonts.display, fontStretch: '78%', fontWeight: 700, fontSize: '1.9rem', lineHeight: 1 }}>
           {formatMoney(plan.priceMonthly, plan.currency)}
         </Typography>
-        <Typography component="span" color="text.secondary" sx={{ ml: 0.5 }}>
+        <Typography component="span" color="textSecondary" sx={{ ml: 0.5 }}>
           / month
         </Typography>
         {hasYearly(plan) && (
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
             or {formatMoney(plan.priceYearly, plan.currency)} a year{saving > 0 && ` (save ${saving}%)`}
           </Typography>
         )}
       </Box>
 
       {plan.description && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {plan.description}
         </Typography>
       )}
@@ -159,7 +159,7 @@ function PlanPicker({ plans, currentPlan, selection, onChange, disabled = false 
               ))}
             </ToggleButtonGroup>
           ) : (
-            <Typography color="text.secondary">
+            <Typography color="textSecondary">
               The {chosen.name} plan is billed monthly: {formatMoney(chosen.priceMonthly, chosen.currency)} a month.
             </Typography>
           )}

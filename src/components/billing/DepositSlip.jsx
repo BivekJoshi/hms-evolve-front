@@ -13,11 +13,7 @@ function DepositSlip({ hospital, patient, entries }) {
 
   return (
     <Box sx={{ display: 'none', '@media print': { display: 'block' } }}>
-      <PrintSlip label={isPaidIn ? 'Deposit receipt' : 'Deposit given back'} heading={hospital.name}>
-        <Typography sx={{ textAlign: 'center', fontSize: '0.8rem', mt: -1.5, pb: 1.5 }}>
-          {[hospital.address, hospital.phone].filter(Boolean).join(' · ')}
-          {hospital.panVat && <Box component="span" sx={{ display: 'block' }}>PAN / VAT: {hospital.panVat}</Box>}
-        </Typography>
+      <PrintSlip label={isPaidIn ? 'Deposit receipt' : 'Deposit given back'} hospital={hospital}>
         <SlipSection>
           <SlipRows
             rows={[

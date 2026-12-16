@@ -1,79 +1,107 @@
 import { Link as RouterLink } from 'react-router'
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
-import PageLoader from '../components/common/PageLoader.jsx'
-import StatusChip from '../components/common/StatusChip.jsx'
-import { HOSPITAL_STATUS } from '../constants/kyb.js'
-import { MODULES } from '../constants/landing.js'
+import AddOutlined from '@mui/icons-material/AddOutlined'
+import PageHeader from '../components/common/PageHeader.jsx'
+import Panel from '../components/common/Panel.jsx'
+import BedBoard from '../components/dashboard/BedBoard.jsx'
+import EarningsChart from '../components/dashboard/EarningsChart.jsx'
+import NeedsAttention from '../components/dashboard/NeedsAttention.jsx'
+import { ImagingQueue, Inpatients, LabQueue, PrescriptionQueue, WaitingPatients } from '../components/dashboard/Queues.jsx'
+import StockPanel from '../components/dashboard/StockPanel.jsx'
+import TodayFigures from '../components/dashboard/TodayFigures.jsx'
 import { BILLING_CYCLES } from '../constants/plans.js'
+import { ROUTES } from '../constants/routes.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { useHospitalOverview } from '../hooks/useKyb.js'
-import { tokens } from '../theme/tokens.js'
 import { formatDate } from '../utils/format.js'
+import { formatLongDay, hospitalDay } from '../utils/hospitalTime.js'
 
-/** Home for a verified hospital. The modules arrive here as they are built. */
+/** Who has something that can need attention. */
+const ATTENTION_FOR = ['staff:manage', 'medicine:manage', 'appointment:check-in', 'admission:manage', 'lab:work', 'vitals:record']
+
+/** The one thing this person starts most often. */
+function MainAction({ can }) {
+  if (can('appointment:book')) {
+    return (
+      <Button variant="contained" size="large" startIcon={<AddOutlined />} component={RouterLink} to={ROUTES.NEW_APPOINTMENT}>
+        New appointment
+      </Button>
+    )
+  }
+  if (can('pharmacy:dispense')) {
+    return (
+      <Button variant="contained" size="large" component={RouterLink} to={ROUTES.PHARMACY_SALE}>
+        Sell without a prescription
+      </Button>
+    )
+  }
+  return null
+}
+
+/** The hospital's own account with HMS Evolve, for its admin. */
+function HospitalNote() {
+  const { data } = useHospitalOverview()
+  if (!data) return null
+  const { hospital, staffCount } = data
+  const facts = [
+    `Verified on ${formatDate(hospital.activatedAt)}`,
+    `${staffCount} staff ${staffCount === 1 ? 'account' : 'accounts'}`,
+    hospital.plan && `${hospital.plan.name} plan, billed ${BILLING_CYCLES[hospital.billingCycle].label.toLowerCase()}`,
+  ]
+  return (
+    <Typography variant="body2" color="textSecondary" sx={{ mt: 2.5 }}>
+      {facts.filter(Boolean).join(' · ')}
+    </Typography>
+  )
+}
+
+/** The hospital right now, as far as this person works with it: what is waiting, and who is where. */
 function DashboardPage() {
   const { can } = useAuth()
-  const { data, isPending, error } = useHospitalOverview()
+  const today = formatLongDay(hospitalDay())
 
-  if (isPending) return <PageLoader />
-  if (error) return <Alert severity="error">{error.message}</Alert>
+  const main = [
+    can('appointment:view') && <WaitingPatients key="waiting" />,
+    can('pharmacy:dispense') && <PrescriptionQueue key="prescriptions" />,
+    can('lab:work') && <LabQueue key="samples" status="WAITING" title="Samples to take" empty="No samples to take. Orders appear here once they are paid." />,
+    can('imaging:work') && <ImagingQueue key="pictures" status="WAITING" title="Pictures to take" empty="No pictures to take. Orders appear here once they are paid." />,
+    can('report:view') && <EarningsChart key="earnings" />,
+  ].filter(Boolean)
+  const side = [
+    ATTENTION_FOR.some(can) && <NeedsAttention key="attention" />,
+    can('admission:manage') && <BedBoard key="beds" />,
+    can('lab:work') && <LabQueue key="results" status="SAMPLED" title="Results to enter" empty="No samples are waiting for results." />,
+    can('imaging:work') && <ImagingQueue key="reports" status="TAKEN" title="Reports to write" empty="No pictures are waiting for a report." />,
+    can('admission:view') && !can('admission:manage') && <Inpatients key="inpatients" />,
+    can('medicine:manage') && <StockPanel key="stock" />,
+  ].filter(Boolean)
 
-  const { hospital, staffCount } = data
+  if (main.length === 0) {
+    return (
+      <Box>
+        <PageHeader title="Today" description={today} />
+        <Panel title="Nothing here yet">
+          <Typography color="textSecondary">
+            Your account works, but your role has no pages of its own. If you need to book, bill or see patients, ask your hospital admin to change your role.
+          </Typography>
+        </Panel>
+      </Box>
+    )
+  }
+
+  const column = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2.5, alignContent: 'start' }
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2, mb: 4 }}>
-        <Box>
-          <Typography variant="overline" component="p" color="primary" sx={{ mb: 1 }}>
-            Dashboard
-          </Typography>
-          <Typography variant="h1" sx={{ fontSize: { xs: '2.5rem', md: '3.25rem' } }}>
-            {hospital.name}
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 1 }}>
-            Verified on {formatDate(hospital.activatedAt)} · {staffCount} staff{' '}
-            {staffCount === 1 ? 'account' : 'accounts'}
-            {hospital.plan &&
-              ` · ${hospital.plan.name} plan, billed ${BILLING_CYCLES[hospital.billingCycle].label.toLowerCase()}`}
-          </Typography>
-        </Box>
-        <StatusChip status={hospital.status} meta={HOSPITAL_STATUS} />
+      <PageHeader title="Today" description={today} action={<MainAction can={can} />} />
+      <TodayFigures />
+      <Box sx={{ ...column, mt: 2.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: side.length ? 'minmax(0, 1fr) 380px' : 'minmax(0, 1fr)' } }}>
+        <Box sx={column}>{main}</Box>
+        {side.length > 0 && <Box sx={column}>{side}</Box>}
       </Box>
-
-      <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 4 }, borderColor: tokens.line, borderRadius: 3 }}>
-        <Typography variant="h2" sx={{ fontSize: '1.9rem', mb: 0.75 }}>
-          Modules
-        </Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
-          Your hospital is set up. Each module opens here as it is released.
-        </Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2 }}>
-          {MODULES.map(({ icon: Icon, title, text, to, permission }) => (
-            <Box key={title} sx={{ p: 2.5, border: `1px solid ${tokens.line}`, borderRadius: 2 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-                <Icon sx={{ color: 'primary.main' }} aria-hidden />
-                {!to && <Chip size="small" label="Coming soon" variant="outlined" />}
-                {to && can(permission) && (
-                  <Button size="small" variant="outlined" component={RouterLink} to={to} aria-label={`Open ${title}`}>
-                    Open
-                  </Button>
-                )}
-              </Box>
-              <Typography variant="h3" sx={{ mb: 0.5 }}>
-                {title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {text}
-              </Typography>
-            </Box>
-          ))}
-        </Box>
-      </Paper>
+      {can('staff:manage') && <HospitalNote />}
     </Box>
   )
 }

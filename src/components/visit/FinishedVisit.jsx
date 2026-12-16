@@ -38,7 +38,7 @@ function FinishedVisit({ visit }) {
         </Box>
       }
     >
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
         Finished {formatDay(consultation.finishedAt)}, {formatTime(consultation.finishedAt)}. The record is locked.
       </Typography>
       <ConsultationRecord consultation={consultation} />

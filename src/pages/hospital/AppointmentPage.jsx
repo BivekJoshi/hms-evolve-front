@@ -3,22 +3,25 @@ import { Link as RouterLink, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import CheckInPayment from '../../components/billing/CheckInPayment.jsx'
 import PaymentDialog from '../../components/billing/PaymentDialog.jsx'
 import RescheduleDialog from '../../components/booking/RescheduleDialog.jsx'
 import Ticket from '../../components/booking/Ticket.jsx'
+import ActionRow from '../../components/common/ActionRow.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
+import Panel from '../../components/common/Panel.jsx'
+import PatientPhoto from '../../components/common/PatientPhoto.jsx'
+import RecordHeader from '../../components/common/RecordHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
 import { billPath, ROUTES, visitPath } from '../../constants/routes.js'
+import { patientFacts } from '../../helper/patient.js'
 import { useAppointment, useAppointmentAction } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useCreateBill } from '../../hooks/useBilling.js'
-import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 import { formatDay, formatTime, hasPassed, hospitalDay } from '../../utils/hospitalTime.js'
 
@@ -47,7 +50,7 @@ function Actions({ appointment }) {
   }
 
   return (
-    <Box sx={{ display: 'grid', gap: 1.25 }}>
+    <ActionRow>
       {action.isSuccess && <Alert severity="success">{action.data.message}</Alert>}
       {notice && <Alert severity="success">{notice}</Alert>}
       {action.isError && <Alert severity="error">{action.error.message}</Alert>}
@@ -76,7 +79,7 @@ function Actions({ appointment }) {
         </Button>
       )}
       {isBooked && !isToday && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           The patient can be checked in on {formatDay(appointment.startsAt)}.
         </Typography>
       )}
@@ -91,6 +94,18 @@ function Actions({ appointment }) {
           }
         >
           The doctor ordered lab tests that are not paid yet.
+        </Alert>
+      )}
+      {appointment.imaging === 'TO_PAY' && can('imaging:view') && (
+        <Alert
+          severity="warning"
+          action={
+            <Button color="inherit" size="small" component={RouterLink} to={`${ROUTES.IMAGING}?status=UNPAID&search=${encodeURIComponent(appointment.patient.name)}`}>
+              Open
+            </Button>
+          }
+        >
+          The doctor ordered X-rays or scans that are not paid yet.
         </Alert>
       )}
       {appointment.visitStarted && isWaiting && !can('consultation:write') && <Alert severity="info">The patient is with the doctor.</Alert>}
@@ -154,7 +169,7 @@ function Actions({ appointment }) {
           onSaved={close}
         />
       )}
-    </Box>
+    </ActionRow>
   )
 }
 
@@ -168,23 +183,29 @@ function AppointmentPage() {
   if (error) return <Alert severity="error">{error.message}</Alert>
 
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '340px 320px' }, gap: 3, alignItems: 'start', justifyContent: 'center', '@media print': { display: 'block' } }}>
-      <Ticket appointment={appointment} hospitalName={hospital.name} />
-      <Paper variant="outlined" sx={{ p: 3, borderColor: tokens.line, borderRadius: 3, '@media print': { display: 'none' } }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-          <Typography variant="h3" component="h1">
-            {appointment.patient.name}
-          </Typography>
-          <StatusChip status={appointment.status} meta={APPOINTMENT_STATUS} />
+    <>
+      <RecordHeader
+        photo={<PatientPhoto patient={appointment.patient} size={72} />}
+        name={appointment.patient.name}
+        status={<StatusChip status={appointment.status} meta={APPOINTMENT_STATUS} />}
+        facts={[
+          ['Token', appointment.tokenNo],
+          ...patientFacts(appointment.patient),
+          ['Doctor', appointment.doctor.name],
+          ['When', `${formatDay(appointment.startsAt)}, ${appointment.isWalkIn ? 'walk-in' : formatTime(appointment.startsAt)}`],
+          ['Reason', appointment.reason],
+          ['Cancelled', appointment.cancelReason],
+        ]}
+      />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 340px' }, gap: 2.5, alignItems: 'start', '@media print': { display: 'block' } }}>
+        <Box sx={{ '@media print': { display: 'none' } }}>
+          <Panel title="Actions">
+            <Actions appointment={appointment} />
+          </Panel>
         </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
-          {formatDay(appointment.startsAt)}, {appointment.isWalkIn ? 'walk-in' : formatTime(appointment.startsAt)}
-          {appointment.reason && ` · ${appointment.reason}`}
-          {appointment.cancelReason && ` · Cancelled: ${appointment.cancelReason}`}
-        </Typography>
-        <Actions appointment={appointment} />
-      </Paper>
-    </Box>
+        <Ticket appointment={appointment} hospital={hospital} />
+      </Box>
+    </>
   )
 }
 

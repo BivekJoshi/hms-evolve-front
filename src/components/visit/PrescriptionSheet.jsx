@@ -1,5 +1,7 @@
 import Box from '@mui/material/Box'
+import Letterhead from '../common/Letterhead.jsx'
 import { describeDose, SUMMARY_FIELDS } from '../../constants/visit.js'
+import { STAY_OUTCOMES } from '../../constants/admission.js'
 import { GENDER_LABELS } from '../../constants/booking.js'
 import { ageFrom, formatDay } from '../../utils/hospitalTime.js'
 
@@ -15,11 +17,7 @@ function PrescriptionSheet({ hospital, patient, doctor, consultation, stay }) {
 
   return (
     <Box component="article" aria-label={stay ? 'Discharge summary' : 'Prescription'} sx={{ display: 'none', '@media print': { display: 'block' }, color: '#000', fontSize: '11pt', lineHeight: 1.5 }}>
-      <Box sx={{ textAlign: 'center', borderBottom: '1.5px solid #000', pb: 1.5, mb: 2 }}>
-        <Box sx={{ fontSize: '16pt', fontWeight: 700 }}>{hospital.name}</Box>
-        <Box>{[hospital.address, hospital.phone].filter(Boolean).join(' · ')}</Box>
-        {stay && <Box sx={{ mt: 1, fontWeight: 700 }}>Discharge summary</Box>}
-      </Box>
+      <Letterhead hospital={hospital} title={stay && 'Discharge summary'} />
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 3, mb: 2 }}>
         <Box>
@@ -57,6 +55,7 @@ function PrescriptionSheet({ hospital, patient, doctor, consultation, stay }) {
       )}
 
       {consultation.advice && <Box sx={{ mb: 2, whiteSpace: 'pre-line' }}><strong>Advice:</strong> {consultation.advice}</Box>}
+      {stay?.outcome && stay.outcome !== 'HOME' && <Box sx={{ mb: 2 }}><strong>{STAY_OUTCOMES[stay.outcome]}</strong>{stay.outcomeNote && `: ${stay.outcomeNote}`}</Box>}
       {consultation.followUpOn && <Box sx={{ mb: 2 }}><strong>Come back on:</strong> {formatDay(consultation.followUpOn)}</Box>}
 
       <Box sx={{ mt: 7, ml: 'auto', width: '65mm', borderTop: '1px solid #000', pt: 0.5, textAlign: 'center', breakInside: 'avoid' }}>

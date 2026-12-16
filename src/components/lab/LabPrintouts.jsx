@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
-import { describeRange, RESULT_FLAGS, SAMPLE_TYPES } from '../../constants/lab.js'
+import Letterhead from '../common/Letterhead.jsx'
+import { describeFlag, describeRange, SAMPLE_TYPES } from '../../constants/lab.js'
 import { GENDER_LABELS } from '../../constants/booking.js'
 import { groupDigits } from '../../utils/format.js'
 import { ageFrom, formatDay, formatTime } from '../../utils/hospitalTime.js'
@@ -19,11 +20,7 @@ export function LabReportSheet({ order }) {
 
   return (
     <Box component="article" aria-label="Lab report" sx={paper}>
-      <Box sx={{ textAlign: 'center', borderBottom: '1.5px solid #000', pb: 1.5, mb: 2 }}>
-        <Box sx={{ fontSize: '16pt', fontWeight: 700 }}>{hospital.name}</Box>
-        <Box>{[hospital.address, hospital.phone].filter(Boolean).join(' · ')}</Box>
-        <Box sx={{ mt: 1, fontWeight: 700 }}>Laboratory report</Box>
-      </Box>
+      <Letterhead hospital={hospital} title="Laboratory report" />
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 3, mb: 2 }}>
         <Box>
           <Box sx={{ fontWeight: 700 }}>{patient.name}</Box>
@@ -47,7 +44,7 @@ export function LabReportSheet({ order }) {
             </thead>
             <tbody>
               {test.report.results.map((result) => {
-                const flag = RESULT_FLAGS[result.flag]
+                const flag = describeFlag(result.flag, result.isCritical)
                 return (
                   <tr key={result.position}>
                     <Box component="td" sx={cell}>{result.name}</Box>
@@ -62,6 +59,7 @@ export function LabReportSheet({ order }) {
           </Box>
           <Box sx={{ fontSize: '9pt', mt: 0.5 }}>
             Reported {formatDay(test.report.createdAt)}, {formatTime(test.report.createdAt)}
+            {test.outsideLab && `. Measured by ${test.outsideLab}`}
             {test.report.version > 1 && '. Corrected: replaces an earlier report.'}
           </Box>
         </Box>

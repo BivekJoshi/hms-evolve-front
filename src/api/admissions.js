@@ -19,6 +19,14 @@ export const addCharge = change('charges')
 export const cancelCharge = ({ id, chargeId, reason }) => client.post(`${ADMISSIONS}/${id}/charges/${chargeId}/cancel`, { reason })
 export const discharge = change('discharge')
 
+// Who looks after the patient, and until when
+export const setNurse = ({ id, nurseId }) => client.put(`${ADMISSIONS}/${id}/nurse`, { nurseId })
+export const setHomeDay = ({ id, homeOn }) => client.put(`${ADMISSIONS}/${id}/home-day`, { homeOn })
+
+// Before going home
+export const tickLeaving = change('leaving')
+export const untickLeaving = ({ id, checkId }) => client.delete(`${ADMISSIONS}/${id}/leaving/${checkId}`)
+
 // The ward
 export const recordStayVitals = change('vitals')
 export const addStayAllergy = change('allergies')

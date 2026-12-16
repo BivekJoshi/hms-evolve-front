@@ -1,6 +1,6 @@
 import Typography from '@mui/material/Typography'
 import { PrintSlip, SlipRows, SlipSection } from '../common/PrintSlip.jsx'
-import QrCode from './QrCode.jsx'
+import QrCode from '../common/QrCode.jsx'
 import { GENDER_LABELS, showCode } from '../../constants/booking.js'
 import { fonts } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
@@ -12,14 +12,14 @@ function feeText({ paidBill, paymentDue, amountDue }) {
 }
 
 /** What the patient takes away. The QR code holds only the booking code. */
-function Ticket({ appointment, hospitalName }) {
+function Ticket({ appointment, hospital }) {
   const { patient, doctor, department, tokenNo, isWalkIn } = appointment
   const age = ageFrom(patient.dateOfBirth)
   const place = department?.name ?? doctor.specialty
   const fee = feeText(appointment)
 
   return (
-    <PrintSlip label="Appointment ticket" heading={hospitalName}>
+    <PrintSlip label="Appointment ticket" hospital={hospital}>
       {tokenNo && (
         <SlipSection sx={{ textAlign: 'center' }}>
           <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>Token number</Typography>
@@ -34,6 +34,7 @@ function Ticket({ appointment, hospitalName }) {
             ['Patient no.', patient.patientNo],
             ['Age / gender', [age === null ? null : `${age} y`, GENDER_LABELS[patient.gender]].filter(Boolean).join(' / ')],
             ['Doctor', doctor.name],
+            doctor.room && ['Room', doctor.room],
             place && ['Department', place],
             ['Date', formatDay(appointment.startsAt)],
             ['Time', isWalkIn ? 'Walk-in, by token' : formatTime(appointment.startsAt)],

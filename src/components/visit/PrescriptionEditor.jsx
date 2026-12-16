@@ -64,7 +64,7 @@ function PrescriptionEditor({ medicines, onChange, showMissing }) {
           })}
         </Box>
       ))}
-      {medicines.length === 0 && <Typography color="text.secondary" sx={{ mb: 1 }}>No medicines.</Typography>}
+      {medicines.length === 0 && <Typography color="textSecondary" sx={{ mb: 1 }}>No medicines.</Typography>}
       <Button size="small" startIcon={<AddOutlined />} onClick={() => onChange([...medicines, newMedicine()])}>
         Add medicine
       </Button>

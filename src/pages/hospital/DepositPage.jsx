@@ -10,7 +10,9 @@ import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import DepositBalances from '../../components/billing/DepositBalances.jsx'
 import DepositSlip from '../../components/billing/DepositSlip.jsx'
 import TakeDepositDialog from '../../components/billing/TakeDepositDialog.jsx'
+import Columns from '../../components/common/Columns.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
+import RecordHeader from '../../components/common/RecordHeader.jsx'
 import Panel from '../../components/common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { DEPOSIT_CHANGES, DEPOSIT_POTS, GIVE_BACK_FIELDS, PAYMENT_METHODS } from '../../constants/billing.js'
@@ -33,13 +35,13 @@ function Entry({ entry, canOpenBill, onPrint }) {
           {bill && (canOpenBill ? <Link component={RouterLink} to={billPath(bill.id)}>bill {bill.billNo}</Link> : `bill ${bill.billNo}`)}
           {method && `by ${PAYMENT_METHODS[method].toLowerCase()}`}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           {[DEPOSIT_POTS[pot], reason, `${formatDay(createdAt)}, ${formatTime(createdAt)}`, createdBy].filter(Boolean).join(' · ')}
         </Typography>
       </Box>
       <Box sx={{ textAlign: 'right' }}>
         <Typography sx={{ fontWeight: 700, color: amount < 0 ? 'error.main' : 'primary.main' }}>{amount < 0 ? '−' : '+'} {formatMoney(Math.abs(amount))}</Typography>
-        <Typography variant="body2" color="text.secondary">{formatMoney(balance)} left</Typography>
+        <Typography variant="body2" color="textSecondary">{formatMoney(balance)} left</Typography>
       </Box>
       {receiptNo && (
         <Button size="small" variant="outlined" color="inherit" startIcon={<PrintOutlined />} onClick={() => onPrint(receiptNo)} aria-label={`Print receipt ${receiptNo}`}>
@@ -75,47 +77,50 @@ function DepositPage() {
 
   return (
     <>
-      <Box sx={{ maxWidth: 760, mx: 'auto', display: 'grid', gap: 2.5, '@media print': { display: 'none' } }}>
-        <Box>
-          <Typography variant="h1" sx={{ fontSize: { xs: '2.2rem', md: '2.75rem' }, mb: 0.5 }}>{patient.name}</Typography>
-          <Typography color="text.secondary">{[`Patient no. ${patient.patientNo}`, patient.phone].filter(Boolean).join(' · ')}</Typography>
-        </Box>
-        <Panel
-          title="Deposit"
-          action={
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              {can('bill:refund') && !isEmpty && (
-                <Button
-                  size="small"
-                  variant="outlined"
-                  color="inherit"
-                  onClick={() => {
-                    giveBack.reset()
-                    setDialog({ name: 'give', requestKey: newRequestKey() })
-                  }}
-                >
-                  Give back
-                </Button>
-              )}
-              {can('bill:create') && (
-                <Button size="small" variant="contained" onClick={() => setDialog({ name: 'take' })}>
-                  Take deposit
-                </Button>
-              )}
-            </Box>
+      <Box sx={{ '@media print': { display: 'none' } }}>
+        <RecordHeader name={patient.name} facts={[['Patient no.', patient.patientNo], ['Phone', patient.phone]]} />
+        <Columns
+          sideFirst
+          side={
+            <Panel
+              title="Deposit"
+              action={
+                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                  {can('bill:refund') && !isEmpty && (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="inherit"
+                      onClick={() => {
+                        giveBack.reset()
+                        setDialog({ name: 'give', requestKey: newRequestKey() })
+                      }}
+                    >
+                      Give back
+                    </Button>
+                  )}
+                  {can('bill:create') && (
+                    <Button size="small" variant="contained" onClick={() => setDialog({ name: 'take' })}>
+                      Take deposit
+                    </Button>
+                  )}
+                </Box>
+              }
+            >
+              <DepositBalances deposit={patient.deposit} />
+              {!can('bill:refund') && !isEmpty && <Typography variant="body2" color="textSecondary" sx={{ mt: 1.5 }}>An admin or accountant can give it back.</Typography>}
+            </Panel>
           }
         >
-          <DepositBalances deposit={patient.deposit} />
-          {!can('bill:refund') && !isEmpty && <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>An admin or accountant can give it back.</Typography>}
-        </Panel>
-        <Panel title="History">
-          {entries.length === 0 && <Typography color="text.secondary">Nothing paid in yet.</Typography>}
-          <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
-            {entries.map((entry) => (
-              <Entry key={entry.id} entry={entry} canOpenBill={can('bill:view')} onPrint={print} />
-            ))}
-          </Box>
-        </Panel>
+          <Panel title="History">
+            {entries.length === 0 && <Typography color="textSecondary">Nothing paid in yet.</Typography>}
+            <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
+              {entries.map((entry) => (
+                <Entry key={entry.id} entry={entry} canOpenBill={can('bill:view')} onPrint={print} />
+              ))}
+            </Box>
+          </Panel>
+        </Columns>
       </Box>
       {printed.length > 0 && <DepositSlip hospital={hospital} patient={patient} entries={printed} />}
       {dialog?.name === 'take' && <TakeDepositDialog patient={patient} onClose={close} onSaved={close} />}

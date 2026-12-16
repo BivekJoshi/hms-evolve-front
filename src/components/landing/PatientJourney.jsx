@@ -78,7 +78,7 @@ function PatientJourney() {
                   <Typography variant="h3" sx={{ mb: 0.75, pt: { xs: 0.75, md: 0 } }}>
                     {step.title}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ maxWidth: { md: 200 } }}>
+                  <Typography variant="body2" color="textSecondary" sx={{ maxWidth: { md: 200 } }}>
                     {step.text}
                   </Typography>
                 </Box>

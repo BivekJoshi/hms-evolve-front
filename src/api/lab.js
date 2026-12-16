@@ -25,7 +25,7 @@ export const takeSamples = ({ id, types }) => client.post(`${LAB}/orders/${id}/s
 
 export const rejectSample = ({ sampleId, reason }) => client.post(`${LAB}/samples/${sampleId}/reject`, { reason })
 
-export const saveResults = ({ id, tests }) => client.put(`${LAB}/orders/${id}/results`, { tests })
+export const saveResults = ({ id, ...values }) => client.put(`${LAB}/orders/${id}/results`, values)
 
 // The doctor's, from a visit: these answer with the visit
 

@@ -24,7 +24,7 @@ function ProfileForm() {
   }
 
   return (
-    <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
       <TextField name="name" label="Full name" autoComplete="name" required fullWidth value={values.name} onChange={handleChange} />
       <TextField name="phone" label="Phone" type="tel" autoComplete="tel" fullWidth value={values.phone} onChange={handleChange} />
       <TextField label="Email" value={user.email} disabled fullWidth helperText="You sign in with this address." />

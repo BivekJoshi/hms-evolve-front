@@ -4,8 +4,8 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import DepositBalances from '../../components/billing/DepositBalances.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
+import Figures from '../../components/common/Figures.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import { DEPOSIT_POTS } from '../../constants/billing.js'
 import { depositPath } from '../../constants/routes.js'
@@ -22,7 +22,7 @@ const columns = [
     label: 'Actions',
     align: 'right',
     render: (row) => (
-      <Button size="small" variant="contained" component={RouterLink} to={depositPath(row.id)}>
+      <Button size="small" variant="outlined" component={RouterLink} to={depositPath(row.id)}>
         Open
       </Button>
     ),
@@ -40,8 +40,8 @@ function DepositsPage() {
     <Box>
       <PageHeader title="Deposits" description="Money patients paid in advance. It belongs to them until it pays a bill." />
       {query.data && (
-        <Box sx={{ mb: 3 }}>
-          <DepositBalances deposit={query.data.held} />
+        <Box sx={{ mb: 2.5 }}>
+          <Figures items={Object.entries(DEPOSIT_POTS).map(([pot, label]) => ({ label, value: formatMoney(query.data.held[pot]) }))} />
         </Box>
       )}
       <DataTable

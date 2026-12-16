@@ -13,6 +13,7 @@ import {
   switchLabTest,
   takeSamples,
 } from '../api/lab.js'
+import { cancelSendOut, sendAway } from '../api/labSafety.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useMutationOnce } from './useMutationOnce.js'
 
@@ -47,7 +48,7 @@ function useLabOrderChange(mutationFn) {
     onSuccess: ({ order, bill }) => {
       queryClient.setQueryData(QUERY_KEYS.labOrder(order.id), order)
       if (bill) queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
-      for (const queryKey of [['lab-orders', 'list'], ['appointments', 'list'], ['bills', 'list'], ['admissions', 'list'], ...(bill?.fromDeposit ? [['deposits']] : [])]) queryClient.invalidateQueries({ queryKey })
+      for (const queryKey of [['lab-orders', 'list'], ['lab-orders', 'sent'], ['appointments', 'list'], ['bills', 'list'], ['admissions', 'list'], ...(bill?.fromDeposit ? [['deposits']] : [])]) queryClient.invalidateQueries({ queryKey })
     },
     onError: (error, variables) => {
       // What we showed is old: read it again. Not for results: the typed values must stay.
@@ -64,3 +65,5 @@ export const useCancelLabOrder = () => useLabOrderChange(cancelLabOrder)
 export const useTakeSamples = () => useLabOrderChange(takeSamples)
 export const useRejectSample = () => useLabOrderChange(rejectSample)
 export const useSaveResults = () => useLabOrderChange(saveResults)
+export const useSendAway = () => useLabOrderChange(sendAway)
+export const useCancelSendOut = () => useLabOrderChange(cancelSendOut)

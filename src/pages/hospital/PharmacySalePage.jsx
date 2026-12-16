@@ -64,7 +64,7 @@ function WardSale({ admissionId }) {
 function PharmacySalePage() {
   const [searchParams] = useSearchParams()
   const admissionId = searchParams.get('admission')
-  return <Box sx={{ maxWidth: 760, mx: 'auto' }}>{admissionId ? <WardSale admissionId={admissionId} /> : <CounterSale />}</Box>
+  return admissionId ? <WardSale admissionId={admissionId} /> : <CounterSale />
 }
 
 export default PharmacySalePage

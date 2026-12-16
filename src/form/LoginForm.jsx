@@ -5,8 +5,11 @@ import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import { useLogin } from '../hooks/useAuth.js'
 
-/** On success the session is stored and GuestRoute moves the user on. */
-function LoginForm() {
+/**
+ * On success the session is stored and GuestRoute moves the user on. An account with
+ * two-step sign-in answers with a ticket instead, which `onNeedsCode` gets.
+ */
+function LoginForm({ onNeedsCode }) {
   const [values, setValues] = useState({ email: '', password: '' })
   const login = useLogin()
 
@@ -16,7 +19,7 @@ function LoginForm() {
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    login.mutate({ email: values.email.trim(), password: values.password })
+    login.mutate({ email: values.email.trim(), password: values.password }, { onSuccess: ({ ticket }) => ticket && onNeedsCode(ticket) })
   }
 
   return (

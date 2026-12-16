@@ -74,7 +74,7 @@ function KybDecision({ kyb }) {
 
       {kyb.status === 'SUBMITTED' && (
         <>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mb: 2.5 }}>
             Compare the details with the uploaded documents before deciding.
           </Typography>
           {!kyb.plan && (
@@ -94,14 +94,14 @@ function KybDecision({ kyb }) {
       )}
 
       {kyb.status === 'APPROVED' && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           Approved {formatDateTime(kyb.reviewedAt)} by {kyb.reviewedBy?.name ?? 'an admin'}. The hospital is active.
         </Typography>
       )}
 
       {kyb.status === 'REJECTED' && (
         <>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
             Sent back {formatDateTime(kyb.reviewedAt)} by {kyb.reviewedBy?.name ?? 'an admin'}. The hospital can
             update it and submit again.
           </Typography>
@@ -110,7 +110,7 @@ function KybDecision({ kyb }) {
       )}
 
       {(kyb.status === 'NOT_STARTED' || kyb.status === 'IN_PROGRESS') && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           The hospital hasn't submitted yet. You can decide once they do.
         </Typography>
       )}

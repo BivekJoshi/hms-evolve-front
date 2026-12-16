@@ -12,6 +12,7 @@ import BedSelect from './BedSelect.jsx'
 import DepositFields from '../billing/DepositFields.jsx'
 import DoctorSelect from '../booking/DoctorSelect.jsx'
 import PatientPicker from '../booking/PatientPicker.jsx'
+import { EXPECTED_DAYS_FIELD } from '../../constants/admission.js'
 import { newRequestKey } from '../../helper/billMath.js'
 import { NEW_DEPOSIT, toDepositPayment } from '../../helper/payment.js'
 import { useAdmitPatient } from '../../hooks/useAdmissions.js'
@@ -28,6 +29,7 @@ function AdmitDialog({ request, onClose, onSaved }) {
   const [patient, setPatient] = useState(null)
   const [doctorId, setDoctorId] = useState('')
   const [note, setNote] = useState('')
+  const [expectedDays, setExpectedDays] = useState('')
   const [bedId, setBedId] = useState('')
   const [deposit, setDeposit] = useState(NEW_DEPOSIT)
   const [suggested, setSuggested] = useState('') // the ward's usual deposit, until someone types another
@@ -42,7 +44,7 @@ function AdmitDialog({ request, onClose, onSaved }) {
 
   const handleAdmit = () =>
     admit.mutate(
-      { ...(requestId ? { id: requestId } : { patientId: patient?.id, doctorId, note: note.trim() }), bedId, deposit: toDepositPayment(deposit, requestKey) },
+      { ...(requestId ? { id: requestId } : { patientId: patient?.id, doctorId, note: note.trim(), ...(expectedDays && { expectedDays: Number(expectedDays) }) }), bedId, deposit: toDepositPayment(deposit, requestKey) },
       { onSuccess: onSaved },
     )
 
@@ -52,8 +54,8 @@ function AdmitDialog({ request, onClose, onSaved }) {
       <DialogContent>
         <Box sx={{ pt: 1, display: 'grid', gap: 2.5 }}>
           {request && (
-            <Typography color="text.secondary">
-              Asked for by {request.doctor.name}.{request.note && ` ${request.note}`}
+            <Typography color="textSecondary">
+              Asked for by {request.doctor.name}.{request.expectedDays && ` About ${request.expectedDays === 1 ? 'one day' : `${request.expectedDays} days`}.`}{request.note && ` ${request.note}`}
             </Typography>
           )}
           {!request && (
@@ -64,7 +66,10 @@ function AdmitDialog({ request, onClose, onSaved }) {
           )}
           <BedSelect wards={wards} value={bedId} onChange={chooseBed} />
           {!request && (
+ <>
+            <TextField type="number" label={EXPECTED_DAYS_FIELD.label} value={expectedDays} onChange={(event) => setExpectedDays(event.target.value)} helperText={EXPECTED_DAYS_FIELD.hint} slotProps={{ htmlInput: { min: 1, max: 365, inputMode: 'numeric' } }} />
             <TextField label="Note" value={note} onChange={(event) => setNote(event.target.value)} helperText="Optional. Nothing medical." slotProps={{ htmlInput: { maxLength: 255 } }} />
+            </>
           )}
           <Box>
             <Typography sx={{ fontWeight: 600, mb: 1.5 }}>Deposit paid now</Typography>

@@ -19,7 +19,7 @@ import { formatDay, formatTime } from '../../utils/hospitalTime.js'
 function StayNotes({ notes, title, action, onPrint }) {
   return (
     <Panel title={title} action={action}>
-      {notes.length === 0 && <Typography color="text.secondary">Nothing written yet.</Typography>}
+      {notes.length === 0 && <Typography color="textSecondary">Nothing written yet.</Typography>}
       {notes.map((note, index) => (
         <Accordion key={note.id} defaultExpanded={index === 0} disableGutters elevation={0} sx={{ borderTop: `1px solid ${tokens.line}`, '&::before': { display: 'none' } }}>
           <AccordionSummary expandIcon={<ExpandMoreOutlined />} sx={{ px: 0 }}>
@@ -27,7 +27,7 @@ function StayNotes({ notes, title, action, onPrint }) {
               <Typography sx={{ fontWeight: 600 }}>
                 {NOTE_KINDS[note.kind].label}, {formatDay(note.finishedAt)}, {formatTime(note.finishedAt)}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {note.doctor.name}
                 {note.medicines.length > 0 && ` · ${note.medicines.length === 1 ? '1 medicine' : `${note.medicines.length} medicines`}`}
               </Typography>

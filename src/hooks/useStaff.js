@@ -1,13 +1,16 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createDepartment, listDepartments, updateDepartment } from '../api/departments.js'
-import { createStaff, listStaff, updateStaff } from '../api/staff.js'
+import { createStaff, dropStaffTwoStep, getStaffAccess, listStaff, signStaffOut, updateStaff } from '../api/staff.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useMutationOnce } from './useMutationOnce.js'
 
 /** Staff accounts and departments: what the hospital admin sets up. */
 
-export const useStaff = (params) =>
-  useQuery({ queryKey: QUERY_KEYS.staff(params), queryFn: () => listStaff(params), placeholderData: keepPreviousData })
+export const useStaff = (params, options) =>
+  useQuery({ queryKey: QUERY_KEYS.staff(params), queryFn: () => listStaff(params), placeholderData: keepPreviousData, ...options })
+
+/** How someone signs in, for their admin. */
+export const useStaffAccess = (id) => useQuery({ queryKey: QUERY_KEYS.staffAccess(id), queryFn: () => getStaffAccess(id) })
 
 export const useDepartments = () => useQuery({ queryKey: QUERY_KEYS.departments, queryFn: listDepartments })
 
@@ -25,5 +28,7 @@ function useSetupChange(mutationFn, key) {
 
 export const useCreateStaff = () => useSetupChange(createStaff, 'staff')
 export const useUpdateStaff = () => useSetupChange(updateStaff, 'staff')
+export const useSignStaffOut = () => useSetupChange(signStaffOut, 'staff')
+export const useDropStaffTwoStep = () => useSetupChange(dropStaffTwoStep, 'staff')
 export const useCreateDepartment = () => useSetupChange(createDepartment, 'departments')
 export const useUpdateDepartment = () => useSetupChange(updateDepartment, 'departments')

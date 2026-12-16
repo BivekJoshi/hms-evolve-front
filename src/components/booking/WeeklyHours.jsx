@@ -31,7 +31,7 @@ function WeeklyHours({ hours, onChange, disabled }) {
             <Typography sx={{ fontWeight: 600, pt: { sm: 1 } }}>{name}</Typography>
             <Box sx={{ display: 'grid', gap: 1 }}>
               {rows.length === 0 && (
-                <Typography color="text.secondary" sx={{ pt: { sm: 1 } }}>
+                <Typography color="textSecondary" sx={{ pt: { sm: 1 } }}>
                   Not working
                 </Typography>
               )}

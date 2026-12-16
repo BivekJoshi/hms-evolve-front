@@ -5,7 +5,9 @@ export function getAppNavigation({ user, hospital, can }) {
   if (!user) return []
   const isActiveHospital = hospital?.status === 'ACTIVE'
   const allowed = (entry) =>
-    (!entry.requireActiveHospital || isActiveHospital) && (!entry.permission || can(entry.permission))
+    (!entry.requireActiveHospital || isActiveHospital) &&
+    (!entry.permission || can(entry.permission)) &&
+    (!entry.permissionOnceActive || !isActiveHospital || can(entry.permissionOnceActive))
 
   return APP_NAV.filter((section) => section.roles.includes(user.role) && allowed(section))
     .map((section) => ({ ...section, items: section.items.filter(allowed) }))

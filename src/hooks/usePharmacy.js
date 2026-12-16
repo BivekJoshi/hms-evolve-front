@@ -1,17 +1,24 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  approveWriteOff,
   correctStock,
   createMedicine,
   dispense,
   getMedicine,
   getPrescription,
   getStockAlerts,
+  listBatchPatients,
   listMedicines,
   listPrescriptions,
+  listReviews,
+  listWriteOffs,
   receiveStock,
+  recordDisposal,
+  refuseWriteOff,
   returnMedicines,
   updateMedicine,
   writeOffStock,
+  writeReview,
 } from '../api/pharmacy.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useMutationOnce } from './useMutationOnce.js'
@@ -43,7 +50,46 @@ export const useCreateMedicine = () => useMedicineChange(createMedicine)
 export const useUpdateMedicine = () => useMedicineChange(updateMedicine)
 export const useReceiveStock = () => useMedicineChange(receiveStock)
 export const useCorrectStock = () => useMedicineChange(correctStock)
-export const useWriteOffStock = () => useMedicineChange(writeOffStock)
+
+/** Writing off: what is put aside, and then approved, moves the stock of a medicine. */
+function useWriteOffChange(mutationFn) {
+  const queryClient = useQueryClient()
+  const readAgain = () => {
+    for (const queryKey of [['write-offs'], ['medicines'], QUERY_KEYS.stockAlerts]) queryClient.invalidateQueries({ queryKey })
+  }
+  return useMutationOnce({
+    mutationFn,
+    onSuccess: readAgain,
+    onError: (error) => {
+      if (error.status === 409) readAgain()
+    },
+  })
+}
+
+export const useWriteOffs = (params, { enabled = true } = {}) => useQuery({ queryKey: QUERY_KEYS.writeOffs(params), queryFn: () => listWriteOffs(params), enabled, placeholderData: keepPreviousData, staleTime: 0 })
+export const useWriteOffStock = () => useWriteOffChange(writeOffStock)
+export const useApproveWriteOff = () => useWriteOffChange(approveWriteOff)
+export const useRefuseWriteOff = () => useWriteOffChange(refuseWriteOff)
+export const useRecordDisposal = () => useWriteOffChange(recordDisposal)
+
+export const useBatchPatients = (batchId, params) => useQuery({ queryKey: QUERY_KEYS.batchPatients(batchId, params), queryFn: () => listBatchPatients(batchId, params), placeholderData: keepPreviousData, staleTime: 0 })
+
+/** Four kinds of records in one list, so their ids repeat. */
+const withKeys = (data) => ({ ...data, rows: data.rows.map((row) => ({ ...row, key: `${row.kind}-${row.id}` })) })
+export const useReviews = (params, { enabled = true } = {}) =>
+  useQuery({ queryKey: QUERY_KEYS.reviews(params), queryFn: () => listReviews(params), enabled, select: withKeys, placeholderData: keepPreviousData, staleTime: 0 })
+
+export function useWriteReview() {
+  const queryClient = useQueryClient()
+  const readAgain = () => queryClient.invalidateQueries({ queryKey: ['reviews'] })
+  return useMutationOnce({
+    mutationFn: writeReview,
+    onSuccess: readAgain,
+    onError: (error) => {
+      if (error.status === 409) readAgain()
+    },
+  })
+}
 
 /** `live` keeps the queue current while it is on screen: doctors finish visits all day. */
 export const usePrescriptions = (params, { live = false } = {}) =>
