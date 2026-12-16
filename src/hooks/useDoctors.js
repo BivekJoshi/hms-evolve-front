@@ -7,7 +7,8 @@ import { useMutationOnce } from './useMutationOnce.js'
 export const useDoctors = ({ enabled = true } = {}) =>
   useQuery({ queryKey: QUERY_KEYS.doctors, queryFn: listDoctors, staleTime: 5 * 60 * 1000, enabled })
 
-export const useDoctor = (id) => useQuery({ queryKey: QUERY_KEYS.doctor(id), queryFn: () => getDoctor(id) })
+/** Read afresh each time: what is changed on the page starts from this. */
+export const useDoctor = (id) => useQuery({ queryKey: QUERY_KEYS.doctor(id), queryFn: () => getDoctor(id), staleTime: 0 })
 
 export const useSlots = ({ doctorId, day }) =>
   useQuery({
@@ -20,6 +21,9 @@ export const useSlots = ({ doctorId, day }) =>
     gcTime: 0,
   })
 
+/** Where a doctor's name, room or fee also shows. */
+const TOUCHED = [['staff'], ['hr'], ['appointments'], QUERY_KEYS.waitingRoom]
+
 /** Every change answers with the whole doctor, so the page needs no second request. */
 function useDoctorChange(mutationFn) {
   const queryClient = useQueryClient()
@@ -28,6 +32,7 @@ function useDoctorChange(mutationFn) {
     onSuccess: ({ doctor }) => {
       queryClient.setQueryData(QUERY_KEYS.doctor(doctor.id), doctor)
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.doctors, exact: true })
+      for (const queryKey of TOUCHED) queryClient.invalidateQueries({ queryKey })
     },
   })
 }

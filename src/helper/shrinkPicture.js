@@ -41,3 +41,17 @@ export const shrinkLogo = (file) => shrink(file, { longest: 600, name: 'logo.png
 /** Large enough to know a face by. */
 export const PHOTO = { longest: 640, name: 'photo.jpg', type: 'image/jpeg' }
 export const shrinkPhoto = (file) => shrink(file, PHOTO)
+
+/** Across the whole width of a large screen. */
+export const shrinkCover = (file) => shrink(file, { longest: 2000, name: 'cover.jpg', type: 'image/jpeg' })
+
+const MAX_PNG = 2.5 * 1024 * 1024
+
+/** For the web page. A PNG stays one, for a logo has see-through parts; a photo saved as PNG would be far too large. */
+export async function shrinkSitePicture(file) {
+  if (file.type === 'image/png') {
+    const picture = await shrink(file, { longest: 1200, name: 'picture.png', type: 'image/png' })
+    if (picture.size < MAX_PNG) return picture
+  }
+  return shrink(file, { longest: 1800, name: 'picture.jpg', type: 'image/jpeg' })
+}

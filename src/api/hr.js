@@ -5,7 +5,13 @@ import { API_BASE_URL } from '../config/env.js'
 const at = '/hospital/hr'
 
 export const getMyWork = () => client.get(`${at}/me`).then((data) => data.work)
+export const getMyClock = () => client.get(`${at}/me/clock`).then((data) => data.clock)
 export const pressClock = (values) => client.post(`${at}/me/clock`, values)
+export const pressBreak = (values) => client.post(`${at}/me/break`, values)
+export const saveReport = (values) => client.put(`${at}/me/report`, values)
+/** A month of days at work: one's own, or those of `personId`. */
+export const getWorkDays = ({ personId, month }) => client.get(personId ? `${at}/people/${personId}/reports` : `${at}/me/reports`, { params: { month } }).then((data) => data.reports)
+export const getReports = (day) => client.get(`${at}/reports`, { params: { day } }).then((data) => data.reports)
 export const askLeave = (values) => client.post(`${at}/me/leave`, values)
 export const cancelMyLeave = ({ id }) => client.post(`${at}/me/leave/${id}/cancel`)
 export const addNote = (values) => client.post(`${at}/me/notes`, values)

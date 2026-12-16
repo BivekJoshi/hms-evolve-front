@@ -1,6 +1,7 @@
 import { PAYMENT_METHODS } from './billing.js'
+import { formatMinutes } from '../utils/format.js'
 
-// Mirrors the backend's rules in services/hospital/{employment,leave,roster,attendance,payroll}.service.js.
+// Mirrors the backend's rules in services/hospital/{employment,leave,roster,attendance,workReport,payroll}.service.js.
 
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))
 
@@ -81,6 +82,7 @@ export const ALLOWANCE_FIELDS = [{ name: 'days', label: 'Days this year', type: 
 export const ATTENDANCE_FIELDS = [
   { name: 'cameAt', label: 'Came', type: 'datetime-local', required: true },
   { name: 'leftAt', label: 'Left', type: 'datetime-local', hint: 'Leave empty if they are still here' },
+  { name: 'breakMinutes', label: 'Break, in minutes', type: 'number', min: 0, full: true, hint: 'It does not count as time worked' },
   { name: 'note', label: 'Why it is written by hand', required: true, full: true, hint: 'For example, Forgot to press the button' },
 ]
 export const CANCEL_REASON_FIELDS = [{ name: 'reason', label: 'Reason', required: true, full: true }]
@@ -95,6 +97,18 @@ export const PAY_SALARY_FIELDS = [
   { name: 'method', label: 'Paid by', type: 'select', required: true, options: toOptions(PAYMENT_METHODS) },
   { name: 'reference', label: 'Reference', full: true, hint: 'Cheque or transfer number' },
 ]
+
+export const DAY_RATINGS = {
+  SMOOTH: { label: 'Went well', color: 'success' },
+  OK: { label: 'All right', color: 'default' },
+  DIFFICULT: { label: 'Difficult', color: 'warning' },
+}
+
+/** A report as its form holds it. */
+export const toReportValues = (report) => ({ text: report?.text ?? '', blocker: report?.blocker ?? '', rating: report?.rating ?? null })
+
+/** "7 h 40 min, break 25 min" */
+export const sayTimes = ({ workedMinutes, breakMinutes }) => [formatMinutes(workedMinutes), breakMinutes > 0 && `break ${formatMinutes(breakMinutes)}`].filter(Boolean).join(', ')
 
 /** "1 day", "2.5 days" */
 export const sayDays = (days) => `${days} ${days === 1 ? 'day' : 'days'}`

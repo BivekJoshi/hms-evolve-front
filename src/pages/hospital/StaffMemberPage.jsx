@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link as RouterLink, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -14,9 +14,11 @@ import LeaveBalances from '../../components/hr/LeaveBalances.jsx'
 import SalaryDialog from '../../components/hr/SalaryDialog.jsx'
 import SignInPanel from '../../components/hr/SignInPanel.jsx'
 import StaffPapersPanel from '../../components/hr/StaffPapersPanel.jsx'
+import WorkDaysPanel from '../../components/hr/WorkDaysPanel.jsx'
 import { STAFF_STATUS } from '../../constants/booking.js'
 import { ALLOWANCE_FIELDS, EMPLOYMENT_KINDS, jobFields, PAY_LINE_KINDS, PER_BASIS } from '../../constants/hr.js'
 import { ROLE_LABELS } from '../../constants/roles.js'
+import { doctorPath } from '../../constants/routes.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useAddSalary, useAddStaffPaper, usePerson, useRemoveStaffPaper, useSaveAllowance, useSaveJob } from '../../hooks/useHr.js'
 import { useDepartments, useDropStaffTwoStep, useSignStaffOut } from '../../hooks/useStaff.js'
@@ -68,6 +70,7 @@ function StaffMemberPage() {
         name={person.name}
         status={<StatusChip status={String(person.isActive)} meta={STAFF_STATUS} />}
         facts={[['Role', ROLE_LABELS[person.role]], ['Email', person.email], ['Phone', person.phone], ['Staff number', job?.staffNo], ['Since', job && formatDay(job.joinedOn)], ['Last day', job?.leftOn && formatDay(job.leftOn)]]}
+        action={person.role === 'DOCTOR' && person.isActive && <Button variant="outlined" component={RouterLink} to={doctorPath(id)}>Doctor’s profile</Button>}
       />
       {job?.licenceUntil && job.licenceUntil < today && <Alert severity="error" sx={{ mb: 2.5 }}>The licence ran out on {formatDay(job.licenceUntil)}.</Alert>}
       <Columns
@@ -109,6 +112,7 @@ function StaffMemberPage() {
                 }
               />
             </Panel>
+            <WorkDaysPanel key={id} title="Work days" personId={id} />
           </>
         }
       >

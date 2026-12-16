@@ -11,7 +11,7 @@ const YEAR = new Date().getFullYear()
 
 function Footer() {
   return (
-    <Box component="footer" sx={{ py: 5, bgcolor: tokens.ink, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+    <Box component="footer" sx={{ py: 5, bgcolor: tokens.night, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
       <Container
         maxWidth="lg"
         sx={{

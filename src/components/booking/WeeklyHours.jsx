@@ -8,6 +8,9 @@ import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import { WEEKDAYS } from '../../constants/booking.js'
 import { tokens } from '../../theme/tokens.js'
 
+/** Side by side where the card has the room, whatever the screen: else the day, its times and the buttons one under another. */
+const WIDE = '@container (min-width: 600px)'
+
 /** A doctor's week. `hours` is `[{ weekday, start: "09:00", end: "13:00" }]`; a day may have several. */
 function WeeklyHours({ hours, onChange, disabled }) {
   const edit = (index, change) => onChange(hours.map((row, i) => (i === index ? { ...row, ...change } : row)))
@@ -19,19 +22,19 @@ function WeeklyHours({ hours, onChange, disabled }) {
   }
 
   return (
-    <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
+    <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, containerType: 'inline-size' }}>
       {WEEKDAYS.map((name, weekday) => {
         const rows = hours.map((row, index) => ({ ...row, index })).filter((row) => row.weekday === weekday)
         return (
           <Box
             component="li"
             key={name}
-            sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '110px 1fr auto' }, gap: 1.5, py: 1.5, borderTop: `1px solid ${tokens.line}`, alignItems: 'start' }}
+            sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1, py: 1.5, borderTop: `1px solid ${tokens.line}`, alignItems: 'start', [WIDE]: { gridTemplateColumns: '110px minmax(0, 1fr) auto', gap: 1.5 } }}
           >
-            <Typography sx={{ fontWeight: 600, pt: { sm: 1 } }}>{name}</Typography>
+            <Typography sx={{ fontWeight: 600, [WIDE]: { pt: 1 } }}>{name}</Typography>
             <Box sx={{ display: 'grid', gap: 1 }}>
               {rows.length === 0 && (
-                <Typography color="textSecondary" sx={{ pt: { sm: 1 } }}>
+                <Typography color="textSecondary" sx={{ [WIDE]: { pt: 1 } }}>
                   Not working
                 </Typography>
               )}
@@ -54,7 +57,7 @@ function WeeklyHours({ hours, onChange, disabled }) {
                 </Box>
               ))}
             </Box>
-            <Box sx={{ display: 'flex', gap: 0.5 }}>
+            <Box sx={{ display: 'flex', gap: 0.5, whiteSpace: 'nowrap' }}>
               <Button size="small" startIcon={<AddOutlined />} onClick={() => add(weekday)} disabled={disabled} aria-label={`Add hours on ${name}`}>
                 Add
               </Button>

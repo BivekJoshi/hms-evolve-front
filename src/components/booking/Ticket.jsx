@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { PrintSlip, SlipRows, SlipSection } from '../common/PrintSlip.jsx'
 import QrCode from '../common/QrCode.jsx'
@@ -13,7 +14,7 @@ function feeText({ paidBill, paymentDue, amountDue }) {
 
 /** What the patient takes away. The QR code holds only the booking code. */
 function Ticket({ appointment, hospital }) {
-  const { patient, doctor, department, tokenNo, isWalkIn } = appointment
+  const { patient, doctor, department, status, tokenNo, isWalkIn, paymentDue } = appointment
   const age = ageFrom(patient.dateOfBirth)
   const place = department?.name ?? doctor.specialty
   const fee = feeText(appointment)
@@ -48,10 +49,16 @@ function Ticket({ appointment, hospital }) {
         <Typography sx={{ fontFamily: fonts.mono, fontSize: '1.25rem', fontWeight: 600, letterSpacing: '0.08em' }}>
           {showCode(appointment.bookingCode)}
         </Typography>
-        <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>
-          {tokenNo ? 'Please wait until your token number is called.' : 'Show this ticket at the front desk when you arrive.'}
-        </Typography>
+        <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Booking code</Typography>
+        {tokenNo && <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>Please wait until your token number is called.</Typography>}
       </SlipSection>
+      {status === 'BOOKED' && (
+        <Box component="ol" sx={{ m: 0, mt: 1.5, pl: 2.5, fontSize: '0.8rem', lineHeight: 1.6, color: 'text.secondary' }}>
+          <li>Come a little before your time.</li>
+          <li>Show this code at the front desk{paymentDue && ', and pay the fee'}.</li>
+          <li>You get a token number. Wait until it is called.</li>
+        </Box>
+      )}
     </PrintSlip>
   )
 }

@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import PageLoader from '../components/common/PageLoader.jsx'
 import AuthLayout from '../layout/AuthLayout.jsx'
 import MainLayout from '../layout/MainLayout.jsx'
+import EnterPage from '../pages/EnterPage.jsx'
 import LoginPage from '../pages/LoginPage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
 import GuestRoute from './GuestRoute.jsx'
@@ -20,6 +21,7 @@ import {
   BillingSetupPage,
   BillsPage,
   BookAppointmentPage,
+  CheckInPage,
   DemoRequestsPage,
   DepartmentsPage,
   DepositPage,
@@ -82,6 +84,7 @@ import {
   WaitingRoomScreen,
   HandoversPage,
   WardBoardPage,
+  WorkReportsPage,
   CriticalPage,
   ControlsPage,
   ControlPage,
@@ -90,6 +93,7 @@ import {
   RegisterPage,
   DashboardPage,
   ForgotPasswordPage,
+  HospitalSitePage,
   KybPage,
   KybQueuePage,
   KybReviewPage,
@@ -97,21 +101,26 @@ import {
   PlansPage,
   ResetPasswordPage,
   SignupPage,
+  WebsitePage,
+  WebsiteFaqsPage,
+  WebsitePreviewPage,
+  WebsiteTestimonialsPage,
 } from './lazyPages.js'
-import { SINGLE_HOSPITAL } from '../config/env.js'
+import { HOSPITAL_SLUG, SITE_SLUG } from '../config/env.js'
 import { HOSPITAL_ROLES } from '../constants/roles.js'
 import { ROUTES } from '../constants/routes.js'
 
-// Public pages: navbar + footer. A hospital's own server has nothing to advertise and starts at the sign-in page.
+// Our own public pages: navbar + footer. A hospital's address starts with the hospital's page instead.
 const publicPages = [
-  { path: ROUTES.HOME, element: SINGLE_HOSPITAL ? <Navigate to={ROUTES.LOGIN} replace /> : <LandingPage /> },
+  ...(SITE_SLUG ? [] : [{ path: ROUTES.HOME, element: <LandingPage /> }]),
   { path: '*', element: <NotFoundPage /> },
 ]
 
 // Sign in / sign up. A signed-in user is sent on to their home.
 const authPages = [
   { path: ROUTES.LOGIN, element: <LoginPage /> },
-  { path: ROUTES.SIGNUP, element: <SignupPage /> },
+  // Another hospital is registered at our own address, not at this one's.
+  { path: ROUTES.SIGNUP, element: HOSPITAL_SLUG ? <Navigate to={ROUTES.LOGIN} replace /> : <SignupPage /> },
   { path: ROUTES.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
 ]
 
@@ -144,6 +153,7 @@ const hospitalPages = [
   hospitalPage(ROUTES.NEW_APPOINTMENT, BookAppointmentPage, 'appointment:book', { title: 'New', parent: appointmentsCrumb }),
   hospitalPage(ROUTES.APPOINTMENT, AppointmentPage, 'appointment:view', { title: 'Ticket', parent: appointmentsCrumb }),
   hospitalPage(ROUTES.VISIT, VisitPage, 'vitals:record', { title: 'Visit', parent: appointmentsCrumb }),
+  hospitalPage(ROUTES.CHECK_IN, CheckInPage, 'appointment:check-in', { title: 'Patient check-in' }),
   hospitalPage(ROUTES.PATIENTS, PatientsPage, 'record:view', { title: 'Patients' }),
   hospitalPage(ROUTES.PATIENT, PatientPage, 'record:view', { title: 'Patient', parent: patientsCrumb }),
   hospitalPage(ROUTES.REFERRALS, ReferralsPage, 'referral:view', { title: 'Referrals' }),
@@ -199,12 +209,15 @@ const hospitalPages = [
   hospitalPage(ROUTES.NEW_JOURNAL_ENTRY, NewJournalEntryPage, 'accounts:manage', { title: 'New entry', parent: accountsCrumb }),
   hospitalPage(ROUTES.JOURNAL_ENTRY, JournalEntryPage, 'accounts:manage', { title: 'Entry', parent: accountsCrumb }),
   hospitalPage(ROUTES.LETTERHEAD, LetterheadPage, 'letterhead:manage', { title: 'Letterhead' }),
+  hospitalPage(ROUTES.WEBSITE, WebsitePage, 'website:manage', { title: 'Web page' }),
+  hospitalPage(ROUTES.WEBSITE_FAQS, WebsiteFaqsPage, 'website:manage', { title: 'FAQs' }),
+  hospitalPage(ROUTES.WEBSITE_TESTIMONIALS, WebsiteTestimonialsPage, 'website:manage', { title: 'Testimonials' }),
   hospitalPage(ROUTES.LICENCES, LicencesPage, 'licence:manage', { title: 'Licences' }),
   hospitalPage(ROUTES.EQUIPMENT, EquipmentListPage, 'equipment:view', { title: 'Equipment' }),
   hospitalPage(ROUTES.EQUIPMENT_ITEM, EquipmentPage, 'equipment:view', { title: 'Register', parent: { label: 'Equipment', to: ROUTES.EQUIPMENT } }),
   hospitalPage(ROUTES.INSURERS, InsurersPage, 'insurer:manage', { title: 'Insurers' }),
   hospitalPage(ROUTES.DOCTORS, DoctorsPage, 'doctor:view', { title: 'Doctors' }),
-  hospitalPage(ROUTES.DOCTOR, DoctorPage, 'doctor:manage', { title: 'Edit', parent: { label: 'Doctors', to: ROUTES.DOCTORS } }),
+  hospitalPage(ROUTES.DOCTOR, DoctorPage, 'doctor:view', { title: 'Doctor', parent: { label: 'Doctors', to: ROUTES.DOCTORS } }),
   hospitalPage(ROUTES.WAITING_ROOM, WaitingRoomPage, 'doctor:manage', { title: 'Waiting room' }),
   hospitalPage(ROUTES.DEPARTMENTS, DepartmentsPage, 'department:manage', { title: 'Departments' }),
   hospitalPage(ROUTES.MY_WORK, MyWorkPage, undefined, { title: 'My work' }),
@@ -212,6 +225,7 @@ const hospitalPages = [
   hospitalPage(ROUTES.STAFF_MEMBER, StaffMemberPage, 'hr:manage', { title: 'Staff details', parent: { label: 'Staff', to: ROUTES.STAFF } }),
   hospitalPage(ROUTES.ROSTER, RosterPage, 'hr:manage', { title: 'Roster' }),
   hospitalPage(ROUTES.ATTENDANCE, AttendancePage, 'hr:manage', { title: 'Attendance' }),
+  hospitalPage(ROUTES.WORK_REPORTS, WorkReportsPage, 'hr:manage', { title: 'Work day reports' }),
   hospitalPage(ROUTES.LEAVE, LeavePage, 'hr:manage', { title: 'Leave' }),
   hospitalPage(ROUTES.PAYROLLS, PayrollsPage, 'payroll:manage', { title: 'Payroll' }),
   hospitalPage(ROUTES.PAYROLL, PayrollPage, 'payroll:manage', { title: 'Month', parent: { label: 'Payroll', to: ROUTES.PAYROLLS } }),
@@ -285,12 +299,22 @@ const router = createBrowserRouter([
     // A crash in a layout or a route guard has no layout left to show; it lands here, full screen.
     errorElement: <RouteErrorBoundary fullScreen />,
     children: [
-      { element: SINGLE_HOSPITAL ? <AuthLayout /> : <MainLayout />, children: insideErrorBoundary(publicPages) },
+      { element: SITE_SLUG ? <AuthLayout /> : <MainLayout />, children: insideErrorBoundary(publicPages) },
       {
         element: <GuestRoute />,
         children: [{ element: <AuthLayout />, children: insideErrorBoundary(authPages) }],
       },
       { element: <AuthLayout />, children: insideErrorBoundary(emailedPages) },
+      ...(SITE_SLUG ? [{ path: ROUTES.HOME, element: <Suspense fallback={<PageLoader fullScreen />}><HospitalSitePage /></Suspense> }] : []),
+      { path: ROUTES.ENTER, element: <EnterPage /> },
+      {
+        path: ROUTES.WEBSITE_PREVIEW,
+        element: (
+          <ProtectedRoute requireActiveHospital permission="website:manage">
+            <Suspense fallback={<PageLoader fullScreen />}><WebsitePreviewPage /></Suspense>
+          </ProtectedRoute>
+        ),
+      },
       { path: ROUTES.BOARD, element: <Suspense fallback={null}><WaitingRoomScreen /></Suspense> },
       {
         element: (

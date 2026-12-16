@@ -62,6 +62,26 @@ export const EDIT_STAFF_FIELDS = [
 /** Your own role and password aren't changed here: see the account page. */
 export const EDIT_SELF_FIELDS = STAFF_DETAILS
 
+/** Where a doctor stands today (helper/doctor.js). */
+export const DOCTOR_TODAY = {
+  AWAY: { label: 'Away', color: 'warning' },
+  WORKING: { label: 'Sees patients today', color: 'success' },
+  OFF: { label: 'Not working today', color: 'default' },
+}
+
+export const ROOM_FIELD = { name: 'room', label: 'Room', hint: 'Shown in the waiting room when a patient is called' }
+
+export const doctorFields = (departments) => [
+  ...STAFF_DETAILS,
+  { name: 'departmentId', label: 'Department', type: 'select', options: [{ value: '', label: 'None' }, ...departments.map(({ id, name }) => ({ value: String(id), label: name }))] },
+  { name: 'specialty', label: 'Specialty', hint: 'For example, Cardiologist' },
+  { name: 'qualification', label: 'Qualification', hint: 'For example, MBBS, MD' },
+  { name: 'registrationNo', label: 'Council registration number' },
+  ROOM_FIELD,
+  { name: 'slotMinutes', label: 'Minutes per appointment', type: 'number', min: 5, required: true, hint: 'Times already booked stay as they are' },
+  { name: 'consultationFee', label: 'Consultation fee (NPR)', type: 'number', min: 0, step: 0.01, required: true, full: true, hint: 'Before tax. 0 means free. A new fee also counts for booked patients who have not paid yet.' },
+]
+
 export const TIME_OFF_FIELDS = [
   { name: 'startsAt', label: 'From', type: 'datetime-local', required: true },
   { name: 'endsAt', label: 'Until', type: 'datetime-local', required: true },

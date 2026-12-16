@@ -7,6 +7,9 @@ const path = (patientId, part) => `/hospital/records/${patientId}${part ? `/${pa
 /** The patients this person may open. */
 export const listRecords = (params) => client.get('/hospital/records', { params })
 
+/** The departments, doctors and insurers the list can be narrowed by. */
+export const getRecordFilters = () => client.get('/hospital/records/filters')
+
 export const getRecord = (patientId) => client.get(path(patientId)).then((data) => data.record)
 
 /** Any change to the record: `part` is what is added to or changed, such as "warnings/5/end". Answers with the whole record. */

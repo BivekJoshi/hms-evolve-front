@@ -6,7 +6,7 @@ import { fonts, tokens } from '../../theme/tokens.js'
 // `compact` fades the name out, leaving the mark (the collapsed sidebar).
 function Logo({ inverted = false, compact = false }) {
   const bedColor = inverted ? '#FFFFFF' : tokens.ink
-  const freeColor = inverted ? tokens.chart : tokens.ward // the brand green sinks into a dark panel
+  const freeColor = inverted ? '#0F8A68' : tokens.good // our green sinks into a dark panel
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>

@@ -17,6 +17,8 @@ import { useAuth } from '../hooks/useAuth.js'
 import { tokens } from '../theme/tokens.js'
 import { BAR_HEIGHT } from './AppSidebar.jsx'
 import NoticeBell from './NoticeBell.jsx'
+import QuickSearch from './QuickSearch.jsx'
+import ThemeMenu from './ThemeMenu.jsx'
 import UserMenu from './UserMenu.jsx'
 
 /**
@@ -92,6 +94,8 @@ function AppTopBar({ isDesktop, collapsed, onToggleNav }) {
           </Box>
         )}
         <Box sx={{ ml: 'auto', flexShrink: 0, display: 'flex', alignItems: 'center', gap: { xs: 0.5, md: 1 } }}>
+          <QuickSearch />
+          <ThemeMenu />
           {hospital?.status === 'ACTIVE' && <NoticeBell />}
           <UserMenu />
         </Box>

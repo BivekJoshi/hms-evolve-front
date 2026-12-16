@@ -68,7 +68,7 @@ function Room({ room, isNew }) {
         flexDirection: 'column',
         p: 'clamp(16px, 2vw, 36px)',
         borderRadius: 2,
-        color: isNew ? tokens.ink : '#fff',
+        color: isNew ? tokens.onAmber : '#fff',
         bgcolor: isNew ? '#FFD56B' : 'rgba(255, 255, 255, 0.08)',
         transition: 'background-color 400ms, color 400ms',
         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
@@ -80,7 +80,7 @@ function Room({ room, isNew }) {
       <Typography sx={{ fontFamily: fonts.display, fontWeight: 800, fontSize: 'clamp(4.5rem, 12vw, 14rem)', lineHeight: 1, my: 'auto', py: 1.5, fontVariantNumeric: 'tabular-nums' }}>
         {token ?? '–'}
       </Typography>
-      <Typography sx={{ fontSize: 'clamp(1rem, 1.5vw, 1.9rem)', color: isNew ? tokens.ink : dim }}>
+      <Typography sx={{ fontSize: 'clamp(1rem, 1.5vw, 1.9rem)', color: isNew ? tokens.onAmber : dim }}>
         {next.length > 0 ? `Next: ${next.join(', ')}${more ? ` and ${more} more` : ''}` : 'Nobody else is waiting'}
       </Typography>
     </Box>
@@ -96,7 +96,7 @@ function WaitingRoomScreen() {
   const isGone = error?.status === 404
 
   return (
-    <Box component="main" sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 2vw, 32px)', p: 'clamp(16px, 2.5vw, 48px)', bgcolor: tokens.wardDeep, color: '#fff' }}>
+    <Box component="main" sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', gap: 'clamp(16px, 2vw, 32px)', p: 'clamp(16px, 2.5vw, 48px)', bgcolor: tokens.panel, color: tokens.onPanel }}>
       <Box component="header" sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2 }}>
         <Typography component="h1" sx={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 'clamp(1.5rem, 2.6vw, 3.25rem)', lineHeight: 1.15 }}>
           {board?.hospital ?? 'Waiting room'}

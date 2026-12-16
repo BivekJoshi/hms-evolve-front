@@ -1,37 +1,31 @@
-// Palette drawn from a hospital ward: charting ink, ward green, cleaning amber.
-export const tokens = {
-  linen: '#F4F6F4',
-  surface: '#FFFFFF',
-  /** A step off white: table headings, quiet wells. */
-  wash: '#F8FAF8',
-  ink: '#14232B',
-  slate: '#56656B',
-  line: '#DCE2DE',
-  /** Between rows, where `line` would be too loud. */
-  lineSoft: '#E9EDEA',
-  /** Around things that can be clicked or typed in. */
-  lineStrong: '#BCC7C1',
-  ward: '#0B5D4B',
-  wardDeep: '#084A3B',
-  wardTint: '#E4F0EA',
-  amber: '#D9930D',
-  amberInk: '#7A5206',
-  amberTint: '#FCF2DC',
-  brick: '#B3261E',
-  brickTint: '#FBEAE8',
-  /** Ward green, light enough to fill a chart. */
-  chart: '#0F8A68',
-  lake: '#1C5B88',
-  lakeTint: '#E6F0F7',
-}
+import { COLOR_NAMES, variableOf } from './palette.js'
+
+/**
+ * The colours by name, as the CSS variables that palette.js fills for a light or a dark
+ * screen. They are no hex values: nothing can be added to them or worked out from them.
+ *
+ * linen        the page
+ * surface      cards and bars on it
+ * wash         a step off the surface: table headings, quiet wells
+ * ink, slate   words, and quieter words
+ * line, lineSoft, lineStrong   between things, between rows, around what can be clicked
+ * night        a panel that stays dark in both themes, with white words
+ * plate        under a logo: white on a dark screen, where dark letters would drown
+ * ward, wardDeep, wardTint     the hospital's own colour; `onWard` is for words on it
+ * panel        the hospital's colour for large areas; words on it are `onPanel`
+ * accent, accentTint, onAccent the hospital's second colour, for its web page
+ * chart        the hospital's colour, light enough to fill a chart
+ * good, amber, brick, lake     fine, look out, wrong, and plain news: never the hospital's colours
+ */
+export const tokens = Object.fromEntries(COLOR_NAMES.map((name) => [name, `var(${variableOf(name)})`]))
 
 /**
  * Status colours, by MUI's names for them: a tint to sit on, text dark enough to
  * read on it (4.5:1 or better), and the solid for the mark beside the text.
  */
 export const tones = {
-  default: { tint: '#EDF0EE', ink: tokens.slate, solid: '#8A979C' },
-  success: { tint: tokens.wardTint, ink: tokens.ward, solid: tokens.ward },
+  default: { tint: tokens.mist, ink: tokens.slate, solid: tokens.fog },
+  success: { tint: tokens.goodTint, ink: tokens.good, solid: tokens.good },
   warning: { tint: tokens.amberTint, ink: tokens.amberInk, solid: tokens.amber },
   error: { tint: tokens.brickTint, ink: tokens.brick, solid: tokens.brick },
   info: { tint: tokens.lakeTint, ink: tokens.lake, solid: tokens.lake },

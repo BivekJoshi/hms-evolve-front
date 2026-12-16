@@ -1,11 +1,14 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { addRecordAllergy, changeRecord, getRecord, listColleagues, listRecords, listReferrals, removePhoto, removeRecordAllergy, savePhoto } from '../api/records.js'
+import { addRecordAllergy, changeRecord, getRecord, getRecordFilters, listColleagues, listRecords, listReferrals, removePhoto, removeRecordAllergy, savePhoto } from '../api/records.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { useFormDialog } from './useFormDialog.js'
 import { useMutationOnce } from './useMutationOnce.js'
 
-export const useRecords = (params) =>
-  useQuery({ queryKey: QUERY_KEYS.records(params), queryFn: () => listRecords(params), placeholderData: keepPreviousData })
+export const useRecords = (params, { enabled = true } = {}) =>
+  useQuery({ queryKey: QUERY_KEYS.records(params), queryFn: () => listRecords(params), placeholderData: keepPreviousData, enabled })
+
+/** Changes rarely, so it is kept for a while. */
+export const useRecordFilters = () => useQuery({ queryKey: QUERY_KEYS.recordFilters, queryFn: getRecordFilters, staleTime: 5 * 60 * 1000 })
 
 /** Read afresh each time, and not kept after the page closes: medical details shouldn't linger. */
 export const useRecord = (patientId) =>

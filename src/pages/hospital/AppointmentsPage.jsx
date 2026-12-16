@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router'
+import { Link as RouterLink, useSearchParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -9,6 +9,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import CampaignOutlined from '@mui/icons-material/CampaignOutlined'
+import QrCodeScannerOutlined from '@mui/icons-material/QrCodeScannerOutlined'
 import CheckInPayment from '../../components/billing/CheckInPayment.jsx'
 import DoctorSelect from '../../components/booking/DoctorSelect.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
@@ -18,44 +19,12 @@ import { APPOINTMENT_STATUS } from '../../constants/booking.js'
 import { IMAGING_PROGRESS } from '../../constants/imaging.js'
 import { LAB_PROGRESS } from '../../constants/lab.js'
 import { appointmentPath, ROUTES, visitPath } from '../../constants/routes.js'
-import { useAppointmentAction, useAppointments, useCallNext, useFindTicket } from '../../hooks/useAppointments.js'
+import { useAppointmentAction, useAppointments, useCallNext } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { formatMoney } from '../../utils/format.js'
 import { formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 
 const ALL = 'ALL'
-
-/** A handheld scanner types the code and presses Enter, so one text box serves both. */
-function TicketLookup() {
-  const [code, setCode] = useState('')
-  const find = useFindTicket()
-  const navigate = useNavigate()
-
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    if (code.trim()) find.mutate(code.trim(), { onSuccess: ({ appointment }) => navigate(appointmentPath(appointment.id)) })
-  }
-
-  return (
-    <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', minWidth: 0 }}>
-      <TextField
-        label="Scan or type a ticket code"
-        value={code}
-        onChange={(event) => {
-          setCode(event.target.value)
-          find.reset()
-        }}
-        error={find.isError}
-        helperText={find.error?.message}
-        autoComplete="off"
-        sx={{ flex: '0 1 230px', minWidth: 0, '& .MuiInputBase-root': { height: 44 } }}
-      />
-      <Button type="submit" variant="outlined" size="large" loading={find.isPending} sx={{ flexShrink: 0 }}>
-        Open ticket
-      </Button>
-    </Box>
-  )
-}
 
 /** The day's appointments. The filters live in the address, so Back returns to the same list. */
 function AppointmentsPage() {
@@ -172,7 +141,11 @@ function AppointmentsPage() {
         title="Appointments"
         action={
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
-            {can('appointment:check-in') && <TicketLookup />}
+            {can('appointment:check-in') && (
+              <Button variant="outlined" size="large" startIcon={<QrCodeScannerOutlined />} component={RouterLink} to={ROUTES.CHECK_IN}>
+                Check in by ticket
+              </Button>
+            )}
             {callsNext && (
               <Button variant={isDoctor ? 'contained' : 'outlined'} size="large" startIcon={<CampaignOutlined />} loading={next.isPending} onClick={() => next.mutate(isDoctor ? {} : { doctorId })}>
                 Call next

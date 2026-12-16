@@ -66,7 +66,7 @@ function WardBoard() {
                 pb: 1.25,
                 borderRadius: 1.5,
                 border: `1px ${bed.status === 'free' ? 'dashed' : 'solid'}`,
-                borderColor: bed.status === 'free' ? tokens.ward : tokens.line,
+                borderColor: bed.status === 'free' ? tokens.good : tokens.line,
                 bgcolor: status.bg,
                 transition: 'background-color 400ms ease, border-color 400ms ease',
                 '&::before': {
@@ -114,7 +114,7 @@ function WardBoard() {
           alignItems: 'center',
         }}
       >
-        <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: tokens.ward, flexShrink: 0 }} />
+        <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: tokens.good, flexShrink: 0 }} />
         <Typography sx={{ fontFamily: fonts.mono, fontSize: '0.75rem', color: 'text.secondary' }}>
           {lastUpdate}
         </Typography>

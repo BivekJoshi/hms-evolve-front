@@ -66,7 +66,7 @@ function PatientJourney() {
                     placeItems: 'center',
                     borderRadius: '50%',
                     bgcolor: 'primary.main',
-                    color: '#FFFFFF',
+                    color: 'primary.contrastText',
                     fontFamily: fonts.mono,
                     fontSize: '0.85rem',
                     fontWeight: 600,

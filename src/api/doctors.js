@@ -10,5 +10,5 @@ export const addTimeOff = ({ doctorId, ...values }) => client.post(`/hospital/do
 
 export const removeTimeOff = ({ doctorId, id }) => client.delete(`/hospital/doctors/${doctorId}/time-off/${id}`)
 
-export const listSlots = ({ doctorId, day }) =>
-  client.get(`/hospital/doctors/${doctorId}/slots`, { params: { day } }).then((data) => data.slots)
+/** `slots` are free, `taken` are not, and `noneFree` says why when nothing is. */
+export const listSlots = ({ doctorId, day }) => client.get(`/hospital/doctors/${doctorId}/slots`, { params: { day } })

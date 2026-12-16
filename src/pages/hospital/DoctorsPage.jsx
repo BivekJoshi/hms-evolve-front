@@ -1,12 +1,12 @@
 import { Link as RouterLink } from 'react-router'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import { WEEKDAYS } from '../../constants/booking.js'
 import { doctorPath } from '../../constants/routes.js'
-import { useAuth } from '../../hooks/useAuth.js'
 import { useDoctors } from '../../hooks/useDoctors.js'
 import { formatMoney } from '../../utils/format.js'
 
@@ -17,7 +17,6 @@ const workingDays = (hours) =>
     .join(', ')
 
 function DoctorsPage() {
-  const { can } = useAuth()
   const query = useDoctors()
 
   const columns = [
@@ -25,7 +24,7 @@ function DoctorsPage() {
       label: 'Doctor',
       render: (row) => (
         <>
-          <Typography sx={{ fontWeight: 600 }}>{row.name}</Typography>
+          <Link component={RouterLink} to={doctorPath(row.id)} sx={{ fontWeight: 600 }}>{row.name}</Link>
           <Typography variant="body2" color="textSecondary">{[row.specialty, row.qualification].filter(Boolean).join(' · ')}</Typography>
         </>
       ),
@@ -34,19 +33,15 @@ function DoctorsPage() {
     { label: 'Days', render: (row) => workingDays(row.hours) || <Typography color="error">No hours set, so nobody can book</Typography> },
     { label: 'Per appointment', nowrap: true, render: (row) => `${row.slotMinutes} min` },
     { label: 'Fee before tax', nowrap: true, render: (row) => (row.consultationFee ? formatMoney(row.consultationFee) : 'Free') },
-    ...(can('doctor:manage')
-      ? [
-          {
-            label: 'Actions',
-            align: 'right',
-            render: (row) => (
-              <Button size="small" variant="outlined" component={RouterLink} to={doctorPath(row.id)}>
-                Edit
-              </Button>
-            ),
-          },
-        ]
-      : []),
+    {
+      label: 'Actions',
+      align: 'right',
+      render: (row) => (
+        <Button size="small" variant="outlined" component={RouterLink} to={doctorPath(row.id)}>
+          Open
+        </Button>
+      ),
+    },
   ]
 
   return (

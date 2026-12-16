@@ -5,6 +5,7 @@ import Drawer from '@mui/material/Drawer'
 import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import PageLoader from '../components/common/PageLoader.jsx'
+import { readSaved, save } from '../helper/savedChoice.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { tokens } from '../theme/tokens.js'
 import AppSidebar, { RAIL_WIDTH, SIDEBAR_WIDTH } from './AppSidebar.jsx'
@@ -14,23 +15,10 @@ import CriticalBanner from './CriticalBanner.jsx'
 const NARROW = 1200 // below this, an open sidebar pushes a table's buttons out of view
 const COLLAPSED_KEY = 'hms.sidebarCollapsed'
 
-/** As the person left it. Until they choose, it starts collapsed on a small screen. Storage can throw (private browsing, blocked cookies). */
+/** As the person left it. Until they choose, it starts collapsed on a small screen. */
 function readCollapsed() {
-  let saved = null
-  try {
-    saved = localStorage.getItem(COLLAPSED_KEY)
-  } catch {
-    // Nothing remembered; start from the screen's width.
-  }
+  const saved = readSaved(COLLAPSED_KEY)
   return saved === null ? window.innerWidth < NARROW : saved === '1'
-}
-
-function saveCollapsed(collapsed) {
-  try {
-    localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0')
-  } catch {
-    // Not remembered next visit; nothing else depends on it.
-  }
 }
 
 function SkipLink() {
@@ -75,7 +63,7 @@ function AppLayout() {
       return
     }
     setCollapsed(!collapsed)
-    saveCollapsed(!collapsed)
+    save(COLLAPSED_KEY, collapsed ? '0' : '1')
   }
 
   const closeMobile = () => setMobileOpen(false)

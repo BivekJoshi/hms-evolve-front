@@ -7,6 +7,12 @@ export const login = (payload) => client.post('/auth/login', payload)
 /** The second step: `{ ticket, code }`, with the ticket `login` answered. */
 export const loginWithCode = (payload) => client.post('/auth/login/code', payload)
 
+/** A ticket to go on with this sign-in at another address. It lasts a minute and works once. */
+export const leaveForAddress = () => client.post('/auth/move')
+
+/** Asked at that address, with the ticket. Answers like `login`. */
+export const arriveAtAddress = (ticket) => client.post('/auth/arrive', { ticket })
+
 export const logout = () => client.post('/auth/logout')
 
 /** The signed-in user, their hospital and their permissions. Rejects with a 401 when nobody is signed in. */

@@ -4,8 +4,6 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import LoginOutlined from '@mui/icons-material/LoginOutlined'
-import LogoutOutlined from '@mui/icons-material/LogoutOutlined'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import Columns from '../../components/common/Columns.jsx'
 import FormDialogs from '../../components/common/FormDialogs.jsx'
@@ -13,33 +11,42 @@ import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import Panel from '../../components/common/Panel.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
+import ClockButtons from '../../components/hr/ClockButtons.jsx'
 import LeaveBalances from '../../components/hr/LeaveBalances.jsx'
 import NotesPanel from '../../components/hr/NotesPanel.jsx'
 import PayslipSheet from '../../components/hr/PayslipSheet.jsx'
-import { leaveFields, leavePayload, LEAVE_STATUS, sayDays } from '../../constants/hr.js'
+import ReportDialog from '../../components/hr/ReportDialog.jsx'
+import WorkDaysPanel from '../../components/hr/WorkDaysPanel.jsx'
+import { leaveFields, leavePayload, LEAVE_STATUS, sayDays, sayTimes } from '../../constants/hr.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
-import { useAddNote, useAskLeave, useCancelMyLeave, useDeleteNote, useMyWork, usePressClock, useSaveNote } from '../../hooks/useHr.js'
+import { useAddNote, useAskLeave, useCancelMyLeave, useDeleteNote, useMyClock, useMyWork, useSaveNote } from '../../hooks/useHr.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 import { formatDay, formatMoment, formatPeriod, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 
 const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', py: 1.25, borderTop: `1px solid ${tokens.line}` }
 
-/** What everyone has, whatever their role: saying they are here, their shifts, leave, payslips and own notes. */
+/** What everyone has, whatever their role: saying they are here, their days and reports, shifts, leave, payslips and own notes. */
 function MyWorkPage() {
   const { data: work, isPending, error } = useMyWork()
-  const clock = usePressClock()
   const cancel = useCancelMyLeave()
   const dialogs = useFormDialog({ leave: useAskLeave(), addNote: useAddNote(), saveNote: useSaveNote(), deleteNote: useDeleteNote() })
   const [printing, setPrinting] = useState(null) // the payslip on paper
+  const [writing, setWriting] = useState(null) // the report being written, as { day, report }
+  const { data: clock } = useMyClock({ live: true })
 
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
 
-  const { hereSince, month, shifts, balances, leave, payslips, notes } = work
-  const isHere = Boolean(hereSince)
+  const { month, shifts, balances, leave, payslips, notes } = work
+  const now = clock ?? work.clock
+  const { hereSince, breakSince } = now
   const types = balances.filter((balance) => balance.isActive)
   const firstTypeId = types[0]?.leaveTypeId
+
+  let title = 'Are you at work?'
+  if (breakSince) title = 'You are on a break'
+  else if (hereSince) title = 'You are here'
 
   const askLeave = () => {
     const requestKey = crypto.randomUUID()
@@ -99,21 +106,21 @@ function MyWorkPage() {
                   </Box>
                 ))}
               </Panel>
+              <WorkDaysPanel title="My work days" note="Your admin reads what you write here" onWrite={(day, report) => setWriting({ day, report })} />
             </>
           }
         >
-          <Panel title={isHere ? 'You are here' : 'Are you at work?'}>
-            <Typography sx={{ mb: 2 }}>
-              {isHere ? `Since ${formatMoment(hereSince)}.` : 'Press the button when you arrive, and again when you leave.'}{' '}
-              {month.daysWorked > 0 && `This month: ${sayDays(month.daysWorked)}, ${month.hoursWorked} hours.`}
-            </Typography>
-            {month.openEntries > (isHere ? 1 : 0) && (
+          <Panel title={title}>
+            <Box sx={{ mb: 2 }}>
+              {!hereSince && <Typography>Press the button when you arrive, and again when you leave. Until you are here, you can look at everything but not change it.</Typography>}
+              {hereSince && <Typography>At work since {formatMoment(hereSince)}.{breakSince && ` On a break since ${formatMoment(breakSince)}: until it ends, you can look at everything but not change it.`}</Typography>}
+              {(hereSince || now.workedMinutes > 0) && <Typography sx={{ fontWeight: 600 }}>Worked {sayTimes(now)}</Typography>}
+              {month.daysWorked > 0 && <Typography color="textSecondary">This month: {sayDays(month.daysWorked)}, {month.hoursWorked} hours without breaks.</Typography>}
+            </Box>
+            {month.openEntries > (hereSince ? 1 : 0) && (
               <Alert severity="warning" sx={{ mb: 2 }}>Once this month you did not press the button when you left. Those hours are not counted. Ask an admin to correct it.</Alert>
             )}
-            {clock.isError && <Alert severity="error" sx={{ mb: 2 }}>{clock.error.message}</Alert>}
-            <Button variant={isHere ? 'outlined' : 'contained'} size="large" startIcon={isHere ? <LogoutOutlined /> : <LoginOutlined />} loading={clock.isPending} onClick={() => clock.mutate({ isHere: !isHere })}>
-              {isHere ? 'I’m leaving' : 'I’m here'}
-            </Button>
+            <ClockButtons clock={now} />
           </Panel>
           <Panel title="My shifts" note="The next two weeks">
             {shifts.length === 0 && <Typography color="textSecondary">Nothing planned.</Typography>}
@@ -131,6 +138,16 @@ function MyWorkPage() {
         </Columns>
       </Box>
       {printing && <PayslipSheet slip={printing} hospital={printing.hospital} fromDay={printing.fromDay} toDay={printing.toDay} />}
+      {writing && (
+        <ReportDialog
+          {...writing}
+          onClose={() => setWriting(null)}
+          onSaved={({ message }) => {
+            setWriting(null)
+            dialogs.setNotice(message)
+          }}
+        />
+      )}
       <FormDialogs {...dialogs} />
     </>
   )

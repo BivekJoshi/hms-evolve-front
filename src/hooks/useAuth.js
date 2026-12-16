@@ -1,10 +1,12 @@
 import { useContext } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  arriveAtAddress,
   changePassword,
   confirmTwoStep,
   forgotPassword,
   getSecurity,
+  leaveForAddress,
   login,
   loginWithCode,
   logout,
@@ -38,6 +40,11 @@ export const useLoginCode = () =>
 
 export const useSignup = () =>
   useMutationOnce({ mutationFn: signup, onSuccess: (data) => replaceSession(pickSession(data)) })
+
+/** Going on at the hospital's own address, as the same person (components/common/MoveToAddress.jsx, pages/EnterPage.jsx). */
+export const useLeaveForAddress = () => useMutationOnce({ mutationFn: leaveForAddress })
+export const useArriveAtAddress = () =>
+  useMutationOnce({ mutationFn: arriveAtAddress, onSuccess: (data) => replaceSession(pickSession(data)) })
 
 /**
  * Only a sign-out the server confirmed counts: otherwise the cookie is still

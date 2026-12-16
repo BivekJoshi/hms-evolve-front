@@ -12,18 +12,16 @@ import { ATTENDANCE_FIELDS, CANCEL_REASON_FIELDS } from '../../constants/hr.js'
 import { ROLE_LABELS } from '../../constants/roles.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useAddAttendance, useAttendance, useCorrectAttendance } from '../../hooks/useHr.js'
+import { formatMinutes } from '../../utils/format.js'
+import { tokens } from '../../theme/tokens.js'
 import { formatLongDay, formatTime, hasPassed, hospitalDay, toLocalInput, toMoment } from '../../utils/hospitalTime.js'
 
 const LATE_AFTER = 15 * 60 * 1000
 
-const sayLength = (entries) => {
-  const minutes = Math.round(entries.reduce((sum, { cameAt, leftAt }) => sum + (leftAt ? new Date(leftAt) - new Date(cameAt) : 0), 0) / 60_000)
-  return minutes ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : '—'
-}
-
 /** Where someone stands on that day, as words and a colour. */
 function standing({ entries, shifts: [shift], leave }) {
-  if (entries.some((entry) => entry.isOpen)) return ['Here now', 'primary.main']
+  const now = entries.find((entry) => entry.isOpen)
+  if (now) return now.breakSince ? [`On a break since ${formatTime(now.breakSince)}`, tokens.amberInk] : ['Here now', 'primary.main']
   if (entries.length) return entries.some((entry) => !entry.leftAt) ? ['Did not press when leaving', 'error.main'] : ['Was here', 'text.primary']
   if (leave) return [leave.isHalfDay ? `${leave.type}, half a day` : leave.type, 'text.primary']
   if (shift) return hasPassed(shift.startsAt) ? ['Did not come', 'error.main'] : ['Expected', 'text.secondary']
@@ -38,7 +36,7 @@ function AttendancePage() {
   const query = useAttendance(day)
   const dialogs = useFormDialog({ add: useAddAttendance(), correct: useCorrectAttendance() })
   const people = query.data?.people ?? []
-  const toTimes = ({ cameAt, leftAt }) => ({ cameAt: cameAt && toMoment(cameAt), leftAt: leftAt ? toMoment(leftAt) : null })
+  const toTimes = ({ cameAt, leftAt, breakMinutes }) => ({ cameAt: cameAt && toMoment(cameAt), leftAt: leftAt ? toMoment(leftAt) : null, breakMinutes: Number(breakMinutes) })
 
   const add = (person) =>
     dialogs.open('add', {
@@ -52,9 +50,9 @@ function AttendancePage() {
   const correct = (person, entry) =>
     dialogs.open('correct', {
       title: `Correct the entry of ${person.name}`,
-      text: 'The old entry is kept, but no longer counts.',
-      fields: [...ATTENDANCE_FIELDS.slice(0, 2), ...CANCEL_REASON_FIELDS],
-      initialValues: { cameAt: toLocalInput(entry.cameAt), leftAt: entry.leftAt ? toLocalInput(entry.leftAt) : '' },
+      text: `The old entry is kept, but no longer counts.${entry.breakSince ? ` The break that began at ${formatTime(entry.breakSince)} has not ended. If they have left, add its minutes to the break.` : ''}`,
+      fields: [...ATTENDANCE_FIELDS.filter((field) => field.name !== 'note'), ...CANCEL_REASON_FIELDS],
+      initialValues: { cameAt: toLocalInput(entry.cameAt), leftAt: entry.leftAt ? toLocalInput(entry.leftAt) : '', breakMinutes: entry.breakMinutes },
       toPayload: ({ reason, ...values }) => ({ id: entry.id, reason, ...toTimes(values) }),
       submitLabel: 'Save entry',
     })
@@ -87,7 +85,16 @@ function AttendancePage() {
           )
         }),
     },
-    { label: 'Time', nowrap: true, render: (row) => sayLength(row.entries) },
+    {
+      label: 'Worked',
+      nowrap: true,
+      render: (row) => (
+        <>
+          {row.workedMinutes > 0 ? formatMinutes(row.workedMinutes) : '—'}
+          {row.breakMinutes > 0 && <Typography variant="body2" color="textSecondary">Break {formatMinutes(row.breakMinutes)}</Typography>}
+        </>
+      ),
+    },
     {
       label: 'Day',
       render: (row) => {
@@ -103,7 +110,7 @@ function AttendancePage() {
     <Box>
       <PageHeader
         title="Attendance"
-        description={`${formatLongDay(day)}. People press a button on their own page, My work.`}
+        description={`${formatLongDay(day)}. People press “I’m here” under their own name, or on My work.`}
         action={<Button variant="outlined" color="inherit" size="large" startIcon={<PrintOutlined />} onClick={() => window.print()}>Print</Button>}
       />
       <DayStepper day={day} onChange={(next) => setSearchParams(next === today ? {} : { day: next }, { replace: true })} />

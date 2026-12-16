@@ -1,3 +1,4 @@
+import { useEffect, useEffectEvent } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as hr from '../api/hr.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
@@ -22,8 +23,43 @@ const reread = (...queryKey) => (queryClient) => queryClient.invalidateQueries({
 // A person's own work
 
 export const useMyWork = () => useQuery({ queryKey: QUERY_KEYS.myWork, queryFn: hr.getMyWork, staleTime: 0 })
-const keepWork = (queryClient, { work }) => queryClient.setQueryData(QUERY_KEYS.myWork, work)
-export const usePressClock = () => useHrChange(hr.pressClock, keepWork)
+/**
+ * Whether this person is at work or on a break, and their time and report of the day.
+ * Read again on coming back to the tab, as they may have pressed it on another device,
+ * and every minute while `live`, where the time is shown.
+ */
+export const useMyClock = ({ enabled = true, live = false } = {}) =>
+  useQuery({ queryKey: QUERY_KEYS.myClock, queryFn: hr.getMyClock, enabled, refetchOnWindowFocus: true, refetchInterval: live ? 60 * 1000 : false })
+const keepWork = (queryClient, { work }) => {
+  queryClient.setQueryData(QUERY_KEYS.myWork, work)
+  queryClient.setQueryData(QUERY_KEYS.myClock, work.clock)
+}
+/** The clock and a report also show in the month of days, and on the admin's pages. */
+const keepDay = (queryClient, response) => {
+  keepWork(queryClient, response)
+  for (const queryKey of [['hr', 'work-days'], ['hr', 'work-reports'], ['hr', 'attendance']]) queryClient.invalidateQueries({ queryKey })
+}
+
+/** Runs `onRefused` whenever the server refuses a change, on any page, because this person is not at work or is on a break. */
+export function useRefusedAway(onRefused) {
+  const queryClient = useQueryClient()
+  const tell = useEffectEvent(onRefused)
+  useEffect(
+    () =>
+      queryClient.getMutationCache().subscribe(({ type, action }) => {
+        if (type !== 'updated' || action.type !== 'error' || !['NOT_HERE', 'ON_BREAK'].includes(action.error?.code)) return
+        // Read first, so that the right button is there when the menu opens.
+        queryClient.refetchQueries({ queryKey: QUERY_KEYS.myClock, exact: true }).finally(() => tell())
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.myWork, exact: true })
+      }),
+    [queryClient],
+  )
+}
+export const usePressClock = () => useHrChange(hr.pressClock, keepDay)
+export const usePressBreak = () => useHrChange(hr.pressBreak, keepDay)
+export const useSaveReport = () => useHrChange(hr.saveReport, keepDay)
+/** A month of days at work, one's own without a `personId`. */
+export const useWorkDays = ({ personId, month }) => useQuery({ queryKey: QUERY_KEYS.workDays({ personId, month }), queryFn: () => hr.getWorkDays({ personId, month }) })
 export const useAskLeave = () => useHrChange(hr.askLeave, keepWork)
 export const useCancelMyLeave = () => useHrChange(hr.cancelMyLeave, keepWork)
 export const useAddNote = () => useHrChange(hr.addNote, keepWork)
@@ -71,6 +107,8 @@ export const useRemoveShift = () => useHrChange(hr.removeShift, reread('roster')
 export const useAttendance = (day) => useQuery({ queryKey: QUERY_KEYS.attendance(day), queryFn: () => hr.getAttendance(day), placeholderData: keepPreviousData, refetchInterval: 60 * 1000 })
 export const useAddAttendance = () => useHrChange(hr.addAttendance, reread('attendance'))
 export const useCorrectAttendance = () => useHrChange(hr.correctAttendance, reread('attendance'))
+/** What people wrote about a day, for the admin. */
+export const useWorkReports = (day) => useQuery({ queryKey: QUERY_KEYS.workReports(day), queryFn: () => hr.getReports(day), refetchInterval: 60 * 1000 })
 
 // Payroll
 

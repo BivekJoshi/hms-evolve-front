@@ -1,173 +1,93 @@
-import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link as RouterLink, useNavigate, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
+import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
-import Paper from '@mui/material/Paper'
-import Typography from '@mui/material/Typography'
-import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
-import WeeklyHours from '../../components/booking/WeeklyHours.jsx'
 import Columns from '../../components/common/Columns.jsx'
-import PageHeader from '../../components/common/PageHeader.jsx'
+import FormDialogs from '../../components/common/FormDialogs.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
-import FormDialog from '../../form/FormDialog.jsx'
-import FormFieldGrid from '../../form/FormFieldGrid.jsx'
-import { TIME_OFF_FIELDS } from '../../constants/booking.js'
+import RecordHeader from '../../components/common/RecordHeader.jsx'
+import StatusChip from '../../components/common/StatusChip.jsx'
+import HoursPanel from '../../components/doctor/HoursPanel.jsx'
+import TimeOffPanel from '../../components/doctor/TimeOffPanel.jsx'
+import TodayPanel from '../../components/doctor/TodayPanel.jsx'
+import { DOCTOR_TODAY, doctorFields } from '../../constants/booking.js'
+import { ROUTES, staffMemberPath } from '../../constants/routes.js'
+import { currentTimeOff, describeTimeOff, doctorToday } from '../../helper/doctor.js'
+import { initialsOf } from '../../helper/navigation.js'
+import { useAuth } from '../../hooks/useAuth.js'
 import { useAddTimeOff, useDoctor, useRemoveTimeOff, useUpdateDoctor } from '../../hooks/useDoctors.js'
+import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useDepartments } from '../../hooks/useStaff.js'
 import { tokens } from '../../theme/tokens.js'
-import { formatDay, formatTime, toMoment } from '../../utils/hospitalTime.js'
+import { formatMoney } from '../../utils/format.js'
 
-const panel = { p: { xs: 2, md: 3 }, borderColor: tokens.line }
+const NOT_SET = 'Not set'
 
-/** The profile and the week, saved together in one request. */
-function DoctorForm({ doctor, departments }) {
-  const [values, setValues] = useState(() => ({
-    departmentId: doctor.department?.id ?? '',
-    specialty: doctor.specialty ?? '',
-    qualification: doctor.qualification ?? '',
-    registrationNo: doctor.registrationNo ?? '',
-    room: doctor.room ?? '',
-    slotMinutes: String(doctor.slotMinutes),
-    consultationFee: String(doctor.consultationFee),
-  }))
-  const [hours, setHours] = useState(doctor.hours)
-  const save = useUpdateDoctor()
+/** One doctor: who they are, when they see patients, and who comes today. The desk reads it; an admin changes one part at a time. */
+function DoctorPage() {
+  const { doctorId } = useParams()
+  const { can } = useAuth()
+  const navigate = useNavigate()
+  const canEdit = can('doctor:manage')
+  const { data: doctor, isPending, error } = useDoctor(doctorId)
+  const { data: departments, error: departmentsError } = useDepartments({ enabled: canEdit })
+  const dialogs = useFormDialog({ edit: useUpdateDoctor(), addTimeOff: useAddTimeOff(), removeTimeOff: useRemoveTimeOff() })
 
-  // A department that was turned off stays choosable for a doctor already in it.
-  const choices = departments.filter((department) => department.isActive || department.id === doctor.department?.id)
-  const fields = [
-    { name: 'departmentId', label: 'Department', type: 'select', options: [{ value: '', label: 'None' }, ...choices.map(({ id, name }) => ({ value: id, label: name }))] },
-    { name: 'specialty', label: 'Specialty', hint: 'For example, Cardiologist' },
-    { name: 'qualification', label: 'Qualification', hint: 'For example, MBBS, MD' },
-    { name: 'registrationNo', label: 'Council registration number' },
-    { name: 'room', label: 'Room', hint: 'Shown in the waiting room when a patient is called' },
-    { name: 'slotMinutes', label: 'Minutes per appointment', type: 'number', min: 5 },
-    { name: 'consultationFee', label: 'Consultation fee (NPR)', type: 'number', min: 0, step: 0.01, hint: 'Before tax. 0 means free: no payment before check-in' },
-  ]
+  if (isPending) return <PageLoader />
+  if (error) return <Alert severity="error">{error.message}</Alert>
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    save.mutate({ id: doctor.id, ...values, departmentId: values.departmentId || null, hours })
+  const { id, name, department, specialty, qualification, registrationNo, room, phone, slotMinutes, consultationFee } = doctor
+  const away = currentTimeOff(doctor)
+
+  const edit = () => {
+    const before = { name, phone, departmentId: department?.id, specialty, qualification, registrationNo, room, slotMinutes, consultationFee }
+    dialogs.open('edit', {
+      title: `Edit ${name}`,
+      // A department that was turned off stays choosable for a doctor already in it.
+      fields: doctorFields(departments.filter((item) => item.isActive || item.id === department?.id)),
+      initialValues: before,
+      // Only what was changed, so that a colleague's change made meanwhile stays.
+      toPayload: (values) => ({ id, ...Object.fromEntries(Object.entries(values).filter(([field, value]) => value !== String(before[field] ?? ''))) }),
+      submitLabel: 'Save changes',
+    })
   }
 
   return (
-    <Paper component="form" noValidate onSubmit={handleSubmit} variant="outlined" sx={panel}>
-      <FormFieldGrid
-        fields={fields}
-        values={values}
-        onChange={(name, value) => {
-          setValues((current) => ({ ...current, [name]: value }))
-          save.reset()
-        }}
-        disabled={save.isPending}
-      />
-      <Typography variant="h3" component="h2" sx={{ mt: 4, mb: 0.5 }}>
-        Weekly hours
-      </Typography>
-      <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
-        Patients can be booked within these times. Appointments already booked stay as they are.
-      </Typography>
-      <WeeklyHours
-        hours={hours}
-        onChange={(next) => {
-          setHours(next)
-          save.reset()
-        }}
-        disabled={save.isPending}
-      />
-      <Box sx={{ pt: 2.5, borderTop: `1px solid ${tokens.line}` }}>
-        {save.isError && <Alert severity="error" sx={{ mb: 2 }}>{save.error.message}</Alert>}
-        {save.isSuccess && <Alert severity="success" sx={{ mb: 2 }}>{save.data.message}</Alert>}
-        <Button type="submit" variant="contained" size="large" loading={save.isPending}>
-          Save doctor
-        </Button>
-      </Box>
-    </Paper>
-  )
-}
-
-function TimeOff({ doctor }) {
-  const [adding, setAdding] = useState(false)
-  const add = useAddTimeOff()
-  const remove = useRemoveTimeOff()
-  const affected = add.data?.bookedDuring ?? 0
-
-  return (
-    <Paper variant="outlined" sx={panel}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, mb: 1 }}>
-        <Typography variant="h3" component="h2">Time off</Typography>
-        <Button
-          variant="outlined"
-          color="inherit"
-          size="small"
-          onClick={() => {
-            add.reset()
-            setAdding(true)
-          }}
-        >
-          Add time off
-        </Button>
-      </Box>
-      {affected > 0 && (
-        <Alert severity="warning" sx={{ mb: 2 }}>
-          {affected} booked {affected === 1 ? 'appointment falls' : 'appointments fall'} in this time off. Reschedule {affected === 1 ? 'it' : 'them'} from the
-          Appointments page.
-        </Alert>
-      )}
-      {remove.isError && <Alert severity="error" sx={{ mb: 2 }}>{remove.error.message}</Alert>}
-      {doctor.timeOff.length === 0 && <Typography color="textSecondary">None planned.</Typography>}
-      <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
-        {doctor.timeOff.map((item) => (
-          <Box component="li" key={item.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1 }}>
-            <Box sx={{ flex: 1 }}>
-              <Typography>
-                {formatDay(item.startsAt)}, {formatTime(item.startsAt)} – {formatDay(item.endsAt)}, {formatTime(item.endsAt)}
-              </Typography>
-              {item.reason && <Typography variant="body2" color="textSecondary">{item.reason}</Typography>}
-            </Box>
-            <IconButton
-              aria-label={`Remove time off from ${formatDay(item.startsAt)}`}
-              onClick={() => remove.mutate({ doctorId: doctor.id, id: item.id })}
-              disabled={remove.isPending}
-            >
-              <DeleteOutlined fontSize="small" />
-            </IconButton>
+    <>
+      <RecordHeader
+        photo={<Avatar aria-hidden variant="rounded" sx={{ width: 72, height: 72, borderRadius: '8px', bgcolor: tokens.wardTint, color: 'primary.main', fontSize: '1.5rem', fontWeight: 600, display: { xs: 'none', sm: 'flex' } }}>{initialsOf(name.replace(/^dr\.?\s+/i, ''))}</Avatar>}
+        name={name}
+        status={<StatusChip status={doctorToday(doctor)} meta={DOCTOR_TODAY} />}
+        facts={[
+          ['Department', department?.name ?? NOT_SET],
+          ['Specialty', specialty ?? NOT_SET],
+          ['Qualification', qualification ?? NOT_SET],
+          ['Council registration', registrationNo ?? NOT_SET],
+          ['Room', room ?? NOT_SET],
+          ['Phone', phone ?? NOT_SET],
+          ['Per appointment', `${slotMinutes} minutes`],
+          ['Fee before tax', consultationFee ? formatMoney(consultationFee) : 'Free'],
+        ]}
+        action={
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            {can('hr:manage') && <Button color="inherit" component={RouterLink} to={staffMemberPath(id)}>Job, papers and pay</Button>}
+            {canEdit && <Button variant="outlined" onClick={edit} disabled={!departments}>Edit</Button>}
+            {can('appointment:book') && <Button variant="contained" onClick={() => navigate(ROUTES.NEW_APPOINTMENT, { state: { doctorId: id } })}>Book</Button>}
           </Box>
-        ))}
-      </Box>
-      {adding && (
-        <FormDialog
-          title="Add time off"
-          fields={TIME_OFF_FIELDS}
-          mutation={add}
-          toPayload={(values) => ({ doctorId: doctor.id, reason: values.reason, startsAt: toMoment(values.startsAt), endsAt: toMoment(values.endsAt) })}
-          submitLabel="Add time off"
-          onClose={() => setAdding(false)}
-          onSaved={() => setAdding(false)}
-        />
-      )}
-    </Paper>
-  )
-}
-
-function DoctorPage() {
-  const { doctorId } = useParams()
-  const doctor = useDoctor(doctorId)
-  const departments = useDepartments()
-  const error = doctor.error ?? departments.error
-
-  if (error) return <Alert severity="error">{error.message}</Alert>
-  if (doctor.isPending || departments.isPending) return <PageLoader />
-
-  return (
-    <Box>
-      <PageHeader title={doctor.data.name} />
-      <Columns side={<TimeOff doctor={doctor.data} />}>
-        <DoctorForm key={doctor.data.id} doctor={doctor.data} departments={departments.data} />
+        }
+      />
+      {departmentsError && <Alert severity="error" sx={{ mb: 2.5 }}>{departmentsError.message}</Alert>}
+      {away && <Alert severity="warning" sx={{ mb: 2.5 }}>Away: {describeTimeOff(away)}.</Alert>}
+      <Columns
+        sideWidth="minmax(0, 1fr)"
+        side={<HoursPanel key={id} doctor={doctor} canEdit={canEdit} onSaved={dialogs.setNotice} />}
+      >
+        {can('appointment:view') && <TodayPanel doctorId={id} />}
+        <TimeOffPanel key={id} doctor={doctor} canEdit={canEdit} dialogs={dialogs} />
       </Columns>
-    </Box>
+      <FormDialogs {...dialogs} />
+    </>
   )
 }
 

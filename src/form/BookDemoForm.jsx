@@ -66,8 +66,8 @@ function BookDemoForm() {
         sx={{
           flexShrink: 0,
           bgcolor: '#FFFFFF',
-          color: tokens.ink,
-          '&:hover': { bgcolor: tokens.wardTint },
+          color: '#14232B',
+          '&:hover': { bgcolor: '#E4F0EA' },
         }}
       >
         Book a demo

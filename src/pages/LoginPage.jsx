@@ -5,7 +5,7 @@ import Link from '@mui/material/Link'
 import AuthPanel from '../components/common/AuthPanel.jsx'
 import LoginCodeForm from '../form/LoginCodeForm.jsx'
 import LoginForm from '../form/LoginForm.jsx'
-import { SINGLE_HOSPITAL } from '../config/env.js'
+import { SITE_SLUG } from '../config/env.js'
 import { ROUTES } from '../constants/routes.js'
 import { useAuth } from '../hooks/useAuth.js'
 
@@ -29,7 +29,7 @@ function LoginPage() {
   return (
     <AuthPanel
       title="Sign in"
-      text={SINGLE_HOSPITAL ? 'Use the email and password your admin gave you.' : 'For hospital staff and platform administrators.'}
+      text={SITE_SLUG ? 'Use the email and password your admin gave you.' : 'For hospital staff and platform administrators.'}
       footer={
         <>
           <span>
@@ -37,7 +37,7 @@ function LoginPage() {
               Forgot your password?
             </Link>
           </span>
-          {!SINGLE_HOSPITAL && (
+          {!SITE_SLUG && (
             <span>
               New to HMS Evolve?{' '}
               <Link component={RouterLink} to={ROUTES.SIGNUP} underline="hover" sx={{ fontWeight: 600 }}>

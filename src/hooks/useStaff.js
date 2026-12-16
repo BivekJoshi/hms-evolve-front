@@ -12,7 +12,7 @@ export const useStaff = (params, options) =>
 /** How someone signs in, for their admin. */
 export const useStaffAccess = (id) => useQuery({ queryKey: QUERY_KEYS.staffAccess(id), queryFn: () => getStaffAccess(id) })
 
-export const useDepartments = () => useQuery({ queryKey: QUERY_KEYS.departments, queryFn: listDepartments })
+export const useDepartments = ({ enabled = true } = {}) => useQuery({ queryKey: QUERY_KEYS.departments, queryFn: listDepartments, enabled })
 
 /** Names, roles and departments also show on the doctor list, so that is marked out of date too. */
 function useSetupChange(mutationFn, key) {

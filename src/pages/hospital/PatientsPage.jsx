@@ -4,32 +4,42 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
-import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import PatientDialog from '../../components/booking/PatientDialog.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
+import PatientFilters from '../../components/record/PatientFilters.jsx'
 import { GENDER_LABELS } from '../../constants/booking.js'
 import { patientPath, ROUTES } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
+import { usePatientFilters } from '../../hooks/usePatientFilters.js'
 import { useRecords } from '../../hooks/useRecords.js'
-import { ageFrom } from '../../utils/hospitalTime.js'
+import { ageFrom, formatPastDay } from '../../utils/hospitalTime.js'
 
 const DIED = { DIED: { label: 'Died', color: 'default' } }
+
+/** When they were last here, and below it where and with whom. */
+function LastSeen({ lastSeen }) {
+  if (!lastSeen) return '—'
+  return (
+    <>
+      <Typography noWrap sx={{ fontWeight: lastSeen.isHere ? 600 : undefined }}>{lastSeen.isHere ? 'In a bed now' : formatPastDay(lastSeen.at)}</Typography>
+      <Typography variant="body2" color="textSecondary">{[lastSeen.department, lastSeen.doctor].filter(Boolean).join(' · ')}</Typography>
+    </>
+  )
+}
 
 /** The patients this person may open: for the desk all of them, for a doctor their own. */
 function PatientsPage() {
   const { can } = useAuth()
   const navigate = useNavigate()
-  const [text, setText] = useState('')
-  const [page, setPage] = useState(1)
+  const { filters, change, clear, setPage, params } = usePatientFilters()
   const [isAdding, setIsAdding] = useState(false)
   const [notice, setNotice] = useState('')
-  const search = useDebouncedValue(text.trim())
   const isDesk = can('patient:manage')
-  const query = useRecords({ page, ...(search && { search }) })
+  const query = useRecords(params)
 
   const columns = [
     { label: 'No.', render: (row) => row.patientNo },
@@ -45,7 +55,8 @@ function PatientsPage() {
     { label: 'Age', render: (row) => ageFrom(row.dateOfBirth) ?? '—' },
     { label: 'Gender', render: (row) => GENDER_LABELS[row.gender] },
     { label: 'Phone', nowrap: true, render: (row) => row.phone ?? '—' },
-    { label: 'Address', render: (row) => row.address ?? '—' },
+    { label: 'Address', wide: true, render: (row) => row.address ?? '—' },
+    { label: 'Last seen', render: (row) => <LastSeen lastSeen={row.lastSeen} /> },
     {
       label: 'Actions',
       align: 'right',
@@ -66,7 +77,7 @@ function PatientsPage() {
   ]
 
   let emptyText = isDesk ? 'No patients registered yet.' : 'Patients appear here once they have an appointment or a bed.'
-  if (search) emptyText = 'No patient matches this search.'
+  if (Object.keys(params).length > 1) emptyText = 'No patient matches. Take off a filter to see more.' // more than the page number
 
   return (
     <Box>
@@ -86,19 +97,7 @@ function PatientsPage() {
         columns={columns}
         empty={emptyText}
         onPageChange={setPage}
-        toolbar={
-          <TextField
-            label="Search"
-            placeholder="Name, phone or patient number"
-            size="small"
-            value={text}
-            onChange={(event) => {
-              setText(event.target.value)
-              setPage(1)
-            }}
-            sx={{ m: 2, width: 320, maxWidth: 'calc(100% - 32px)' }}
-          />
-        }
+        toolbar={<PatientFilters filters={filters} change={change} clear={clear} total={query.data?.total} />}
       />
       {isAdding && (
         <PatientDialog

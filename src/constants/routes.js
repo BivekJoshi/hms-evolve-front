@@ -4,12 +4,16 @@ export const ROUTES = {
   SIGNUP: '/signup',
   FORGOT_PASSWORD: '/forgot-password',
   RESET_PASSWORD: '/reset-password',
+  /** Where a signed-in person arrives from another address, with a ticket behind the #. */
+  ENTER: '/enter',
   ACCOUNT: '/account',
   KYB: '/kyb',
   DASHBOARD: '/dashboard',
   APPOINTMENTS: '/appointments',
   NEW_APPOINTMENT: '/appointments/new',
   APPOINTMENT: '/appointments/:appointmentId',
+  /** The desk scans the ticket of a patient who has arrived. */
+  CHECK_IN: '/check-in',
   VISIT: '/appointments/:appointmentId/visit',
   PATIENTS: '/patients',
   PATIENT: '/patients/:patientId',
@@ -69,6 +73,20 @@ export const ROUTES = {
   INSURERS: '/insurers',
   LICENCES: '/licences',
   LETTERHEAD: '/letterhead',
+  WEBSITE: '/website',
+  WEBSITE_FRONT: '/website/front',
+  WEBSITE_LOOK: '/website/look',
+  WEBSITE_PAGES: '/website/pages',
+  WEBSITE_PAGE: '/website/pages/:pageId',
+  WEBSITE_POSTS: '/website/news',
+  WEBSITE_NEW_POST: '/website/news/new',
+  WEBSITE_POST: '/website/news/:postId',
+  WEBSITE_FILES: '/website/files',
+  WEBSITE_LINKS: '/website/links',
+  WEBSITE_MESSAGES: '/website/messages',
+  WEBSITE_PREVIEW: '/website/preview',
+  WEBSITE_FAQS: '/website/faqs',
+  WEBSITE_TESTIMONIALS: '/website/testimonials',
   EQUIPMENT: '/equipment',
   EQUIPMENT_ITEM: '/equipment/:equipmentId',
   REPORTS: '/reports',
@@ -77,6 +95,7 @@ export const ROUTES = {
   MY_WORK: '/my-work',
   ROSTER: '/roster',
   ATTENDANCE: '/attendance',
+  WORK_REPORTS: '/work-reports',
   LEAVE: '/leave',
   ACCOUNTS: '/accounts',
   BOOK_ACCOUNT: '/accounts/ledger/:bookAccountId',
@@ -151,5 +170,8 @@ export const depositPath = (patientId) => `/deposits/${patientId}`
 export const billPath = (id) => `/bills/${id}`
 
 export const doctorPath = (id) => `/doctors/${id}`
+
+/** One doctor's appointments, today's unless given a day. */
+export const doctorAppointmentsPath = (id, day) => `/appointments?doctor=${id}${day ? `&day=${day}` : ''}`
 
 export const adminKybReviewPath = (hospitalId) => `/admin/kyb/${hospitalId}`

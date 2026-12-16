@@ -9,7 +9,7 @@ const HEIGHT = 208
 const EDGE = 4 // SD shown above and below; further off sits on the edge
 const SIDE = 4 // percent left free on both sides
 const LINES = [3, 2, 1, 0, -1, -2, -3]
-const COLORS = { OK: tokens.chart, WARNING: tokens.amber, OUT: tokens.brick }
+const COLORS = { OK: tokens.good, WARNING: tokens.amber, OUT: tokens.brick }
 
 const heightOf = (sd) => ((EDGE - Math.max(-EDGE, Math.min(EDGE, sd))) / (2 * EDGE)) * HEIGHT
 const lowerFirst = (text) => text[0].toLowerCase() + text.slice(1)

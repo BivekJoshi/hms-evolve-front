@@ -50,7 +50,7 @@ function ColumnChart({ bars, sayTick = String, summary, strongLast = false }) {
               return (
                 <Tooltip key={key} placement="top" title={<><strong>{title}</strong><br />{note}</>}>
                   {/* The whole column answers the pointer, not only the bar. */}
-                  <Box sx={{ position: 'relative', '&:hover .hms-bar': { bgcolor: 'primary.main' }, '&:hover': { bgcolor: 'rgba(20, 35, 43, 0.03)' } }}>
+                  <Box sx={{ position: 'relative', '&:hover .hms-bar': { bgcolor: 'primary.main' }, '&:hover': { bgcolor: 'action.hover' } }}>
                     <Box
                       className="hms-bar"
                       sx={{

@@ -53,11 +53,19 @@ export function monthOf(day, back = 0) {
   return { from: iso(new Date(Date.UTC(year, month - 1 - back, 1))), to: iso(new Date(Date.UTC(year, month - back, 0))) }
 }
 
+const monthFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' })
+
+/** "December 2026" for "2026-12". */
+export const formatMonth = (month) => monthFormat.format(new Date(`${month}-01`))
+
 /** Whether this moment has come. */
 export const hasPassed = (value) => new Date(value) <= new Date()
 
 /** A datetime-local input's value, meant as hospital time, as the moment it is. */
 export const toMoment = (localValue) => new Date(`${localValue}:00${OFFSET}`).toISOString()
+
+/** "09:30" -> "9:30 AM" */
+export const formatClock = (time) => formatTime(toMoment(`2026-01-01T${time}`))
 
 /** Age in whole years from "1990-04-13", or null. */
 export function ageFrom(dateOfBirth) {

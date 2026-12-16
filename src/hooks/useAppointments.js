@@ -17,7 +17,7 @@ export const useAppointments = (params, { live = false } = {}) =>
 /** Everyone checked in and waiting today, in token order, with the day's counts. */
 export const useWaitingPatients = () => useAppointments({ day: hospitalDay(), page: 1, status: 'CHECKED_IN' }, { live: true })
 
-export const useAppointment = (id) => useQuery({ queryKey: QUERY_KEYS.appointment(id), queryFn: () => getAppointment(id) })
+export const useAppointment = (id) => useQuery({ queryKey: QUERY_KEYS.appointment(id), queryFn: () => getAppointment(id), enabled: Boolean(id) })
 
 /**
  * Every booking action answers with the whole appointment. Keep it for the ticket

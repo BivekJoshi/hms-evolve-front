@@ -19,7 +19,7 @@ function NavBar() {
       position="sticky"
       elevation={0}
       sx={{
-        bgcolor: 'rgba(244, 246, 244, 0.92)',
+        bgcolor: `color-mix(in srgb, ${tokens.linen} 92%, transparent)`,
         backdropFilter: 'blur(8px)',
         color: 'text.primary',
         borderBottom: `1px solid ${tokens.line}`,

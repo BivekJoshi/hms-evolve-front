@@ -21,7 +21,7 @@ function numberInputProps(field) {
  * Renders fields from config (constants/kyb.js, plans.js, booking.js): text,
  * email, tel, number, date, datetime-local, password, select, choice (a long list, found by typing), checkbox or file, two
  * to a row on wider screens. `suggestions` are offered while typing. `full` fields span the row; `multiline` text fields grow from
- * `minRows`. `wide` is for a form that has the whole page: three to a row there.
+ * `minRows`, and `maxLength` stops any text there. `wide` is for a form that has the whole page: three to a row there.
  */
 function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false, wide = false }) {
   return (
@@ -69,7 +69,7 @@ function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false
             fullWidth
             sx={column}
             slotProps={{
-              htmlInput: field.type === 'number' ? numberInputProps(field) : (listId && { list: listId }) || (field.type === 'date' && field.min ? { min: field.min } : undefined),
+              htmlInput: field.type === 'number' ? numberInputProps(field) : (listId && { list: listId }) || (field.type === 'date' && field.min ? { min: field.min } : field.maxLength && { maxLength: field.maxLength }),
               inputLabel: isDate(field) ? { shrink: true } : undefined,
             }}
           >

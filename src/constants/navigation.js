@@ -1,7 +1,11 @@
+import AddOutlined from '@mui/icons-material/AddOutlined'
+import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined'
 import ApartmentOutlined from '@mui/icons-material/ApartmentOutlined'
 import BadgeOutlined from '@mui/icons-material/BadgeOutlined'
 import CardMembershipOutlined from '@mui/icons-material/CardMembershipOutlined'
+import CategoryOutlined from '@mui/icons-material/CategoryOutlined'
 import ContactMailOutlined from '@mui/icons-material/ContactMailOutlined'
+import EditNoteOutlined from '@mui/icons-material/EditNoteOutlined'
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined'
 import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined'
 import LocalPharmacyOutlined from '@mui/icons-material/LocalPharmacyOutlined'
@@ -13,6 +17,7 @@ import GppMaybeOutlined from '@mui/icons-material/GppMaybeOutlined'
 import LockOutlined from '@mui/icons-material/LockOutlined'
 import DeleteSweepOutlined from '@mui/icons-material/DeleteSweepOutlined'
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined'
+import ManageAccountsOutlined from '@mui/icons-material/ManageAccountsOutlined'
 import HandymanOutlined from '@mui/icons-material/HandymanOutlined'
 import FeedOutlined from '@mui/icons-material/FeedOutlined'
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined'
@@ -23,6 +28,7 @@ import MonitorHeartOutlined from '@mui/icons-material/MonitorHeartOutlined'
 import ImageSearchOutlined from '@mui/icons-material/ImageSearchOutlined'
 import AssignmentIndOutlined from '@mui/icons-material/AssignmentIndOutlined'
 import PersonalInjuryOutlined from '@mui/icons-material/PersonalInjuryOutlined'
+import QrCodeScannerOutlined from '@mui/icons-material/QrCodeScannerOutlined'
 import PriceChangeOutlined from '@mui/icons-material/PriceChangeOutlined'
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined'
 import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined'
@@ -42,13 +48,18 @@ import DoorSlidingOutlined from '@mui/icons-material/DoorSlidingOutlined'
 import KingBedOutlined from '@mui/icons-material/KingBedOutlined'
 import ForwardToInboxOutlined from '@mui/icons-material/ForwardToInboxOutlined'
 import HealthAndSafetyOutlined from '@mui/icons-material/HealthAndSafetyOutlined'
+import HomeOutlined from '@mui/icons-material/HomeOutlined'
 import AccountBalanceOutlined from '@mui/icons-material/AccountBalanceOutlined'
 import AssessmentOutlined from '@mui/icons-material/AssessmentOutlined'
 import SavingsOutlined from '@mui/icons-material/SavingsOutlined'
+import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
 import SpaceDashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined'
 import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined'
+import FormatQuoteOutlined from '@mui/icons-material/FormatQuoteOutlined'
+import LanguageOutlined from '@mui/icons-material/LanguageOutlined'
+import QuizOutlined from '@mui/icons-material/QuizOutlined'
 import { HOSPITAL_ROLES, PLATFORM_ROLES } from './roles.js'
-import { ROUTES } from './routes.js'
+import { newEntryPath, ROUTES } from './routes.js'
 
 // Section links point at the landing page, so they work from any route.
 export const NAV_LINKS = [
@@ -67,34 +78,59 @@ export const FOOTER_LINKS = [
 const hospitalItem = (label, to, icon, permission, more) => ({ label, to, icon, permission, requireActiveHospital: true, ...more })
 
 /**
- * The signed-in app's sidebar, grouped by the work it is for. `roles`, `permission`
- * and `requireActiveHospital` mirror the guards on each route in router/index.jsx,
- * so nobody is shown a link that would only bounce them elsewhere. The first
- * section needs no heading.
+ * The sidebar's four main heads. Home is the daily work, Settings what is set up
+ * once and then rarely opened, Control who works here and what they did, and
+ * Others the rest. A head with nothing in it for this person is not shown.
+ */
+export const NAV_GROUPS = [
+  { key: 'home', label: 'Home', icon: HomeOutlined },
+  { key: 'settings', label: 'Settings', icon: SettingsOutlined },
+  { key: 'control', label: 'Control', icon: AdminPanelSettingsOutlined },
+  { key: 'others', label: 'Others', icon: CategoryOutlined },
+]
+
+/**
+ * The signed-in app's sidebar: sections, each under one of the heads above (`group`).
+ * `roles`, `permission` and `requireActiveHospital` mirror the guards on each route
+ * in router/index.jsx, so nobody is shown a link that would only bounce them
+ * elsewhere. `hideLabel`: the head above it says enough.
  */
 export const APP_NAV = [
   {
+    group: 'home',
     label: 'Platform',
+    hideLabel: true,
     roles: PLATFORM_ROLES,
     items: [
       { label: 'Verifications', to: ROUTES.ADMIN_KYB, icon: FactCheckOutlined, permission: 'verification:review' },
-      { label: 'Plans', to: ROUTES.ADMIN_PLANS, icon: CardMembershipOutlined, permission: 'plan:manage' },
       { label: 'Demo requests', to: ROUTES.ADMIN_DEMOS, icon: ContactMailOutlined, permission: 'demo:answer' },
     ],
   },
   {
+    group: 'settings',
+    label: 'Settings',
+    hideLabel: true,
+    roles: PLATFORM_ROLES,
+    items: [{ label: 'Plans', to: ROUTES.ADMIN_PLANS, icon: CardMembershipOutlined, permission: 'plan:manage' }],
+  },
+  {
+    group: 'home',
     label: 'Overview',
     hideLabel: true,
     roles: HOSPITAL_ROLES,
     items: [hospitalItem('Dashboard', ROUTES.DASHBOARD, SpaceDashboardOutlined), hospitalItem('Tasks', ROUTES.TASKS, TaskAltOutlined), hospitalItem('My work', ROUTES.MY_WORK, WorkHistoryOutlined)],
   },
   {
+    group: 'home',
     label: 'Patients',
     roles: HOSPITAL_ROLES,
     items: [
       hospitalItem('Appointments', ROUTES.APPOINTMENTS, EventAvailableOutlined, 'appointment:view'),
+      hospitalItem('Patient check-in', ROUTES.CHECK_IN, QrCodeScannerOutlined, 'appointment:check-in'),
       hospitalItem('Calls to make', ROUTES.REMINDERS, PhoneForwardedOutlined, 'appointment:book'),
       hospitalItem('Patients', ROUTES.PATIENTS, PersonalInjuryOutlined, 'record:view'),
+      // Not a setting: the front desk looks up who sees patients when, and time off is entered here.
+      hospitalItem('Doctors', ROUTES.DOCTORS, MedicalServicesOutlined, 'doctor:view'),
       hospitalItem('Referrals', ROUTES.REFERRALS, ForwardToInboxOutlined, 'referral:view'),
       hospitalItem('Admissions', ROUTES.ADMISSIONS, KingBedOutlined, 'admission:view'),
       hospitalItem('Ward board', ROUTES.WARD_BOARD, AssignmentIndOutlined, 'vitals:record'),
@@ -103,27 +139,33 @@ export const APP_NAV = [
     ],
   },
   {
-    label: 'Pharmacy and tests',
+    group: 'home',
+    label: 'Pharmacy',
     roles: HOSPITAL_ROLES,
     items: [
       hospitalItem('Pharmacy', ROUTES.PHARMACY, LocalPharmacyOutlined, 'pharmacy:dispense'),
       hospitalItem('Medicines', ROUTES.MEDICINES, MedicationOutlined, 'medicine:manage'),
       hospitalItem('Write-offs', ROUTES.WRITE_OFFS, DeleteSweepOutlined, 'medicine:manage'),
       hospitalItem('To look at again', ROUTES.REVIEWS, RateReviewOutlined, 'safety:review'),
-      hospitalItem('Medicine safety', ROUTES.MEDICINE_SAFETY, GppMaybeOutlined, 'medicine:manage'),
       hospitalItem('Controlled medicines', ROUTES.CONTROLLED, LockOutlined, 'medicine:manage'),
       hospitalItem('Purchases', ROUTES.PURCHASES, LocalShippingOutlined, 'purchase:view'),
       hospitalItem('Suppliers', ROUTES.SUPPLIERS, StorefrontOutlined, 'purchase:view'),
+    ],
+  },
+  {
+    group: 'home',
+    label: 'Tests',
+    roles: HOSPITAL_ROLES,
+    items: [
       hospitalItem('Laboratory', ROUTES.LAB, ScienceOutlined, 'lab:view', { end: true }),
       hospitalItem('Critical results', ROUTES.CRITICAL, CrisisAlertOutlined, 'lab:work'),
       hospitalItem('Sent to other labs', ROUTES.SEND_OUTS, OutboxOutlined, 'lab:work'),
       hospitalItem('Quality control', ROUTES.CONTROLS, BalanceOutlined, 'lab:tests'),
-      hospitalItem('Lab tests', ROUTES.LAB_TESTS, BiotechOutlined, 'lab:tests'),
       hospitalItem('Radiology', ROUTES.IMAGING, MonitorHeartOutlined, 'imaging:view', { end: true }),
-      hospitalItem('X-rays and scans', ROUTES.IMAGING_STUDIES, ImageSearchOutlined, 'imaging:studies'),
     ],
   },
   {
+    group: 'home',
     label: 'Money',
     roles: HOSPITAL_ROLES,
     items: [
@@ -134,32 +176,70 @@ export const APP_NAV = [
     ],
   },
   {
-    label: 'Staff',
+    group: 'settings',
+    label: 'Settings',
+    hideLabel: true,
+    roles: HOSPITAL_ROLES,
+    items: [
+      hospitalItem('Departments', ROUTES.DEPARTMENTS, ApartmentOutlined, 'department:manage'),
+      hospitalItem('Waiting room', ROUTES.WAITING_ROOM, TvOutlined, 'doctor:manage'),
+      hospitalItem('Operating rooms', ROUTES.OPERATING_ROOMS, DoorSlidingOutlined, 'theatre:setup'),
+      hospitalItem('Prices and tax', ROUTES.BILLING_SETUP, PriceChangeOutlined, 'billing:setup'),
+      hospitalItem('Insurers', ROUTES.INSURERS, HealthAndSafetyOutlined, 'insurer:manage'),
+      hospitalItem('Lab tests', ROUTES.LAB_TESTS, BiotechOutlined, 'lab:tests'),
+      hospitalItem('X-rays and scans', ROUTES.IMAGING_STUDIES, ImageSearchOutlined, 'imaging:studies'),
+      hospitalItem('Medicine safety', ROUTES.MEDICINE_SAFETY, GppMaybeOutlined, 'medicine:manage'),
+      hospitalItem('Letterhead', ROUTES.LETTERHEAD, FeedOutlined, 'letterhead:manage'),
+      // Until the hospital is verified everyone is sent here; afterwards only the admin has a use for it.
+      { label: 'Verification', to: ROUTES.KYB, icon: VerifiedUserOutlined, permissionOnceActive: 'kyb:manage' },
+    ],
+  },
+  {
+    group: 'control',
+    label: 'Control',
+    hideLabel: true,
     roles: HOSPITAL_ROLES,
     items: [
       hospitalItem('Staff', ROUTES.STAFF, BadgeOutlined, 'staff:manage'),
       hospitalItem('Roster', ROUTES.ROSTER, CalendarMonthOutlined, 'hr:manage'),
       hospitalItem('Attendance', ROUTES.ATTENDANCE, PunchClockOutlined, 'hr:manage'),
+      hospitalItem('Work day reports', ROUTES.WORK_REPORTS, EditNoteOutlined, 'hr:manage'),
       hospitalItem('Leave', ROUTES.LEAVE, BeachAccessOutlined, 'hr:manage'),
       hospitalItem('Payroll', ROUTES.PAYROLLS, PaymentsOutlined, 'payroll:manage'),
+      hospitalItem('Audit log', ROUTES.AUDIT, ManageSearchOutlined, 'audit:view'),
     ],
   },
   {
-    label: 'Hospital',
+    group: 'others',
+    label: 'Others',
+    hideLabel: true,
     roles: HOSPITAL_ROLES,
     items: [
-      hospitalItem('Doctors', ROUTES.DOCTORS, MedicalServicesOutlined, 'doctor:view'),
-      hospitalItem('Waiting room', ROUTES.WAITING_ROOM, TvOutlined, 'doctor:manage'),
-      hospitalItem('Departments', ROUTES.DEPARTMENTS, ApartmentOutlined, 'department:manage'),
-      hospitalItem('Operating rooms', ROUTES.OPERATING_ROOMS, DoorSlidingOutlined, 'theatre:setup'),
-      hospitalItem('Prices and tax', ROUTES.BILLING_SETUP, PriceChangeOutlined, 'billing:setup'),
-      hospitalItem('Insurers', ROUTES.INSURERS, HealthAndSafetyOutlined, 'insurer:manage'),
       hospitalItem('Equipment', ROUTES.EQUIPMENT, HandymanOutlined, 'equipment:view'),
       hospitalItem('Licences', ROUTES.LICENCES, WorkspacePremiumOutlined, 'licence:manage'),
-      hospitalItem('Letterhead', ROUTES.LETTERHEAD, FeedOutlined, 'letterhead:manage'),
-      hospitalItem('Audit log', ROUTES.AUDIT, ManageSearchOutlined, 'audit:view'),
-      // Until the hospital is verified everyone is sent here; afterwards only the admin has a use for it.
-      { label: 'Verification', to: ROUTES.KYB, icon: VerifiedUserOutlined, permissionOnceActive: 'kyb:manage' },
+    ],
+  },
+  {
+    group: 'others',
+    label: 'Website',
+    roles: HOSPITAL_ROLES,
+    items: [
+      hospitalItem('Web page', ROUTES.WEBSITE, LanguageOutlined, 'website:manage', { end: true }),
+      hospitalItem('FAQs', ROUTES.WEBSITE_FAQS, QuizOutlined, 'website:manage'),
+      hospitalItem('Testimonials', ROUTES.WEBSITE_TESTIMONIALS, FormatQuoteOutlined, 'website:manage'),
     ],
   },
 ]
+
+/** What people start most often, for the quick search (layout/QuickSearch.jsx). Guarded like the pages above. */
+export const APP_ACTIONS = [
+  hospitalItem('New appointment', ROUTES.NEW_APPOINTMENT, AddOutlined, 'appointment:book'),
+  hospitalItem('Sell without a prescription', ROUTES.PHARMACY_SALE, AddOutlined, 'pharmacy:dispense'),
+  hospitalItem('New purchase order', ROUTES.NEW_PURCHASE, AddOutlined, 'purchase:manage'),
+  hospitalItem('Add delivery', ROUTES.NEW_DELIVERY, AddOutlined, 'purchase:manage'),
+  hospitalItem('New journal entry', newEntryPath('GENERAL'), AddOutlined, 'accounts:manage'),
+  hospitalItem('Find an implant', ROUTES.IMPLANTS, ManageSearchOutlined, 'surgery:work'),
+]
+
+/** In the menu under the person's name, not in the sidebar. */
+export const ACCOUNT_PAGE = { label: 'Your account', to: ROUTES.ACCOUNT, icon: ManageAccountsOutlined }

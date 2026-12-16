@@ -2,8 +2,8 @@ import { tokens } from '../theme/tokens.js'
 
 export const BED_STATUS = {
   occupied: { label: 'Occupied', bar: tokens.ink, bg: tokens.surface, text: tokens.ink },
-  cleaning: { label: 'Cleaning', bar: tokens.amber, bg: tokens.amberTint, text: '#7A5206' },
-  free: { label: 'Free', bar: tokens.ward, bg: tokens.wardTint, text: tokens.ward },
+  cleaning: { label: 'Cleaning', bar: tokens.amber, bg: tokens.amberTint, text: tokens.amberInk },
+  free: { label: 'Free', bar: tokens.good, bg: tokens.goodTint, text: tokens.good },
 }
 
 // Order a bed moves through: discharged patient -> cleaning -> free -> new admission.

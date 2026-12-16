@@ -30,9 +30,9 @@ export function statusOf({ status, readyAt, paidBill }) {
  * someone is, amber where they are about to leave, open and green where it is free.
  */
 export const BED_LOOK = {
-  taken: { label: 'Taken', fill: tokens.ink, border: tokens.ink, text: '#FFFFFF' },
-  ready: { label: 'Ready to go home', fill: tokens.amber, border: tokens.amber, text: tokens.ink },
-  free: { label: 'Free', fill: tokens.wardTint, border: tokens.ward, text: tokens.ward },
+  taken: { label: 'Taken', fill: tokens.ink, border: tokens.ink, text: tokens.surface },
+  ready: { label: 'Ready to go home', fill: tokens.amber, border: tokens.amber, text: tokens.onAmber },
+  free: { label: 'Free', fill: tokens.goodTint, border: tokens.good, text: tokens.good },
   off: { label: 'Not in use', fill: 'transparent', border: tokens.line, text: tokens.slate },
 }
 

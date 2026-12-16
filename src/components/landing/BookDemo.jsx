@@ -9,7 +9,7 @@ function BookDemo() {
     <Box
       id="book-demo"
       component="section"
-      sx={{ py: { xs: 8, md: 12 }, bgcolor: tokens.ink, color: '#FFFFFF', scrollMarginTop: 64 }}
+      sx={{ py: { xs: 8, md: 12 }, bgcolor: tokens.night, color: '#FFFFFF', scrollMarginTop: 64 }}
     >
       <Container maxWidth="lg">
         <Box
