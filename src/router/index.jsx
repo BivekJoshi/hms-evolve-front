@@ -1,26 +1,18 @@
 import { Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
-import AppLayout from '../layout/AppLayout.jsx'
+import PageLoader from '../components/common/PageLoader.jsx'
 import AuthLayout from '../layout/AuthLayout.jsx'
 import MainLayout from '../layout/MainLayout.jsx'
-import AccountPage from '../pages/AccountPage.jsx'
-import DashboardPage from '../pages/DashboardPage.jsx'
-import ForgotPasswordPage from '../pages/ForgotPasswordPage.jsx'
-import KybPage from '../pages/KybPage.jsx'
-import LandingPage from '../pages/LandingPage.jsx'
 import LoginPage from '../pages/LoginPage.jsx'
 import NotFoundPage from '../pages/NotFoundPage.jsx'
-import ResetPasswordPage from '../pages/ResetPasswordPage.jsx'
-import SignupPage from '../pages/SignupPage.jsx'
-import KybQueuePage from '../pages/admin/KybQueuePage.jsx'
-import KybReviewPage from '../pages/admin/KybReviewPage.jsx'
-import PlansPage from '../pages/admin/PlansPage.jsx'
 import GuestRoute from './GuestRoute.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
 import RouteErrorBoundary from './RouteErrorBoundary.jsx'
 import {
+  AccountPage,
   AdmissionPage,
   AdmissionsPage,
+  AppLayout,
   AppointmentPage,
   AppointmentsPage,
   BedsPage,
@@ -96,6 +88,15 @@ import {
   SendOutsPage,
   ControlledPage,
   RegisterPage,
+  DashboardPage,
+  ForgotPasswordPage,
+  KybPage,
+  KybQueuePage,
+  KybReviewPage,
+  LandingPage,
+  PlansPage,
+  ResetPasswordPage,
+  SignupPage,
 } from './lazyPages.js'
 import { SINGLE_HOSPITAL } from '../config/env.js'
 import { HOSPITAL_ROLES } from '../constants/roles.js'
@@ -294,7 +295,9 @@ const router = createBrowserRouter([
       {
         element: (
           <ProtectedRoute>
-            <AppLayout />
+            <Suspense fallback={<PageLoader fullScreen />}>
+              <AppLayout />
+            </Suspense>
           </ProtectedRoute>
         ),
         children: insideErrorBoundary([...appPages, ...hospitalPages]),

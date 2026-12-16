@@ -1,6 +1,17 @@
 import { lazy } from 'react'
 
-// These pages load when first opened, so the sign-in page stays light.
+// The menu and the pages load when first opened, so the sign-in page stays light.
+export const AppLayout = lazy(() => import('../layout/AppLayout.jsx'))
+export const AccountPage = lazy(() => import('../pages/AccountPage.jsx'))
+export const DashboardPage = lazy(() => import('../pages/DashboardPage.jsx'))
+export const KybPage = lazy(() => import('../pages/KybPage.jsx'))
+export const LandingPage = lazy(() => import('../pages/LandingPage.jsx'))
+export const SignupPage = lazy(() => import('../pages/SignupPage.jsx'))
+export const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage.jsx'))
+export const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage.jsx'))
+export const KybQueuePage = lazy(() => import('../pages/admin/KybQueuePage.jsx'))
+export const KybReviewPage = lazy(() => import('../pages/admin/KybReviewPage.jsx'))
+export const PlansPage = lazy(() => import('../pages/admin/PlansPage.jsx'))
 export const AdmissionPage = lazy(() => import('../pages/hospital/AdmissionPage.jsx'))
 export const AdmissionsPage = lazy(() => import('../pages/hospital/AdmissionsPage.jsx'))
 export const AppointmentPage = lazy(() => import('../pages/hospital/AppointmentPage.jsx'))

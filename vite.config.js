@@ -8,4 +8,12 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // What every page needs and a new version rarely changes: browsers keep this file.
+        codeSplitting: { groups: [{ name: 'base', test: /node_modules[\\/](react|react-dom|react-router|scheduler|axios|@tanstack|@emotion|stylis)[\\/]/ }] },
+      },
+    },
+  },
 })

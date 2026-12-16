@@ -14,28 +14,29 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import Panel from '../../components/common/Panel.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import LeaveBalances from '../../components/hr/LeaveBalances.jsx'
+import NotesPanel from '../../components/hr/NotesPanel.jsx'
 import PayslipSheet from '../../components/hr/PayslipSheet.jsx'
 import { leaveFields, leavePayload, LEAVE_STATUS, sayDays } from '../../constants/hr.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
-import { useAskLeave, useCancelMyLeave, useMyWork, usePressClock } from '../../hooks/useHr.js'
+import { useAddNote, useAskLeave, useCancelMyLeave, useDeleteNote, useMyWork, usePressClock, useSaveNote } from '../../hooks/useHr.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 import { formatDay, formatMoment, formatPeriod, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 
 const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', py: 1.25, borderTop: `1px solid ${tokens.line}` }
 
-/** What everyone has, whatever their role: saying they are here, their shifts, leave and payslips. */
+/** What everyone has, whatever their role: saying they are here, their shifts, leave, payslips and own notes. */
 function MyWorkPage() {
   const { data: work, isPending, error } = useMyWork()
   const clock = usePressClock()
   const cancel = useCancelMyLeave()
-  const dialogs = useFormDialog({ leave: useAskLeave() })
+  const dialogs = useFormDialog({ leave: useAskLeave(), addNote: useAddNote(), saveNote: useSaveNote(), deleteNote: useDeleteNote() })
   const [printing, setPrinting] = useState(null) // the payslip on paper
 
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
 
-  const { hereSince, month, shifts, balances, leave, payslips } = work
+  const { hereSince, month, shifts, balances, leave, payslips, notes } = work
   const isHere = Boolean(hereSince)
   const types = balances.filter((balance) => balance.isActive)
   const firstTypeId = types[0]?.leaveTypeId
@@ -126,6 +127,7 @@ function MyWorkPage() {
               </Box>
             ))}
           </Panel>
+          <NotesPanel notes={notes} open={dialogs.open} />
         </Columns>
       </Box>
       {printing && <PayslipSheet slip={printing} hospital={printing.hospital} fromDay={printing.fromDay} toDay={printing.toDay} />}

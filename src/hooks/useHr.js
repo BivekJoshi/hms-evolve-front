@@ -26,6 +26,9 @@ const keepWork = (queryClient, { work }) => queryClient.setQueryData(QUERY_KEYS.
 export const usePressClock = () => useHrChange(hr.pressClock, keepWork)
 export const useAskLeave = () => useHrChange(hr.askLeave, keepWork)
 export const useCancelMyLeave = () => useHrChange(hr.cancelMyLeave, keepWork)
+export const useAddNote = () => useHrChange(hr.addNote, keepWork)
+export const useSaveNote = () => useHrChange(hr.saveNote, keepWork)
+export const useDeleteNote = () => useHrChange(hr.deleteNote, keepWork)
 
 // Jobs and salaries
 

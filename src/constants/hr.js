@@ -98,3 +98,8 @@ export const PAY_SALARY_FIELDS = [
 
 /** "1 day", "2.5 days" */
 export const sayDays = (days) => `${days} ${days === 1 ? 'day' : 'days'}`
+
+export const NOTE_FIELDS = [
+  { name: 'text', label: 'Note', required: true, full: true, multiline: true, minRows: 4 },
+  { name: 'isPinned', label: 'Keep at the top', type: 'checkbox', full: true },
+]

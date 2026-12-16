@@ -16,6 +16,7 @@ import ConsentsPanel from '../../components/record/ConsentsPanel.jsx'
 import ContactsPanel from '../../components/record/ContactsPanel.jsx'
 import DeathNotice from '../../components/record/DeathNotice.jsx'
 import LetterSheet from '../../components/record/LetterSheet.jsx'
+import DoctorsElsewherePanel from '../../components/record/DoctorsElsewherePanel.jsx'
 import PapersPanel from '../../components/record/PapersPanel.jsx'
 import PhotoButton from '../../components/record/PhotoButton.jsx'
 import ProblemsPanel from '../../components/record/ProblemsPanel.jsx'
@@ -72,7 +73,7 @@ function PatientPage() {
     const requestKey = crypto.randomUUID()
     ask({
       title: `Refer ${patient.name}`,
-      fields: referralFields(colleagues),
+      fields: referralFields(colleagues, health?.doctorsElsewhere),
       change: ({ to, toPlace, ...values }) => ({ part: 'referrals', values: { ...values, requestKey, ...(to === 'OUTSIDE' ? { toPlace } : { toDoctorId: Number(to) }) } }),
       submitLabel: 'Send referral',
       onSaved: () => navigate(patientPath(patient.id, 'referrals'), { replace: true }),
@@ -156,6 +157,7 @@ function PatientPage() {
                 {notes && <ProblemsPanel problems={notes.problems} ask={ask} />}
                 <VaccinationsPanel vaccinations={health.vaccinations} ask={ask} />
                 {people}
+                <DoctorsElsewherePanel doctors={health.doctorsElsewhere} ask={ask} />
               </Columns>
             )}
             {view === 'visits' && (

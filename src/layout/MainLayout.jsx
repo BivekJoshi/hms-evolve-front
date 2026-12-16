@@ -1,7 +1,9 @@
+import { Suspense } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
 import Box from '@mui/material/Box'
 import { ThemeProvider } from '@mui/material/styles'
 import { siteTheme } from '../theme/theme.js'
+import PageLoader from '../components/common/PageLoader.jsx'
 import NavBar from './NavBar.jsx'
 import Footer from './Footer.jsx'
 
@@ -12,7 +14,9 @@ function MainLayout() {
       <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <NavBar />
         <Box component="main" sx={{ flex: 1 }}>
-          <Outlet />
+          <Suspense fallback={<PageLoader fullScreen />}>
+            <Outlet />
+          </Suspense>
         </Box>
         <Footer />
         <ScrollRestoration />

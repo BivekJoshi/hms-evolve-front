@@ -14,6 +14,18 @@ export const CONTACT_FIELDS = [
   { name: 'callFirst', label: 'Call first in an emergency', type: 'checkbox', full: true },
 ]
 
+export const DOCTOR_ELSEWHERE_FIELDS = [
+  { name: 'name', label: 'Name', required: true },
+  {
+    name: 'treats',
+    label: 'What they treat',
+    required: true,
+    suggestions: ['Family doctor', 'Heart', 'Kidneys', 'Lungs', 'Diabetes', 'Cancer', 'Bones and joints', 'Nerves', 'Eyes', 'Skin', 'Mental health', 'Pregnancy', 'Children', 'Teeth'],
+  },
+  { name: 'place', label: 'Hospital or clinic' },
+  { name: 'phone', label: 'Phone', type: 'tel' },
+]
+
 export const PAPER_KINDS = {
   ID_CARD: 'Identity card',
   INSURANCE: 'Insurance paper',
@@ -184,7 +196,8 @@ export const REFERRAL_LISTS = {
 }
 
 /** `doctors` are the colleagues to choose from. */
-export const referralFields = (doctors) => [
+/** `elsewhere` are the patient's doctors outside this hospital, offered while typing. */
+export const referralFields = (doctors, elsewhere = []) => [
   {
     name: 'to',
     label: 'Refer to',
@@ -193,7 +206,7 @@ export const referralFields = (doctors) => [
     required: true,
     full: true,
   },
-  { name: 'toPlace', label: 'Hospital or doctor', required: true, full: true, when: (values) => values.to === 'OUTSIDE' },
+  { name: 'toPlace', label: 'Hospital or doctor', required: true, full: true, suggestions: elsewhere.map(({ name, place }) => [name, place].filter(Boolean).join(', ')), when: (values) => values.to === 'OUTSIDE' },
   { name: 'reason', label: 'What you ask for', required: true, full: true, hint: 'For example, Please look at the heart murmur' },
   { name: 'summary', label: 'The story so far', required: true, full: true, multiline: true, minRows: 4, hint: 'Findings, results and treatment until now' },
   { name: 'isUrgent', label: 'Urgent', type: 'checkbox', full: true },

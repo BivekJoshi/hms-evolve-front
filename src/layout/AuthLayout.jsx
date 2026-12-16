@@ -1,7 +1,9 @@
+import { Suspense } from 'react'
 import { Link as RouterLink, Outlet, ScrollRestoration } from 'react-router'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Logo from '../components/common/Logo.jsx'
+import PageLoader from '../components/common/PageLoader.jsx'
 import { ROUTES } from '../constants/routes.js'
 import { fonts, tokens } from '../theme/tokens.js'
 
@@ -55,7 +57,9 @@ function AuthLayout() {
           <Box component={RouterLink} to={ROUTES.HOME} aria-label="HMS Evolve home" sx={{ display: { xs: 'inline-block', md: 'none' }, mb: 5, textDecoration: 'none' }}>
             <Logo />
           </Box>
-          <Outlet />
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </Box>
       </Box>
       <ScrollRestoration />
