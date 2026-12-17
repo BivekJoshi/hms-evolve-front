@@ -1,3 +1,5 @@
+import { toPlainDigits } from '../utils/format.js'
+
 /**
  * Plain text with a few simple marks, as an admin writes it: an empty line starts a new
  * paragraph, "## " a heading, and lines that start with "- " are a list. Answers with
@@ -29,16 +31,23 @@ export function readBlocks(text) {
 }
 
 // Bold words, and links to a website, an email address, a phone number or a page of this site. Nothing else becomes a link.
-const INLINE = /\*\*([^*\n]+)\*\*|\[([^\][\n]+)\]\(((?:https?:\/\/|mailto:|tel:|\/(?!\/))[^\s)]+)\)/g
+// An admin hears which of theirs don't (backend/src/utils/siteSections.js, hintsIn).
+const INLINE = /\*\*([^*\n]+)\*\*|\[([^\][\n]+)\]\(((?:https?:\/\/|mailto:|www\.|\/(?!\/))[^\s)]+|tel:[+\d०-९\s.-]+)\)/g
+
+/** The address as a browser takes it, also where people leave out the https or write spaces into a number. */
+function hrefOf(address) {
+  if (address.startsWith('www.')) return `https://${address}`
+  return address.startsWith('tel:') ? `tel:${toPlainDigits(address).replace(/[^+\d]/g, '')}` : address
+}
 
 /** A line in parts: `[{ text }, { text, isBold }, { text, href }]`. */
 export function readWords(line) {
   const parts = []
   let at = 0
   for (const match of line.matchAll(INLINE)) {
-    const [whole, bold, label, href] = match
+    const [whole, bold, label, address] = match
     if (match.index > at) parts.push({ text: line.slice(at, match.index) })
-    parts.push(bold ? { text: bold, isBold: true } : { text: label, href })
+    parts.push(bold ? { text: bold, isBold: true } : { text: label, href: hrefOf(address) })
     at = match.index + whole.length
   }
   if (at < line.length) parts.push({ text: line.slice(at) })

@@ -25,18 +25,17 @@ import { dosesDue, lateOn } from '../../helper/wardRound.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useGiveWard, usePatientBoard, useTakeWard } from '../../hooks/useWardChart.js'
-import { ageFrom, formatDay, formatMoment, formatTime } from '../../utils/hospitalTime.js'
+import { describeAge, formatDay, formatMoment, formatTime } from '../../utils/hospitalTime.js'
 
 const columns = [
   { label: 'Bed', nowrap: true, render: (row) => <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{row.bedName}</Typography> },
   {
     label: 'Patient',
     render: (row) => {
-      const age = ageFrom(row.patient.dateOfBirth)
       return (
         <>
           <Link component={RouterLink} to={wardChartPath(row.id)} sx={{ fontWeight: 600 }}>{row.patient.name}</Link>
-          <Typography variant="body2" color="textSecondary">{[age !== null && `${age} years`, `No. ${row.patient.patientNo}`, row.doctor.name].filter(Boolean).join(' · ')}</Typography>
+          <Typography variant="body2" color="textSecondary">{[describeAge(row.patient), `No. ${row.patient.patientNo}`, row.doctor.name].filter(Boolean).join(' · ')}</Typography>
           {row.nurse && <Typography variant="body2">Nurse: {row.nurse.name}</Typography>}
           {row.surgery && (
             <Typography variant="body2" sx={{ fontWeight: 600 }}>

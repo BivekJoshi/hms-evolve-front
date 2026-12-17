@@ -11,6 +11,7 @@ import SiteDoctors from '../SiteDoctors.jsx'
 import SitePicture from '../SitePicture.jsx'
 import SiteSection from '../SiteSection.jsx'
 import { Faqs, Testimonials } from '../SiteWords.jsx'
+import { stepsIn } from '../../../helper/site.js'
 import { useLinkTo, useSiteView } from '../../../hooks/useSiteView.js'
 import { tokens } from '../../../theme/tokens.js'
 import { formatBytes } from '../../../utils/format.js'
@@ -137,11 +138,12 @@ const KINDS = {
 
 /** The sections a page is put together from, in their order (constants/siteSections.js names them for the editor). */
 function SiteSections({ sections }) {
+  const steps = stepsIn(sections)
   return sections.map((section, index) => {
     const { Content, beside, hasOwnTitle, isEmpty } = KINDS[section.type]
     if (isEmpty?.(section) || section.items?.length === 0) return null
     return (
-      <SiteSection key={index} title={hasOwnTitle ? null : section.title} ground={section.ground} beside={beside}>
+      <SiteSection key={index} id={section === steps ? 'steps' : undefined} title={hasOwnTitle ? null : section.title} ground={section.ground} beside={beside}>
         <Content section={section} />
       </SiteSection>
     )

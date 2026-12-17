@@ -72,7 +72,7 @@ function DetailsForm({ values, onChange, isChanged }) {
       }}
       sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}
     >
-      <TextField name="phone" label="Phone" type="tel" fullWidth value={values.phone} onChange={handleChange} />
+      <TextField name="phone" label="Phone" type="tel" fullWidth value={values.phone} onChange={handleChange} helperText="Also on your web page" />
       <TextField name="line" label="A line of your own" fullWidth value={values.line} onChange={handleChange} helperText="For example a registration number, an email address or your website" slotProps={{ htmlInput: { maxLength: 255 } }} />
       {save.isError && <Alert severity="error">{save.error.message}</Alert>}
       {save.isSuccess && !isChanged && <Alert severity="success">{save.data.message}</Alert>}
@@ -101,7 +101,7 @@ function Editor({ letterhead }) {
       }
     >
       <LogoPanel logoAt={logoAt} />
-      <Panel title="Name and address" note={`${[letterhead.name, letterhead.address].filter(Boolean).join(', ')}. These come from your verification.`}>
+      <Panel title="Name and address" note={`${[letterhead.name, letterhead.address].filter(Boolean).join(', ')}. Both are the ones you were verified with: if they are wrong, ask HMS Evolve to correct them.`}>
         <DetailsForm values={values} onChange={setValues} isChanged={isChanged} />
       </Panel>
     </Columns>

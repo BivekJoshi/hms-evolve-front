@@ -9,6 +9,20 @@ export const APPOINTMENT_STATUS = {
   NO_SHOW: { label: 'No-show', color: 'error' },
 }
 
+/** Beside the status: what the desk has to know before checking somebody in. */
+export const APPOINTMENT_MARKS = {
+  DOCTOR_AWAY: { label: 'Doctor away', color: 'warning' },
+  DIED: { label: 'Died', color: 'default' },
+}
+
+/** What can be answered when the server asks first, by the code of its refusal (components/booking/Refusal.jsx). */
+export const ANYWAY = {
+  BOOK: { ALREADY_BOOKED: 'Book anyway' },
+  WALK_IN: { ALREADY_BOOKED: 'Give another token', DOCTOR_NOT_IN: 'Give a token anyway' },
+  CHECK_IN: { DOCTOR_AWAY: 'Check in anyway' },
+  CHANGE_DOCTOR: { DOCTOR_NOT_IN: 'Change the doctor anyway' },
+}
+
 export const STAFF_STATUS = {
   true: { label: 'Active', color: 'success' },
   false: { label: 'Switched off', color: 'default' },

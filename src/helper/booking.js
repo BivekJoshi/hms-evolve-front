@@ -1,5 +1,6 @@
 import { describeWeek } from './site.js'
 import { formatMoney } from '../utils/format.js'
+import { hospitalDay } from '../utils/hospitalTime.js'
 
 const range = (values, show) => {
   const [low, high] = [Math.min(...values), Math.max(...values)]
@@ -34,6 +35,9 @@ export function describeFee(doctors) {
 /** "3 doctors · 15 min per visit" */
 export const describeDepartment = ({ doctors }) =>
   `${doctors.length === 1 ? '1 doctor' : `${doctors.length} doctors`} · ${range(doctors.map((doctor) => doctor.slotMinutes), String)} min per visit`
+
+/** Whether somebody can be checked in today: booked for today, or late after they were marked as not having come. */
+export const canCheckIn = ({ status, startsAt, patient }) => (status === 'BOOKED' || status === 'NO_SHOW') && hospitalDay(startsAt) === hospitalDay() && !patient.diedAt
 
 /** "12" and "Room 12" are both typed as the room: say "Room 12" for either. */
 export const sayRoom = (room) => room && `Room ${room.replace(/^room\s+/i, '')}`

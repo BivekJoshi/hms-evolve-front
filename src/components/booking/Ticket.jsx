@@ -5,7 +5,7 @@ import QrCode from '../common/QrCode.jsx'
 import { GENDER_LABELS, showCode } from '../../constants/booking.js'
 import { fonts } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
-import { ageFrom, formatDay, formatTime } from '../../utils/hospitalTime.js'
+import { describeAge, formatDay, formatTime } from '../../utils/hospitalTime.js'
 
 function feeText({ paidBill, paymentDue, amountDue }) {
   if (paidBill) return `Paid, bill ${paidBill.billNo}`
@@ -15,7 +15,6 @@ function feeText({ paidBill, paymentDue, amountDue }) {
 /** What the patient takes away. The QR code holds only the booking code. */
 function Ticket({ appointment, hospital }) {
   const { patient, doctor, department, status, tokenNo, isWalkIn, paymentDue } = appointment
-  const age = ageFrom(patient.dateOfBirth)
   const place = department?.name ?? doctor.specialty
   const fee = feeText(appointment)
 
@@ -33,7 +32,7 @@ function Ticket({ appointment, hospital }) {
           rows={[
             ['Patient', patient.name],
             ['Patient no.', patient.patientNo],
-            ['Age / gender', [age === null ? null : `${age} y`, GENDER_LABELS[patient.gender]].filter(Boolean).join(' / ')],
+            ['Age / gender', [describeAge(patient), GENDER_LABELS[patient.gender]].filter(Boolean).join(' / ')],
             ['Doctor', doctor.name],
             doctor.room && ['Room', doctor.room],
             place && ['Department', place],

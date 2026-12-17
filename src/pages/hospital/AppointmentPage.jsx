@@ -3,10 +3,13 @@ import { Link as RouterLink, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
+import Link from '@mui/material/Link'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import CheckInPayment from '../../components/billing/CheckInPayment.jsx'
 import PaymentDialog from '../../components/billing/PaymentDialog.jsx'
+import AppointmentStatus from '../../components/booking/AppointmentStatus.jsx'
+import ChangeDoctorDialog from '../../components/booking/ChangeDoctorDialog.jsx'
+import Refusal from '../../components/booking/Refusal.jsx'
 import RescheduleDialog from '../../components/booking/RescheduleDialog.jsx'
 import Ticket from '../../components/booking/Ticket.jsx'
 import ActionRow from '../../components/common/ActionRow.jsx'
@@ -14,10 +17,10 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import Panel from '../../components/common/Panel.jsx'
 import PatientPhoto from '../../components/common/PatientPhoto.jsx'
 import RecordHeader from '../../components/common/RecordHeader.jsx'
-import StatusChip from '../../components/common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
-import { APPOINTMENT_STATUS } from '../../constants/booking.js'
-import { billPath, ROUTES, visitPath } from '../../constants/routes.js'
+import { ANYWAY } from '../../constants/booking.js'
+import { billPath, patientPath, ROUTES, visitPath } from '../../constants/routes.js'
+import { canCheckIn } from '../../helper/booking.js'
 import { patientFacts } from '../../helper/patient.js'
 import { useAppointment, useAppointmentAction } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -25,15 +28,37 @@ import { useCreateBill } from '../../hooks/useBilling.js'
 import { formatMoney } from '../../utils/format.js'
 import { formatDay, formatTime, hasPassed, hospitalDay } from '../../utils/hospitalTime.js'
 
-const CANCEL_FIELDS = [{ name: 'reason', label: 'Reason', full: true, hint: 'Optional' }]
+/** How an appointment ends without a doctor's notes. Each is asked about first. */
+const ENDINGS = {
+  'no-show': { title: "The patient didn't come?", text: 'Their time becomes free. They can still get another time, and what they paid counts for it.', submitLabel: "They didn't come" },
+  complete: { title: 'Complete this visit?', text: "The patient leaves the doctor's queue. This can't be undone.", submitLabel: 'Complete visit' },
+  cancel: {
+    title: 'Cancel this appointment?',
+    text: "The time becomes free for someone else. This can't be undone.",
+    fields: [{ name: 'reason', label: 'Reason', full: true, hint: 'Optional' }],
+    submitLabel: 'Cancel appointment',
+  },
+}
+
+/** What the desk should know or do, by where the appointment stands. The first that fits. */
+function adviceFor({ status, startsAt, patient, doctor, doctorAway, paidBill }, { isToday, isOver, mayRefund }) {
+  if (patient.diedAt) return 'This patient has died.'
+  if (status === 'BOOKED' && isOver) return `This appointment was on ${formatDay(startsAt)}. Give the patient another time, or write down that they didn't come.`
+  if (doctorAway) return `${doctor.name} is away then. Give the patient another time or another doctor.`
+  if (status === 'BOOKED' && !isToday) return `The patient can be checked in on ${formatDay(startsAt)}.`
+  if (status === 'NO_SHOW' && isToday) return 'If the patient is here after all, check them in. They wait by token number.'
+  if (status === 'NO_SHOW' && paidBill) return 'This visit was paid for. Give the patient another time, and the payment counts for it.'
+  if (status === 'CANCELLED' && paidBill) return `This visit was paid for. ${mayRefund ? 'Open the receipt to refund it.' : 'An admin or accountant can refund it.'}`
+  return null
+}
 
 /** What can be done next, by where the appointment stands and what this person may do. */
 function Actions({ appointment }) {
   const { can } = useAuth()
-  const [dialog, setDialog] = useState(null) // 'reschedule' | 'cancel' | 'pay' | 'pay-and-check-in' | null
+  const [dialog, setDialog] = useState(null) // 'reschedule' | 'change-doctor' | 'pay' | 'pay-and-check-in' | one of ENDINGS | null
   const [notice, setNotice] = useState('')
   const action = useAppointmentAction()
-  const cancel = useAppointmentAction()
+  const end = useAppointmentAction()
   const pay = useCreateBill()
   const { id, status, paymentDue, amountDue, paidBill, consultationFee } = appointment
 
@@ -41,47 +66,49 @@ function Actions({ appointment }) {
   const isWaiting = status === 'CHECKED_IN'
   const isToday = hospitalDay(appointment.startsAt) === hospitalDay()
   const hasStarted = hasPassed(appointment.startsAt)
-  const run = (name) => action.mutate({ id, action: name })
-  const running = (name) => action.isPending && action.variables?.action === name
+  const isArriving = canCheckIn(appointment)
+  const isOver = hospitalDay(appointment.startsAt) < hospitalDay()
+  const isPayable = isBooked && paymentDue && !isOver && !appointment.patient.diedAt
+  const advice = adviceFor(appointment, { isToday, isOver, mayRefund: can('bill:refund') })
+  const ask = (name) => {
+    end.reset()
+    setDialog(name)
+  }
   const close = () => setDialog(null)
   const closeWith = ({ message }) => {
     close()
     setNotice(message)
   }
+  const checkIn = (anyway) => {
+    setNotice('')
+    action.mutate({ id, action: 'check-in', ...(anyway && { anyway }) }, { onSuccess: closeWith })
+  }
 
   return (
     <ActionRow>
-      {action.isSuccess && <Alert severity="success">{action.data.message}</Alert>}
       {notice && <Alert severity="success">{notice}</Alert>}
-      {action.isError && <Alert severity="error">{action.error.message}</Alert>}
+      <Refusal mutation={action} labels={ANYWAY.CHECK_IN} onAnyway={checkIn} />
+      {advice && <Alert severity={isBooked && !isToday && !appointment.doctorAway ? 'info' : 'warning'}>{advice}</Alert>}
 
-      {paymentDue && (
+      {isPayable && (
         <Alert severity="warning">
           {formatMoney(amountDue)} is not paid yet. Patients pay before they are checked in.
         </Alert>
       )}
-      {status === 'CANCELLED' && paidBill && (
-        <Alert severity="warning">This visit was paid for. {can('bill:refund') ? 'Open the receipt to refund it.' : 'An admin or accountant can refund it.'}</Alert>
-      )}
-      {paymentDue && isToday && can('appointment:check-in') && can('bill:create') && (
+      {paymentDue && isArriving && can('appointment:check-in') && can('bill:create') && (
         <Button variant="contained" size="large" onClick={() => setDialog('pay-and-check-in')}>
           Take payment and check in
         </Button>
       )}
-      {paymentDue && can('bill:create') && (
+      {isPayable && can('bill:create') && (
         <Button variant="outlined" color="inherit" size="large" onClick={() => setDialog('pay')}>
           Take payment only
         </Button>
       )}
-      {isBooked && !paymentDue && isToday && can('appointment:check-in') && (
-        <Button variant="contained" size="large" onClick={() => run('check-in')} loading={running('check-in')}>
+      {isArriving && !paymentDue && can('appointment:check-in') && (
+        <Button variant="contained" size="large" onClick={() => checkIn()} loading={action.isPending}>
           Check in and give token
         </Button>
-      )}
-      {isBooked && !isToday && (
-        <Typography variant="body2" color="textSecondary">
-          The patient can be checked in on {formatDay(appointment.startsAt)}.
-        </Typography>
       )}
       {appointment.followUpOn && <Alert severity="info">The doctor asked to see this patient again on {formatDay(appointment.followUpOn)}.</Alert>}
       {appointment.lab === 'TO_PAY' && can('lab:view') && (
@@ -115,7 +142,7 @@ function Actions({ appointment }) {
         </Button>
       )}
       {isWaiting && !appointment.visitStarted && !can('vitals:record') && can('appointment:complete') && (
-        <Button variant="contained" size="large" onClick={() => run('complete')} loading={running('complete')}>
+        <Button variant="contained" size="large" onClick={() => ask('complete')}>
           Complete visit
         </Button>
       )}
@@ -127,18 +154,23 @@ function Actions({ appointment }) {
           Open receipt
         </Button>
       )}
-      {isBooked && can('appointment:book') && (
+      {(isBooked || status === 'NO_SHOW') && !appointment.patient.diedAt && can('appointment:book') && (
         <Button variant="outlined" color="inherit" onClick={() => setDialog('reschedule')}>
           Reschedule
         </Button>
       )}
+      {isWaiting && isToday && !appointment.visitStarted && !appointment.patient.diedAt && can('appointment:book') && can('appointment:check-in') && (
+        <Button variant="outlined" color="inherit" onClick={() => setDialog('change-doctor')}>
+          Give to another doctor
+        </Button>
+      )}
       {isBooked && hasStarted && can('appointment:book') && (
-        <Button color="inherit" onClick={() => run('no-show')} loading={running('no-show')}>
+        <Button color="inherit" onClick={() => ask('no-show')}>
           Patient didn't come
         </Button>
       )}
       {(isBooked || isWaiting) && !appointment.visitStarted && can('appointment:book') && (
-        <Button color="error" onClick={() => setDialog('cancel')}>
+        <Button color="error" onClick={() => ask('cancel')}>
           Cancel appointment
         </Button>
       )}
@@ -156,18 +188,10 @@ function Actions({ appointment }) {
           onSaved={closeWith}
         />
       )}
-      {dialog === 'reschedule' && <RescheduleDialog appointment={appointment} onClose={close} onSaved={close} />}
-      {dialog === 'cancel' && (
-        <FormDialog
-          title="Cancel this appointment?"
-          text="The time becomes free for someone else. This can't be undone."
-          fields={CANCEL_FIELDS}
-          mutation={cancel}
-          toPayload={(values) => ({ id, action: 'cancel', ...values })}
-          submitLabel="Cancel appointment"
-          onClose={close}
-          onSaved={close}
-        />
+      {dialog === 'reschedule' && <RescheduleDialog appointment={appointment} onClose={close} onSaved={closeWith} />}
+      {dialog === 'change-doctor' && <ChangeDoctorDialog appointment={appointment} onClose={close} onSaved={closeWith} />}
+      {ENDINGS[dialog] && (
+        <FormDialog key={dialog} fields={[]} {...ENDINGS[dialog]} mutation={end} toPayload={(values) => ({ id, action: dialog, ...values })} onClose={close} onSaved={closeWith} />
       )}
     </ActionRow>
   )
@@ -176,21 +200,23 @@ function Actions({ appointment }) {
 /** One appointment: its ticket, and what happens next. Only the ticket prints. */
 function AppointmentPage() {
   const { appointmentId } = useParams()
-  const { hospital } = useAuth()
+  const { can, hospital } = useAuth()
   const { data: appointment, isPending, error } = useAppointment(appointmentId)
 
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
 
+  const { patient } = appointment
   return (
     <>
       <RecordHeader
-        photo={<PatientPhoto patient={appointment.patient} size={72} />}
-        name={appointment.patient.name}
-        status={<StatusChip status={appointment.status} meta={APPOINTMENT_STATUS} />}
+        photo={<PatientPhoto patient={patient} size={72} />}
+        name={can('record:view') ? <Link component={RouterLink} to={patientPath(patient.id)} color="inherit">{patient.name}</Link> : patient.name}
+        status={<AppointmentStatus appointment={appointment} />}
         facts={[
           ['Token', appointment.tokenNo],
-          ...patientFacts(appointment.patient),
+          ...patientFacts(patient),
+          ['Phone', patient.phone && <Link href={`tel:${patient.phone}`} color="inherit">{patient.phone}</Link>],
           ['Doctor', appointment.doctor.name],
           ['When', `${formatDay(appointment.startsAt)}, ${appointment.isWalkIn ? 'walk-in' : formatTime(appointment.startsAt)}`],
           ['Reason', appointment.reason],

@@ -16,11 +16,12 @@ import { ROUTES } from '../../constants/routes.js'
 import { NETWORKS } from '../../constants/website.js'
 import { menusOf } from '../../helper/site.js'
 import { useDraft } from '../../hooks/useDraft.js'
-import { useSaveLinks, useWebsite, useWebsitePreview } from '../../hooks/useWebsite.js'
+import { useSaveLinks, useWebsitePreview, useWebsiteToEdit } from '../../hooks/useWebsite.js'
 import { usePages } from '../../hooks/useWebsiteContent.js'
 import { tokens } from '../../theme/tokens.js'
 
 const MOST = 8
+const LONGEST = 60 // letters on a link, as the backend takes them (utils/siteLinks.js)
 const SOCIAL_FIELDS = NETWORKS.map(({ name, label, example }) => ({ name, label, hint: example, maxLength: 300 }))
 
 let added = 0
@@ -37,13 +38,13 @@ const ownMenu = (links, pages) =>
   links.slice(0, MOST).flatMap(({ label, href }) => {
     const page = pages.find(({ slug }) => href === `/page/${slug}`)
     const to = page ? `page:${page.id}` : href.replace(/^\//, '')
-    return to.startsWith('page/') ? [] : [{ key: newKey(), label, to }]
+    return to.startsWith('page/') ? [] : [{ key: newKey(), label: label.slice(0, LONGEST), to }]
   })
 
 /** A menu of the hospital's own, or null: then the page makes it of what there is. `start` gives the links of a new one. */
 function MenuPanel({ title, menu, start, onChange }) {
   return (
-    <Panel title={title} note={menu ? 'A link to a page that isn’t published yet is left out until it is.' : 'Made by the page itself: its parts, your pages and the news, as they come and go.'}>
+    <Panel title={title} note={menu ? 'A link to a page that isn’t published, or to a part of the front page with nothing in it, is left out until it is there.' : 'Made by the page itself: its parts, your pages and the news, as they come and go.'}>
       <FormControlLabel control={<Switch checked={Boolean(menu)} onChange={({ target }) => onChange(target.checked ? start() : null)} />} label="I choose the links myself" />
       {menu && (
         <Box sx={{ display: 'grid', gap: 2, mt: 2 }}>
@@ -65,7 +66,8 @@ function Editor({ website }) {
   const save = useSaveLinks()
   const { data: site } = useWebsitePreview()
   const { data: listed } = usePages()
-  const startOf = (place) => () => (site && listed ? ownMenu(menusOf(site.page)[place], listed.pages) : [])
+  /** A menu of one's own starts with the one that is saved, or else with the links the page has made by itself. */
+  const startOf = (place) => () => toForm(website)[`${place}Menu`] ?? (site && listed ? ownMenu(menusOf(site.page)[place], listed.pages) : [])
   const set = (name, value) => {
     save.reset()
     change(name, value)
@@ -103,7 +105,7 @@ function Editor({ website }) {
 
 /** The two menus of the web page, and the hospital's pages on other networks. */
 function WebsiteLinksPage() {
-  const { data, isPending, error } = useWebsite()
+  const { data, isPending, error } = useWebsiteToEdit()
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
   return <Editor website={data} />

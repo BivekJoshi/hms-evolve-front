@@ -132,13 +132,22 @@ function PatientPage() {
   const { data: record, isPending, error } = useRecord(patientId)
   const isDoctor = can('consultation:write')
   const { data: colleagues } = useColleagues(isDoctor)
-  const { ask, dialogs } = useRecordForms(patientId)
+  const { ask: askFor, dialogs } = useRecordForms(patientId)
   const [isEditing, setIsEditing] = useState(false)
+  const [closed, setClosed] = useState(null) // { patientId, message } once a change has closed the record to this person
   const { paper, print } = usePaper()
 
+  if (closed?.patientId === patientId) {
+    return (
+      <Alert severity="success" action={<Button color="inherit" size="small" component={RouterLink} to={ROUTES.REFERRALS}>Open referrals</Button>}>
+        {closed.message}. This patient's record is no longer open to you.
+      </Alert>
+    )
+  }
   if (isPending) return <PageLoader />
   if (error && !record) return <Alert severity="error">{error.message}</Alert>
 
+  const ask = (form) => askFor({ ...form, onSaved: (answer) => (answer.record ? form.onSaved?.(answer) : setClosed({ patientId, message: answer.message })) })
   const { patient, hospital, now, warnings, toBook, health } = record
   const isDesk = can('patient:manage')
   const groups = RECORD_GROUPS.map(({ label, sections }) => ({ label, sections: sections.filter(({ needs }) => !needs || can(needs)) })).filter(({ sections }) => sections.length)

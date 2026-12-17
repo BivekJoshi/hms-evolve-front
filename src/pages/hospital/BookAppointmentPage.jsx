@@ -15,11 +15,14 @@ import BookingStep from '../../components/booking/BookingStep.jsx'
 import BookingSummary from '../../components/booking/BookingSummary.jsx'
 import ChoiceCards from '../../components/booking/ChoiceCards.jsx'
 import ChosenPatient from '../../components/booking/ChosenPatient.jsx'
+import KnownVisits from '../../components/booking/KnownVisits.jsx'
 import PatientPicker from '../../components/booking/PatientPicker.jsx'
+import Refusal from '../../components/booking/Refusal.jsx'
 import SlotPicker from '../../components/booking/SlotPicker.jsx'
 import Columns from '../../components/common/Columns.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
+import { ANYWAY } from '../../constants/booking.js'
 import { appointmentPath } from '../../constants/routes.js'
 import { bookableDepartments, describeDepartment, describeDoctor, describeFee } from '../../helper/booking.js'
 import { useAddWalkIn, useBookAppointment } from '../../hooks/useAppointments.js'
@@ -63,10 +66,13 @@ function BookAppointmentPage() {
     [!patient, 'Choose a patient'],
     [!department, 'Choose a department'],
     [!doctor, 'Choose a doctor'],
+    [isWalkIn && doctor?.isAway, 'Choose another doctor'],
     [!isWalkIn && !startsAt, 'Pick a time'],
   ].find(([isMissing]) => isMissing)?.[1]
 
   const details = { patientId: patient?.id, doctorId, reason }
+  // Whoever goes on has read on this page that the doctor isn't in.
+  const arrival = { ...details, ...(doctor?.notIn && { anyway: ['DOCTOR_NOT_IN'] }) }
   const openTicket = ({ appointment }) => navigate(appointmentPath(appointment.id), { replace: true })
 
   const chooseDoctor = (id) => {
@@ -81,19 +87,19 @@ function BookAppointmentPage() {
     chooseDoctor(members.length === 1 ? members[0].id : null) // the only doctor there needs no asking
   }
 
-  const bookTime = (thenPay) => {
+  const bookTime = (thenPay, anyway) => {
     setPaysNext(thenPay)
-    book.mutate({ ...details, startsAt }, {
+    book.mutate({ ...details, startsAt, ...(anyway && { anyway }) }, {
       onSuccess: (answer) => (thenPay ? setPayingFor(answer.appointment) : openTicket(answer)),
       onError: (refusal) => {
         if (refusal.code === 'SLOT_TAKEN') setStartsAt(null)
       },
     })
   }
-  const addWalkIn = () => {
+  const addWalkIn = (anyway) => {
     walkIn.reset()
     if (hasFee) setPayingFor('WALK_IN')
-    else walkIn.mutate(details, { onSuccess: openTicket })
+    else walkIn.mutate({ ...arrival, ...(anyway && { anyway }) }, { onSuccess: openTicket })
   }
 
   const hint = () => {
@@ -102,7 +108,6 @@ function BookAppointmentPage() {
     if (hasFee) return 'The fee can be paid now, or when the patient comes. They get their token once it is paid.'
     return 'The patient gets a ticket with a QR code to show at the front desk.'
   }
-  const refusal = isWalkIn ? walkIn.error : book.error
 
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
@@ -118,11 +123,20 @@ function BookAppointmentPage() {
             doctor={doctor}
             startsAt={isWalkIn ? null : startsAt}
             isWalkIn={isWalkIn}
-            error={payingFor ? null : refusal?.message}
+            refusal={
+              !payingFor && (
+                <Refusal
+                  mutation={isWalkIn ? walkIn : book}
+                  labels={isWalkIn ? ANYWAY.WALK_IN : ANYWAY.BOOK}
+                  onAnyway={(anyway) => (isWalkIn ? addWalkIn(anyway) : bookTime(paysNext, anyway))}
+                  sx={{ mt: 2 }}
+                />
+              )
+            }
             hint={hint()}
           >
             {isWalkIn ? (
-              <Button variant="contained" size="large" disabled={Boolean(missing)} loading={walkIn.isPending && !payingFor} onClick={addWalkIn}>
+              <Button variant="contained" size="large" disabled={Boolean(missing)} loading={walkIn.isPending && !payingFor} onClick={() => addWalkIn()}>
                 {missing ?? (hasFee ? 'Take payment and give token' : 'Check in and give token')}
               </Button>
             ) : (
@@ -143,10 +157,13 @@ function BookAppointmentPage() {
         <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3.5 }}>
           <BookingStep number={1} title="Patient">
             {patient ? (
-              <ChosenPatient patient={patient} onClear={() => setPatient(null)} />
+              <>
+                <ChosenPatient patient={patient} onClear={() => setPatient(null)} />
+                <KnownVisits key={patient.id} patientId={patient.id} />
+              </>
             ) : (
               <Paper variant="outlined" sx={{ p: 2, borderRadius: 4, borderColor: tokens.line }}>
-                <PatientPicker value={null} onChange={setPatient} />
+                <PatientPicker value={null} onChange={setPatient} autoFocus />
               </Paper>
             )}
           </BookingStep>
@@ -192,7 +209,10 @@ function BookAppointmentPage() {
                   </ToggleButtonGroup>
                 )}
                 {isWalkIn ? (
-                  <Alert severity="info">No time to choose: they wait by token number, after those who already have one.</Alert>
+                  <Alert severity={doctor.notIn ? 'warning' : 'info'}>
+                    {doctor.notIn ?? 'No time to choose: they wait by token number, after those who already have one.'}
+                    {doctor.notIn && !doctor.isAway && ' Make sure that the doctor still sees this patient.'}
+                  </Alert>
                 ) : (
                   <SlotPicker
                     doctorId={doctor.id}
@@ -233,9 +253,13 @@ function BookAppointmentPage() {
           {...(payingFor === 'WALK_IN'
             ? {
                 mutation: walkIn,
-                toRequest: (payment) => ({ ...details, payment }),
+                toRequest: (payment) => ({ ...arrival, payment }),
                 submitLabel: 'Take payment and give token',
-                onClose: () => setPayingFor(null),
+                anyway: ANYWAY.WALK_IN,
+                onClose: () => {
+                  setPayingFor(null)
+                  walkIn.reset()
+                },
                 onSaved: openTicket,
               }
             : {

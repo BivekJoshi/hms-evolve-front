@@ -47,7 +47,7 @@ function WebsitePreviewPage() {
       {!IS_INSIDE && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5, px: 2, py: 1, ...onNight }}>
           <Typography variant="body2" sx={{ flex: '1 1 260px' }}>
-            Preview, with your drafts.{website && !website.isPublished && ' Visitors can’t see this page until you publish it.'}
+            Preview, with your drafts.{website && !website.isPublished && ' Visitors can’t see this page: it is offline.'}
           </Typography>
           <Button component={RouterLink} to={ROUTES.WEBSITE} variant="outlined" size="small">Back to editing</Button>
         </Box>

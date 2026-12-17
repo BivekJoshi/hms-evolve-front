@@ -45,10 +45,11 @@ export function SlipRows({ rows }) {
     <Box component="dl" sx={{ m: 0, display: 'grid', gap: 0.75 }}>
       {rows.filter(Boolean).map(([label, value, strong]) => (
         <Box key={label} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-          <Typography component="dt" sx={{ fontSize: strong ? '1rem' : '0.8rem', color: strong ? 'text.primary' : 'text.secondary', fontWeight: strong ? 700 : 400 }}>
+          <Typography component="dt" sx={{ minWidth: 0, fontSize: strong ? '1rem' : '0.8rem', color: strong ? 'text.primary' : 'text.secondary', fontWeight: strong ? 700 : 400 }}>
             {label}
           </Typography>
-          <Typography component="dd" sx={{ m: 0, fontSize: strong ? '1.1rem' : '0.9rem', fontWeight: strong ? 700 : 600, textAlign: 'right', overflowWrap: 'anywhere' }}>
+          {/* The label gives way first: an amount broken over two lines reads as another one. */}
+          <Typography component="dd" sx={{ m: 0, flexShrink: 0, maxWidth: '65%', fontSize: strong ? '1.1rem' : '0.9rem', fontWeight: strong ? 700 : 600, textAlign: 'right', overflowWrap: 'anywhere' }}>
             {value}
           </Typography>
         </Box>

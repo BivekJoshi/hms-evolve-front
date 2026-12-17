@@ -1,13 +1,12 @@
 import Box from '@mui/material/Box'
 import Letterhead from '../common/Letterhead.jsx'
 import { GENDER_LABELS } from '../../constants/booking.js'
-import { ageFrom, formatDay, formatTime } from '../../utils/hospitalTime.js'
+import { describeAge, formatDay, formatTime } from '../../utils/hospitalTime.js'
 
 /** The report the patient takes away. Only on paper: the page shows the same things its own way. */
 function ImagingReportSheet({ order }) {
   const { patient, hospital } = order
   const reported = order.studies.filter((study) => study.report)
-  const age = ageFrom(patient.dateOfBirth)
   const signedBy = [...new Set(reported.map(({ report }) => report.readBy ?? report.writtenBy))].join(', ')
 
   return (
@@ -16,7 +15,7 @@ function ImagingReportSheet({ order }) {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 3, mb: 2.5 }}>
         <Box>
           <Box sx={{ fontWeight: 700 }}>{patient.name}</Box>
-          <Box>{[age === null ? null : `${age} years`, GENDER_LABELS[patient.gender], `Patient no. ${patient.patientNo}`].filter(Boolean).join(' · ')}</Box>
+          <Box>{[describeAge(patient), GENDER_LABELS[patient.gender], `Patient no. ${patient.patientNo}`].filter(Boolean).join(' · ')}</Box>
         </Box>
         <Box sx={{ textAlign: 'right' }}>
           <Box>Ordered by {order.orderedBy}</Box>

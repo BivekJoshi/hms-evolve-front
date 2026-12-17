@@ -7,7 +7,7 @@
  * page, header   what differs about the page as a whole, and the bar at the top
  * section        how a part of the page stands on its ground (SiteSection.jsx)
  * card           around something that stands by itself: a piece of news, a service
- * Hero           the top of the front page, with who sees patients today
+ * Hero           the top of the front page: its picture and, where it names doctors, who sees patients today
  * Doctor         one doctor, and `doctors`, how they stand together
  */
 const LOADERS = {

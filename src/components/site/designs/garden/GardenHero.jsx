@@ -3,6 +3,7 @@ import Container from '@mui/material/Container'
 import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import HeroActions from '../../HeroActions.jsx'
+import HeroPicture from '../../HeroPicture.jsx'
 import { initialsOf, standing, telLink, todayRows } from '../../../../helper/site.js'
 import { useMinute } from '../../../../hooks/useMinute.js'
 import { onPanel } from '../../../../theme/grounds.js'
@@ -69,12 +70,12 @@ function GardenHero({ name, page, cover, parts }) {
 
   return (
     <Container maxWidth="lg" sx={{ pt: { xs: 1.5, md: 2 }, pb: { xs: 2, md: 4 }, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.55fr) minmax(0, 1fr)' }, gap: { xs: 1.5, md: 2 } }}>
-      <Tile component="section" tight={cover || hasHours ? 'bottomRight' : null} sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', px: { xs: 3, md: 6 }, py: { xs: 5, md: 8 }, minHeight: { md: 440 }, ...(!cover && full), ...onPanel }}>
+      <Tile component="section" tight="bottomRight" sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', px: { xs: 3, md: 6 }, py: { xs: 5, md: 8 }, minHeight: { md: 440 }, ...onPanel }}>
         <Typography variant="h1" sx={{ maxWidth: '16ch', textWrap: 'balance', overflowWrap: 'break-word' }}>{page.headline ?? name}</Typography>
         {page.intro && <Typography color="textSecondary" sx={{ mt: 2, maxWidth: 560, fontSize: { md: '1.15rem' }, whiteSpace: 'pre-line' }}>{page.intro}</Typography>}
         <HeroActions page={page} parts={parts} sx={{ mt: 4 }} />
       </Tile>
-      {cover && <Box component="img" crossOrigin="use-credentials" src={cover} alt="" sx={{ display: 'block', width: '100%', height: { xs: 240, md: '100%' }, minHeight: 0, objectFit: 'cover', ...corners('bottomLeft') }} />}
+      <HeroPicture cover={cover} ground={tokens.accentTint} mark={tokens.ward} sx={{ height: { xs: 240, md: '100%' }, minHeight: 0, ...corners('bottomLeft') }} />
       {hasDoctors && <TodayTile page={page} tight="topRight" sx={hasHours ? undefined : full} />}
       {hasHours && <HoursTile page={page} tight="topLeft" sx={hasDoctors ? undefined : full} />}
     </Container>

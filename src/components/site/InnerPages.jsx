@@ -1,4 +1,4 @@
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
@@ -21,6 +21,7 @@ function Waiting({ error }) {
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 8, md: 14 } }}>
       <title>Not found</title>
+      <meta name="robots" content="noindex" />
       <Typography variant="h1" sx={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>{isGone ? 'This page is not here any more' : 'This page could not be loaded'}</Typography>
       <Typography sx={{ mt: 2 }}>{isGone ? 'It may have moved. The front page leads to everything there is.' : error.message}</Typography>
       <Button {...linkTo('/')} variant="contained" size="large" sx={{ mt: 4 }}>To the front page</Button>
@@ -44,17 +45,27 @@ export function WrittenPage() {
   )
 }
 
-/** Everything that came out, the newest first, at /news. */
+/** Everything that came out, the newest first, at /news. Older ones are at /news?page=2 and so on. */
 export function NewsPage() {
   const { name } = useSiteView().site
-  const { data: posts, error } = useSiteContent('news')
-  if (!posts) return <Waiting error={error} />
+  const linkTo = useLinkTo()
+  const [searchParams] = useSearchParams()
+  const page = Math.max(1, Math.trunc(Number(searchParams.get('page'))) || 1)
+  const { data, error } = useSiteContent('news', page)
+  if (!data) return <Waiting error={error} />
+  const { posts, hasOlder } = data
   return (
     <>
       <title>{`News · ${name}`}</title>
       <PageTop title="News" />
       <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
-        {posts.length > 0 ? <NewsCards posts={posts} titleAs="h2" /> : <Typography>Nothing yet. Come back another day.</Typography>}
+        {posts.length > 0 ? <NewsCards posts={posts} titleAs="h2" /> : <Typography>{page > 1 ? 'There is nothing older.' : 'Nothing yet. Come back another day.'}</Typography>}
+        {(page > 1 || hasOlder) && (
+          <Box component="nav" aria-label="More news" sx={{ display: 'flex', gap: 1.5, mt: 4 }}>
+            {page > 1 && <Button {...linkTo(page > 2 ? `/news?page=${page - 1}` : '/news')} variant="outlined" size="large">Newer</Button>}
+            {hasOlder && <Button {...linkTo(`/news?page=${page + 1}`)} variant="outlined" size="large">Older</Button>}
+          </Box>
+        )}
       </Container>
     </>
   )

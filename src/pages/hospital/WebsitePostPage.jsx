@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { Navigate, useLocation, useNavigationType, useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Snackbar from '@mui/material/Snackbar'
 import TextField from '@mui/material/TextField'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
@@ -44,22 +45,28 @@ const toForm = ({ kind, title, summary, body, pictureId, publishedAt, state }) =
 
 function Editor({ post }) {
   const { values, hasChanges, change, reset } = useDraft(post, toForm)
-  const [newId, setNewId] = useState(null)
+  const [made, setMade] = useState(null) // the answer to saving a new one, which then has an address of its own
+  const { state } = useLocation()
+  const isBack = useNavigationType() === 'POP' // also when the page is loaded again
+  const [notice, setNotice] = useState((!isBack && state?.notice) || '')
   const save = useSavePost()
   const isOut = post.state === 'PUBLISHED'
   const set = (name, value) => {
     save.reset()
     change(name, value)
   }
+  const send = (anyway) => {
+    const { day, ...rest } = values
+    const payload = { id: post.id, ...rest, publishedAt: values.show === 'LATER' && day ? toMoment(day) : null, updatedAt: post.updatedAt, anyway }
+    save.mutate(payload, { onSuccess: (answer) => (post.id ? reset(answer.post) : setMade(answer)) })
+  }
   const submit = (event) => {
     event.preventDefault()
-    const { day, ...rest } = values
-    const payload = { id: post.id, ...rest, publishedAt: values.show === 'LATER' && day ? toMoment(day) : null }
-    save.mutate(payload, { onSuccess: ({ post: saved }) => (post.id ? reset(saved) : setNewId(saved.id)) })
+    send()
   }
 
   // Not from the mutation: the guard in the save bar would still see unsaved changes and stop it.
-  if (newId) return <Navigate to={websitePostPath(newId)} replace />
+  if (made) return <Navigate to={websitePostPath(made.post.id)} replace state={{ notice: made.message }} />
 
   return (
     <Box component="form" noValidate onSubmit={submit}>
@@ -105,8 +112,12 @@ function Editor({ post }) {
           save.reset()
           reset()
         }}
+        onAnyway={() => send(['CHANGED'])}
         label={values.show === 'NOW' && !isOut ? 'Save and publish' : 'Save'}
       />
+      <Snackbar open={Boolean(notice)} autoHideDuration={4000} onClose={() => setNotice('')} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        <Alert severity="success" variant="filled" onClose={() => setNotice('')}>{notice}</Alert>
+      </Snackbar>
     </Box>
   )
 }

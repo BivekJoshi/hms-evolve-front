@@ -5,12 +5,11 @@ import Typography from '@mui/material/Typography'
 import CheckOutlined from '@mui/icons-material/CheckOutlined'
 import { GENDER_LABELS } from '../../constants/booking.js'
 import { tokens } from '../../theme/tokens.js'
-import { ageFrom } from '../../utils/hospitalTime.js'
+import { describeAge } from '../../utils/hospitalTime.js'
 
 /** Who the booking is for, with enough to tell two people of one name apart. */
 function ChosenPatient({ patient, onClear }) {
-  const age = ageFrom(patient.dateOfBirth)
-  const facts = [`No. ${patient.patientNo}`, age !== null && `${age} years`, GENDER_LABELS[patient.gender], patient.phone, patient.address]
+  const facts = [`No. ${patient.patientNo}`, describeAge(patient), GENDER_LABELS[patient.gender], patient.phone, patient.address]
   return (
     <Paper variant="outlined" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2, borderRadius: 4, borderColor: tokens.ward, boxShadow: `0 0 0 1px ${tokens.ward}` }}>
       <Box aria-hidden sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: tokens.ward, color: tokens.onWard }}>

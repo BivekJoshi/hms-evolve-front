@@ -82,7 +82,7 @@ function SignupForm() {
     >
       <SectionLabel>Hospital</SectionLabel>
       {field('hospitalName', { label: 'Hospital name', required: true, autoComplete: 'organization' })}
-      {field('hospitalPhone', { label: 'Hospital phone', type: 'tel', autoComplete: 'tel' })}
+      {field('hospitalPhone', { label: 'Hospital phone', type: 'tel', autoComplete: 'off', helperText: 'Patients see it on your papers and your web page' })}
 
       <SectionLabel>Your account</SectionLabel>
       {field('name', { label: 'Full name', required: true, autoComplete: 'name' })}

@@ -2,6 +2,8 @@ import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import AlertTitle from '@mui/material/AlertTitle'
 import Button from '@mui/material/Button'
+import Link from '@mui/material/Link'
+import { USES_ADDRESSES } from '../../config/env.js'
 import { ROUTES } from '../../constants/routes.js'
 import { formatDate } from '../../utils/format.js'
 
@@ -41,6 +43,7 @@ function KybStatusBanner({ kyb }) {
       >
         <AlertTitle>Your hospital is verified</AlertTitle>
         Approved on {formatDate(kyb.reviewedAt)}.
+        {USES_ADDRESSES && <> Your web page is at <Link component={RouterLink} to={ROUTES.HOME} color="inherit">{window.location.host}</Link>.</>}
       </Alert>
     )
   }

@@ -23,30 +23,36 @@ function WebsiteMessagesPage() {
   const answer = useAnswerMessage()
   const dialogs = useFormDialog({ remove: useRemoveMessage() })
 
+  const words = ({ text, answeredAt }, sx) => <Typography color={answeredAt ? 'textSecondary' : undefined} sx={{ maxWidth: 820, whiteSpace: 'pre-line', overflowWrap: 'anywhere', ...sx }}>{text}</Typography>
+  const buttons = ({ id, name, answeredAt }, sx) => (
+    <Box sx={{ display: 'inline-flex', gap: 1, ...sx }}>
+      <Button size="small" variant={answeredAt ? 'text' : 'contained'} color={answeredAt ? 'inherit' : 'primary'} loading={answer.isPending && answer.variables?.id === id} onClick={() => answer.mutate({ id, isAnswered: !answeredAt })}>{answeredAt ? 'Not answered' : 'Mark as answered'}</Button>
+      <Button size="small" color="error" onClick={() => dialogs.open('remove', { title: `Delete the message from ${name}?`, text: 'It can’t be brought back.', fields: [], toPayload: () => ({ id }), submitLabel: 'Delete' })}>Delete</Button>
+    </Box>
+  )
+  // On a phone the message and its buttons stand under the name.
   const columns = [
     {
       label: 'From',
-      render: ({ name, phone, email, createdAt }) => (
+      render: ({ name, phone, email, createdAt, ...row }) => (
         <>
           <Typography sx={{ fontWeight: 600 }}>{name}</Typography>
           <Typography variant="body2"><Link href={telLink(phone)}>{phone}</Link></Typography>
           {email && <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}><Link href={`mailto:${email}`}>{email}</Link></Typography>}
           <Typography variant="body2" color="textSecondary">{formatDateTime(createdAt)}</Typography>
+          {words(row, { mt: 1, display: { sm: 'none' } })}
+          {buttons({ name, ...row }, { mt: 1, display: { xs: 'inline-flex', sm: 'none' } })}
         </>
       ),
     },
-    { label: 'Message', render: ({ text, answeredAt }) => <Typography color={answeredAt ? 'textSecondary' : undefined} sx={{ maxWidth: 820, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{text}</Typography> },
-    { label: 'Answered', render: ({ answeredAt, answeredBy }) => (answeredAt ? <>{answeredBy?.name}<Typography variant="body2" color="textSecondary">{formatDateTime(answeredAt)}</Typography></> : 'Not yet') },
+    { label: 'Message', wide: true, render: (row) => words(row) },
+    { label: 'Answered', wide: true, render: ({ answeredAt, answeredBy }) => (answeredAt ? <>{answeredBy?.name}<Typography variant="body2" color="textSecondary">{formatDateTime(answeredAt)}</Typography></> : 'Not yet') },
     {
       label: 'Actions',
       align: 'right',
       nowrap: true,
-      render: ({ id, name, answeredAt }) => (
-        <Box sx={{ display: 'inline-flex', gap: 1 }}>
-          <Button size="small" variant={answeredAt ? 'text' : 'contained'} color={answeredAt ? 'inherit' : 'primary'} loading={answer.isPending && answer.variables?.id === id} onClick={() => answer.mutate({ id, isAnswered: !answeredAt })}>{answeredAt ? 'Not answered' : 'Mark as answered'}</Button>
-          <Button size="small" color="error" onClick={() => dialogs.open('remove', { title: `Delete the message from ${name}?`, text: 'It can’t be brought back.', fields: [], toPayload: () => ({ id }), submitLabel: 'Delete' })}>Delete</Button>
-        </Box>
-      ),
+      wide: true,
+      render: (row) => buttons(row),
     },
   ]
 

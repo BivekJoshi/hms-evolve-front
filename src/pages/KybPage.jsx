@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
@@ -9,6 +10,7 @@ import KybSummary from '../components/kyb/KybSummary.jsx'
 import KybWizard from '../components/kyb/KybWizard.jsx'
 import { kybDocumentUrl } from '../api/kyb.js'
 import { KYB_STATUS } from '../constants/kyb.js'
+import { ROUTES } from '../constants/routes.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { useKyb } from '../hooks/useKyb.js'
 import { tokens } from '../theme/tokens.js'
@@ -17,6 +19,9 @@ function KybPage() {
   const { hospital, can } = useAuth()
   const isAdmin = can('kyb:manage')
   const { data: kyb, isPending, error } = useKyb({ enabled: isAdmin })
+
+  // Once the hospital is verified only its admin has anything to see here.
+  if (!isAdmin && hospital?.status === 'ACTIVE') return <Navigate to={ROUTES.DASHBOARD} replace />
 
   return (
     <Box>

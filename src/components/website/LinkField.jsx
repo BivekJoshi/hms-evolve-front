@@ -19,10 +19,13 @@ const kindOf = (to) => {
 
 /** A link's words and where it leads: `value` is `{ label, to }`, or null for none. `wordsLabel` names its words. */
 function LinkField({ value, onChange, wordsLabel = 'Words on the link' }) {
-  const targets = [...useLinkTargets(), ...ELSEWHERE]
+  const { targets: own, isRead } = useLinkTargets()
+  const targets = [...own, ...ELSEWHERE]
   const { label = '', to = '' } = value ?? {}
   const [kind, setKind] = useState(() => kindOf(to)) // what is typed must not turn an address into something else
   const other = ELSEWHERE.find((option) => option.value === kind)
+  const chosenOne = targets.find((option) => option.value === kind) ?? null
+  const isGone = isRead && kind !== null && !chosenOne
   const change = (changes) => onChange({ label: label ?? '', to: to ?? '', ...changes })
 
   const choose = (event, option) => {
@@ -38,10 +41,10 @@ function LinkField({ value, onChange, wordsLabel = 'Words on the link' }) {
         options={targets}
         groupBy={(option) => option.group}
         getOptionKey={(option) => option.value}
-        value={targets.find((option) => option.value === kind) ?? null}
+        value={chosenOne}
         isOptionEqualToValue={(option, chosen) => option.value === chosen.value}
         onChange={choose}
-        renderInput={(inputProps) => <TextField {...inputProps} label="Leads to" />}
+        renderInput={(inputProps) => <TextField {...inputProps} label="Leads to" error={isGone} helperText={isGone ? 'This page was deleted. Choose another.' : undefined} />}
       />
       {other && (
         <TextField

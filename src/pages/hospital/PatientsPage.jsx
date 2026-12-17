@@ -16,7 +16,7 @@ import { patientPath, ROUTES } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { usePatientFilters } from '../../hooks/usePatientFilters.js'
 import { useRecords } from '../../hooks/useRecords.js'
-import { ageFrom, formatPastDay } from '../../utils/hospitalTime.js'
+import { describeAge, formatPastDay } from '../../utils/hospitalTime.js'
 
 const DIED = { DIED: { label: 'Died', color: 'default' } }
 
@@ -52,7 +52,7 @@ function PatientsPage() {
         </Box>
       ),
     },
-    { label: 'Age', render: (row) => ageFrom(row.dateOfBirth) ?? '—' },
+    { label: 'Age', nowrap: true, render: (row) => describeAge(row) ?? '—' },
     { label: 'Gender', render: (row) => GENDER_LABELS[row.gender] },
     { label: 'Phone', nowrap: true, render: (row) => row.phone ?? '—' },
     { label: 'Address', wide: true, render: (row) => row.address ?? '—' },

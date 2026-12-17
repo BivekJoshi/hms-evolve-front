@@ -6,15 +6,18 @@ import Link from '@mui/material/Link'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
+import AppointmentStatus from '../../components/booking/AppointmentStatus.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import FormDialogs from '../../components/common/FormDialogs.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import { CALL_FIELDS, CALL_OUTCOMES, REMINDER_KINDS } from '../../constants/team.js'
-import { patientPath, ROUTES } from '../../constants/routes.js'
+import { appointmentPath, patientPath, ROUTES } from '../../constants/routes.js'
+import { useAppointmentAction } from '../../hooks/useAppointments.js'
+import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useAddCall, useCalls, useReminders } from '../../hooks/useTeam.js'
-import { formatMoment, formatPastDay, formatTime } from '../../utils/hospitalTime.js'
+import { formatMoment, formatPastDay } from '../../utils/hospitalTime.js'
 
 const patientColumn = { label: 'Patient', render: ({ patient }) => <Link component={RouterLink} to={patientPath(patient.id)} sx={{ fontWeight: 600 }}>{patient.name}</Link> }
 const phoneLink = (phone) => <Link href={`tel:${phone}`} underline="hover" sx={{ whiteSpace: 'nowrap' }}>{phone}</Link>
@@ -35,16 +38,16 @@ function ToCall({ query, tab, onPageChange, openCall }) {
       ),
     },
     kind === 'APPOINTMENT'
-      ? { label: 'Tomorrow at', nowrap: true, render: (row) => formatTime(row.at) }
+      ? { label: 'Booked for', nowrap: true, render: (row) => <Link component={RouterLink} to={appointmentPath(row.id)}>{formatMoment(row.at)}</Link> }
       : { label: kind === 'FOLLOW_UP' ? 'Back by' : 'Due', nowrap: true, render: (row) => formatPastDay(row.day) },
-    ...(kind === 'VACCINATION' ? [] : [{ label: 'Doctor', render: (row) => row.doctor.name }]),
+    ...(kind === 'VACCINATION' ? [] : [{ label: 'Doctor', render: (row) => <>{row.doctor.name}{row.doctorAway && <AppointmentStatus appointment={row} />}</> }]),
     {
       label: 'Calls',
       render: ({ calls }) =>
         calls.length === 0 ? '—' : (
           <>
-            {calls.length === 1 ? 'No answer once' : `No answer ${calls.length} times`}
-            <Typography variant="body2" color="textSecondary">{[`Last ${formatMoment(calls[0].createdAt)}`, calls[0].by, calls[0].note].filter(Boolean).join(', ')}</Typography>
+            <StatusChip status={calls[0].outcome} meta={CALL_OUTCOMES} />
+            <Typography variant="body2" color="textSecondary">{[calls.length > 1 && `Called ${calls.length} times`, formatMoment(calls[0].createdAt), calls[0].by, calls[0].note].filter(Boolean).join(' · ')}</Typography>
           </>
         ),
     },
@@ -75,13 +78,24 @@ function CallsMade() {
   return <DataTable query={useCalls({ page })} columns={columns} empty="No calls written down yet." onPageChange={setPage} />
 }
 
-/** Patients to phone: booked for tomorrow, due back, or due for a vaccination. */
+/** Patients to phone: booked for the next days, due back, or due for a vaccination. */
 function RemindersPage() {
+  const { can } = useAuth()
   const [tab, setTab] = useState('APPOINTMENT')
   const [page, setPage] = useState(1)
   const query = useReminders({ kind: tab === 'CALLS' ? 'APPOINTMENT' : tab, page })
-  const { open, ...dialogs } = useFormDialog({ call: useAddCall() })
+  const { open, ...dialogs } = useFormDialog({ call: useAddCall(), cancel: useAppointmentAction() })
   const counts = query.data?.counts ?? {}
+
+  /** Somebody who isn't coming shouldn't keep a time that another patient could have. */
+  const askToCancel = (row) =>
+    open('cancel', {
+      title: `Cancel the appointment of ${row.patient.name}?`,
+      text: `They aren't coming. ${row.doctor.name}, ${formatMoment(row.at)}, becomes free for someone else.`,
+      fields: [],
+      toPayload: () => ({ id: row.id, action: 'cancel', reason: 'Said on the phone that they are not coming' }),
+      submitLabel: 'Cancel appointment',
+    })
 
   const openCall = (row) =>
     open('call', {
@@ -90,6 +104,7 @@ function RemindersPage() {
       fields: CALL_FIELDS,
       toPayload: (values) => ({ ...values, kind: row.kind, sourceId: row.id }),
       submitLabel: 'Save call',
+      onSaved: ({ outcome }) => outcome === 'DECLINED' && row.kind === 'APPOINTMENT' && can('appointment:book') && askToCancel(row),
     })
 
   return (

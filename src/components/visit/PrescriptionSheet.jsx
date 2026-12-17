@@ -3,7 +3,7 @@ import Letterhead from '../common/Letterhead.jsx'
 import { describeDose, SUMMARY_FIELDS } from '../../constants/visit.js'
 import { STAY_OUTCOMES } from '../../constants/admission.js'
 import { GENDER_LABELS } from '../../constants/booking.js'
-import { ageFrom, formatDay } from '../../utils/hospitalTime.js'
+import { describeAge, formatDay } from '../../utils/hospitalTime.js'
 
 /**
  * The printed prescription, or with `stay` the discharge summary, which says more.
@@ -12,8 +12,7 @@ import { ageFrom, formatDay } from '../../utils/hospitalTime.js'
 function PrescriptionSheet({ hospital, patient, doctor, consultation, stay }) {
   // A prescription goes to the pharmacy, so it carries only the diagnosis. Advice comes after the medicines.
   const printed = stay ? SUMMARY_FIELDS.filter((field) => field.name !== 'advice') : [{ name: 'diagnosis', label: 'Diagnosis' }]
-  const age = ageFrom(patient.dateOfBirth)
-  const about = [age === null ? null : `${age} years`, GENDER_LABELS[patient.gender], `Patient no. ${patient.patientNo}`].filter(Boolean)
+  const about = [describeAge(patient), GENDER_LABELS[patient.gender], `Patient no. ${patient.patientNo}`].filter(Boolean)
 
   return (
     <Box component="article" aria-label={stay ? 'Discharge summary' : 'Prescription'} sx={{ display: 'none', '@media print': { display: 'block' }, color: '#000', fontSize: '11pt', lineHeight: 1.5 }}>

@@ -29,6 +29,12 @@ const TITLE_FIELDS = [
   { name: 'summary', label: 'Line under the title', full: true, maxLength: 300, hint: 'Also what search engines show' },
 ]
 
+/** The sections of the front page are kept like a page of their own, but the front page goes on without them. */
+const WORDS = {
+  page: { off: 'Visitors can’t open it then. Your draft stays.', takeOff: 'Take it off the web page', draft: 'Only you can see this page.', remove: 'Delete this page', lost: 'The page and its earlier versions can’t be brought back.' },
+  home: { off: 'The front page goes on without these sections. Your draft stays.', takeOff: 'Take them off the front page', draft: 'Only you can see these sections. The front page goes on without them.', remove: 'Delete these sections', lost: 'They and their earlier versions can’t be brought back.' },
+}
+
 const toForm = ({ title, slug, summary, sections }) => ({ title, slug, summary: summary ?? '', sections: keyed(sections) })
 
 /** Earlier published versions. One taken back becomes the draft; visitors see it once it is published. */
@@ -49,6 +55,16 @@ function Versions({ versions, hasUnsaved, restore, onRestore }) {
   )
 }
 
+/** Sentences about the page as it was last saved, such as what is missing. */
+function Remarks({ title, note, items }) {
+  if (items.length === 0) return null
+  return (
+    <Panel title={title} note={note}>
+      <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 0.75 }}>{items.map((item) => <Typography key={item} component="li" variant="body2" sx={{ overflowWrap: 'anywhere' }}>{item}</Typography>)}</Box>
+    </Panel>
+  )
+}
+
 function Editor({ page }) {
   const { values, hasChanges, change, reset } = useDraft(page, toForm)
   const [message, setMessage] = useState('')
@@ -57,8 +73,9 @@ function Editor({ page }) {
   const publish = usePublishPage()
   const unpublish = useUnpublishPage()
   const restore = useRestorePage()
-  const dialogs = useFormDialog({ remove: useRemovePage() })
-  const { id, isHome, isPublished, gaps } = page
+  const dialogs = useFormDialog({ remove: useRemovePage(), restore })
+  const { id, isHome, isPublished, gaps, hints } = page
+  const words = WORDS[isHome ? 'home' : 'page']
   const failed = [save, publish, unpublish, restore].find((mutation) => mutation.isError)
   const isBusy = save.isPending || publish.isPending
 
@@ -70,7 +87,7 @@ function Editor({ page }) {
     reset(answer.page)
     setMessage(answer.message)
   }
-  const saveDraft = (onSuccess = done) => save.mutate({ id, ...values }, { onSuccess })
+  const saveDraft = (onSuccess = done, anyway) => save.mutate({ id, ...values, updatedAt: page.updatedAt, anyway }, { onSuccess })
   /** What was just written is what they mean to publish. */
   const publishNow = () => {
     publish.reset()
@@ -81,10 +98,22 @@ function Editor({ page }) {
       send()
     })
   }
+  /** What visitors see is kept as a version; a draft they haven't seen is not. */
+  const takeBack = (versionId) => {
+    if (isPublished && !page.hasChanges) return restore.mutate({ id, versionId }, { onSuccess: done })
+    dialogs.open('restore', {
+      title: 'Replace your draft?',
+      text: 'It has changes that were never published. The earlier version takes its place, and they can’t be brought back.',
+      fields: [],
+      toPayload: () => ({ id, versionId }),
+      submitLabel: 'Replace my draft',
+      onSaved: (answer) => reset(answer.page),
+    })
+  }
   const askRemove = () =>
     dialogs.open('remove', {
-      title: `Delete “${page.title}”?`,
-      text: 'The page and its earlier versions can’t be brought back.',
+      title: `Delete ${isHome ? 'these sections' : `“${page.title}”`}?`,
+      text: words.lost,
       fields: [],
       toPayload: () => ({ id }),
       submitLabel: 'Delete',
@@ -98,25 +127,27 @@ function Editor({ page }) {
       <PageHeader
         title={page.title}
         status={<StatusChip status={pageStatus(page)} meta={PAGE_STATUS} />}
-        description={isHome ? 'Your own sections on the front page. They stand after “About”, before the news.' : undefined}
+        description={isHome ? 'Sections of your front page, to change as you like. They stand after “About”, before the news.' : undefined}
         action={
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             <Button variant="outlined" size="large" href={previewPath(isHome ? '' : `/page/${page.slug}`)} target="_blank" disabled={hasChanges}>Preview</Button>
+            {hasChanges && <Button color="inherit" size="large" disabled={isBusy} onClick={() => { failed?.reset(); reset() }}>Undo</Button>}
             <Button type="submit" variant="outlined" size="large" disabled={!hasChanges || isBusy} loading={save.isPending}>Save draft</Button>
             <Button variant="contained" size="large" loading={publish.isPending} disabled={isBusy || (!hasChanges && (gaps.length > 0 || (isPublished && !page.hasChanges)))} onClick={publishNow}>Publish</Button>
           </Box>
         }
       />
-      {failed && <Alert severity="error" sx={{ mb: 2 }} onClose={failed.reset}>{failed.error.message}</Alert>}
+      {failed && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={failed.reset} action={save.error?.code === 'CHANGED' ? <Button color="inherit" size="small" onClick={() => saveDraft(done, ['CHANGED'])}>Save mine anyway</Button> : undefined}>
+          {failed.error.message}
+        </Alert>
+      )}
       <Columns
         sideWidth="minmax(320px, 0.42fr)"
         side={
           <>
-            {gaps.length > 0 && (
-              <Panel title="Before you publish" note={hasChanges ? 'As of your last save.' : null}>
-                <Box component="ul" sx={{ m: 0, pl: 2.5, display: 'grid', gap: 0.75 }}>{gaps.map((gap) => <Typography key={gap} component="li" variant="body2">{gap}</Typography>)}</Box>
-              </Panel>
-            )}
+            <Remarks title="Before you publish" note={hasChanges ? 'As of your last save.' : null} items={gaps} />
+            <Remarks title="Worth a look" note={hasChanges ? 'As of your last save.' : null} items={hints} />
             {!isHome && (
               <Panel title="Title and address">
                 <Box sx={{ display: 'grid', gap: 2.5, pt: 1 }}>
@@ -131,12 +162,12 @@ function Editor({ page }) {
                 </Box>
               </Panel>
             )}
-            <Versions versions={page.versions} hasUnsaved={hasChanges} restore={restore} onRestore={(versionId) => restore.mutate({ id, versionId }, { onSuccess: done })} />
-            <Panel title={isPublished ? 'Take it off' : 'Delete'} note={isPublished ? 'Visitors can’t open it then. Your draft stays.' : 'Only you can see this page.'}>
+            <Versions versions={page.versions} hasUnsaved={hasChanges} restore={restore} onRestore={takeBack} />
+            <Panel title={isPublished ? 'Take it off' : 'Delete'} note={isPublished ? words.off : words.draft}>
               {isPublished ? (
-                <Button variant="outlined" color="inherit" loading={unpublish.isPending} onClick={() => unpublish.mutate(id, { onSuccess: ({ message: said }) => setMessage(said) })}>Take it off the web page</Button>
+                <Button variant="outlined" color="inherit" loading={unpublish.isPending} onClick={() => unpublish.mutate(id, { onSuccess: ({ message: said }) => setMessage(said) })}>{words.takeOff}</Button>
               ) : (
-                <Button color="error" onClick={askRemove} sx={{ ml: -1 }}>Delete this page</Button>
+                <Button color="error" onClick={askRemove} sx={{ ml: -1 }}>{words.remove}</Button>
               )}
             </Panel>
           </>

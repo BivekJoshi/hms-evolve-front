@@ -5,6 +5,7 @@ import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import DayDial from './DayDial.jsx'
 import HeroActions from '../../HeroActions.jsx'
+import HospitalDrawing from '../../HospitalDrawing.jsx'
 import { standing, telLink, todayRows } from '../../../../helper/site.js'
 import { useMinute } from '../../../../hooks/useMinute.js'
 import { tokens } from '../../../../theme/tokens.js'
@@ -40,23 +41,25 @@ function Today({ rows, minute, lit, onLight, total, phone }) {
   )
 }
 
-/** The headline beside a dial of the hospital's whole day and night, where the clock stands now. */
+/** The headline beside a dial of the hospital's whole day and night, where the clock stands now. Until doctors are shown, the hospital itself at night. */
 function NightHero({ name, page, cover, parts }) {
   const minute = useMinute()
   const [lit, setLit] = useState(null)
   const all = todayRows(page.today.turns, minute)
   const rows = all.slice(0, MOST_ROWS)
   const hasDoctors = page.doctors.length > 0
+  const isBeside = hasDoctors || !cover // else the picture below is enough
 
   return (
     <>
-      <Container component="section" maxWidth="lg" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: hasDoctors ? 'minmax(0, 1.15fr) minmax(0, 1fr)' : 'minmax(0, 1fr)' }, columnGap: { md: 8, lg: 11 }, rowGap: 9, alignItems: 'center', py: { xs: 6, md: 11 } }}>
+      <Container component="section" maxWidth="lg" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: isBeside ? 'minmax(0, 1.15fr) minmax(0, 1fr)' : 'minmax(0, 1fr)' }, columnGap: { md: 8, lg: 11 }, rowGap: 9, alignItems: 'center', py: { xs: 6, md: 11 } }}>
         <Box>
-          <Typography variant="h1" sx={{ maxWidth: hasDoctors ? '14ch' : '20ch', textWrap: 'balance', overflowWrap: 'break-word' }}>{page.headline ?? name}</Typography>
+          <Typography variant="h1" sx={{ maxWidth: isBeside ? '14ch' : '20ch', textWrap: 'balance', overflowWrap: 'break-word' }}>{page.headline ?? name}</Typography>
           {page.intro && <Typography color="textSecondary" sx={{ mt: 3, maxWidth: 540, fontSize: { xs: '1.15rem', md: '1.25rem' }, whiteSpace: 'pre-line' }}>{page.intro}</Typography>}
           <HeroActions page={page} parts={parts} sx={{ mt: 4.5 }} />
         </Box>
         {hasDoctors && <DayDial rows={rows} minute={minute} words={wordsFor(all)} lit={lit} />}
+        {!hasDoctors && !cover && <HospitalDrawing ground={tokens.surface} mark={tokens.ward} sx={{ maxWidth: 460, mx: 'auto', aspectRatio: '1', borderRadius: '50%' }} />}
       </Container>
       {rows.length > 0 && <Today rows={rows} minute={minute} lit={lit} onLight={setLit} total={all.length} phone={page.phone} />}
       {cover && <Container maxWidth="lg"><Box component="img" crossOrigin="use-credentials" src={cover} alt="" sx={{ display: 'block', width: '100%', aspectRatio: { xs: '4 / 3', md: '21 / 9' }, objectFit: 'cover', borderRadius: 7 }} /></Container>}

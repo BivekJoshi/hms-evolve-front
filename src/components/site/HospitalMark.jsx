@@ -18,7 +18,10 @@ function HospitalMark({ name, logo, inverted = false, sx }) {
           fontStretch: '80%',
           fontWeight: 700,
           fontSize: { xs: '1.15rem', sm: '1.35rem' },
-          lineHeight: 1.1,
+          // Nepali letters reach higher and lower than these fonts count on, and the box cuts off what is outside it.
+          lineHeight: 1.3,
+          pt: '0.2em',
+          mt: '-0.2em',
           letterSpacing: '-0.01em',
           color: inverted ? '#FFFFFF' : tokens.ink,
           ...sx,

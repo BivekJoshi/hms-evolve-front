@@ -46,6 +46,7 @@ function AuthLayout() {
   return (
     <Box sx={{ minHeight: '100vh', display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 6fr)' }, bgcolor: tokens.surface }}>
       {site && <title>{site.name}</title>}
+      {site && <meta name="robots" content="noindex" />}
       <Box
         sx={{
           display: { xs: 'none', md: 'flex' },

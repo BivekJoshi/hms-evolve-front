@@ -3,6 +3,7 @@ import Container from '@mui/material/Container'
 import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import HeroActions from '../../HeroActions.jsx'
+import HeroPicture from '../../HeroPicture.jsx'
 import { standing, telLink, todayRows } from '../../../../helper/site.js'
 import { useMinute } from '../../../../hooks/useMinute.js'
 import { tokens } from '../../../../theme/tokens.js'
@@ -54,13 +55,13 @@ function JournalHero({ name, page, cover, parts }) {
   return (
     <Box component="section" sx={{ pt: { xs: 5, md: 9 }, pb: { xs: 2, md: 4 } }}>
       <Container maxWidth="lg">
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: cover ? 'minmax(0, 1.35fr) minmax(0, 1fr)' : 'minmax(0, 1fr)' }, columnGap: 8, rowGap: 4, alignItems: 'center' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.35fr) minmax(0, 1fr)' }, columnGap: 8, rowGap: 4, alignItems: 'center' }}>
           <Box>
-            <Typography variant="h1" sx={{ maxWidth: cover ? '15ch' : '20ch', color: 'primary.main', textWrap: 'balance', overflowWrap: 'break-word' }}>{page.headline ?? name}</Typography>
+            <Typography variant="h1" sx={{ maxWidth: '15ch', color: 'primary.main', textWrap: 'balance', overflowWrap: 'break-word' }}>{page.headline ?? name}</Typography>
             {page.intro && <Typography sx={{ mt: 3, maxWidth: '36em', fontSize: { xs: '1.15rem', md: '1.3rem' }, lineHeight: 1.55, whiteSpace: 'pre-line' }}>{page.intro}</Typography>}
             <HeroActions page={page} parts={parts} sx={{ mt: 4 }} />
           </Box>
-          {cover && <Box component="img" crossOrigin="use-credentials" src={cover} alt="" sx={{ display: 'block', width: '100%', aspectRatio: { xs: '4 / 3', md: '4 / 5' }, maxHeight: 620, objectFit: 'cover', borderRadius: 1 }} />}
+          <HeroPicture cover={cover} ground={tokens.wardTint} mark={tokens.ward} sx={{ aspectRatio: { xs: '4 / 3', md: '4 / 5' }, maxHeight: 620, borderRadius: 1 }} />
         </Box>
         {page.doctors.length > 0 && <Register today={page.today} phone={page.phone} />}
       </Container>

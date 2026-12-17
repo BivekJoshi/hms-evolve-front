@@ -108,6 +108,7 @@ import {
   WebsiteFaqsPage,
   WebsiteFilesPage,
   WebsiteFrontPage,
+  WebsiteLayout,
   WebsiteLinksPage,
   WebsiteLookPage,
   WebsiteMessagesPage,
@@ -147,7 +148,7 @@ const authPages = [
 // Opened from an email, possibly in a browser where someone is signed in.
 const emailedPages = [{ path: ROUTES.RESET_PASSWORD, element: <ResetPasswordPage /> }]
 
-/** A page of a verified hospital, for people with this permission. */
+/** A page of a verified hospital, for people with this permission, or any of several. */
 const hospitalPage = (path, Page, permission, handle) => ({
   path,
   handle,
@@ -169,6 +170,30 @@ const purchasesCrumb = { label: 'Purchases', to: ROUTES.PURCHASES }
 const accountsCrumb = { label: 'Accounts', to: ROUTES.ACCOUNTS }
 const websiteCrumb = { label: 'Web page', to: ROUTES.WEBSITE }
 const newsCrumb = { label: 'News', to: ROUTES.WEBSITE_POSTS }
+
+// What makes the hospital's web page, for its admin. Above each stands whether visitors can see the page.
+const websitePages = {
+  element: (
+    <ProtectedRoute requireActiveHospital permission="website:manage">
+      <WebsiteLayout />
+    </ProtectedRoute>
+  ),
+  children: [
+    { path: ROUTES.WEBSITE, handle: { title: 'Web page' }, element: <WebsitePage /> },
+    { path: ROUTES.WEBSITE_FRONT, handle: { title: 'Front page', parent: websiteCrumb }, element: <WebsiteFrontPage /> },
+    { path: ROUTES.WEBSITE_LOOK, handle: { title: 'Look', parent: websiteCrumb }, element: <WebsiteLookPage /> },
+    { path: ROUTES.WEBSITE_PAGES, handle: { title: 'Pages', parent: websiteCrumb }, element: <WebsitePagesPage /> },
+    { path: ROUTES.WEBSITE_PAGE, handle: { title: 'Page', parent: { label: 'Pages', to: ROUTES.WEBSITE_PAGES } }, element: <WebsiteWrittenPage /> },
+    { path: ROUTES.WEBSITE_POSTS, handle: { title: 'News', parent: websiteCrumb }, element: <WebsitePostsPage /> },
+    { path: ROUTES.WEBSITE_NEW_POST, handle: { title: 'Write news', parent: newsCrumb }, element: <WebsitePostPage /> },
+    { path: ROUTES.WEBSITE_POST, handle: { title: 'Edit', parent: newsCrumb }, element: <WebsitePostPage /> },
+    { path: ROUTES.WEBSITE_FILES, handle: { title: 'Pictures and files', parent: websiteCrumb }, element: <WebsiteFilesPage /> },
+    { path: ROUTES.WEBSITE_LINKS, handle: { title: 'Menu and links', parent: websiteCrumb }, element: <WebsiteLinksPage /> },
+    { path: ROUTES.WEBSITE_MESSAGES, handle: { title: 'Messages', parent: websiteCrumb }, element: <WebsiteMessagesPage /> },
+    { path: ROUTES.WEBSITE_FAQS, handle: { title: 'FAQs', parent: websiteCrumb }, element: <WebsiteFaqsPage /> },
+    { path: ROUTES.WEBSITE_TESTIMONIALS, handle: { title: 'Testimonials', parent: websiteCrumb }, element: <WebsiteTestimonialsPage /> },
+  ],
+}
 
 const hospitalPages = [
   hospitalPage(ROUTES.APPOINTMENTS, AppointmentsPage, 'appointment:view', { title: 'Appointments' }),
@@ -214,7 +239,8 @@ const hospitalPages = [
   hospitalPage(ROUTES.LAB, LabPage, 'lab:view', { title: 'Laboratory' }),
   hospitalPage(ROUTES.LAB_TESTS, LabTestsPage, 'lab:tests', { title: 'Lab tests' }),
   hospitalPage(ROUTES.LAB_ORDER, LabOrderPage, 'lab:view', { title: 'Order', parent: { label: 'Laboratory', to: ROUTES.LAB } }),
-  hospitalPage(ROUTES.CRITICAL, CriticalPage, undefined, { title: 'Critical results' }),
+  // Not in the doctors' menu: the red line above their pages leads here (layout/CriticalBanner.jsx).
+  hospitalPage(ROUTES.CRITICAL, CriticalPage, ['lab:work', 'consultation:write'], { title: 'Critical results' }),
   hospitalPage(ROUTES.CONTROLS, ControlsPage, 'lab:tests', { title: 'Quality control' }),
   hospitalPage(ROUTES.CONTROL, ControlPage, 'lab:tests', { title: 'Control', parent: { label: 'Quality control', to: ROUTES.CONTROLS } }),
   hospitalPage(ROUTES.SEND_OUTS, SendOutsPage, 'lab:work', { title: 'Sent to other labs' }),
@@ -230,19 +256,7 @@ const hospitalPages = [
   hospitalPage(ROUTES.NEW_JOURNAL_ENTRY, NewJournalEntryPage, 'accounts:manage', { title: 'New entry', parent: accountsCrumb }),
   hospitalPage(ROUTES.JOURNAL_ENTRY, JournalEntryPage, 'accounts:manage', { title: 'Entry', parent: accountsCrumb }),
   hospitalPage(ROUTES.LETTERHEAD, LetterheadPage, 'letterhead:manage', { title: 'Letterhead' }),
-  hospitalPage(ROUTES.WEBSITE, WebsitePage, 'website:manage', { title: 'Web page' }),
-  hospitalPage(ROUTES.WEBSITE_FRONT, WebsiteFrontPage, 'website:manage', { title: 'Front page', parent: websiteCrumb }),
-  hospitalPage(ROUTES.WEBSITE_LOOK, WebsiteLookPage, 'website:manage', { title: 'Look', parent: websiteCrumb }),
-  hospitalPage(ROUTES.WEBSITE_PAGES, WebsitePagesPage, 'website:manage', { title: 'Pages', parent: websiteCrumb }),
-  hospitalPage(ROUTES.WEBSITE_PAGE, WebsiteWrittenPage, 'website:manage', { title: 'Page', parent: { label: 'Pages', to: ROUTES.WEBSITE_PAGES } }),
-  hospitalPage(ROUTES.WEBSITE_POSTS, WebsitePostsPage, 'website:manage', { title: 'News', parent: websiteCrumb }),
-  hospitalPage(ROUTES.WEBSITE_NEW_POST, WebsitePostPage, 'website:manage', { title: 'Write news', parent: newsCrumb }),
-  hospitalPage(ROUTES.WEBSITE_POST, WebsitePostPage, 'website:manage', { title: 'Edit', parent: newsCrumb }),
-  hospitalPage(ROUTES.WEBSITE_FILES, WebsiteFilesPage, 'website:manage', { title: 'Pictures and files', parent: websiteCrumb }),
-  hospitalPage(ROUTES.WEBSITE_LINKS, WebsiteLinksPage, 'website:manage', { title: 'Menu and links', parent: websiteCrumb }),
-  hospitalPage(ROUTES.WEBSITE_MESSAGES, WebsiteMessagesPage, 'website:manage', { title: 'Messages', parent: websiteCrumb }),
-  hospitalPage(ROUTES.WEBSITE_FAQS, WebsiteFaqsPage, 'website:manage', { title: 'FAQs', parent: websiteCrumb }),
-  hospitalPage(ROUTES.WEBSITE_TESTIMONIALS, WebsiteTestimonialsPage, 'website:manage', { title: 'Testimonials', parent: websiteCrumb }),
+  websitePages,
   hospitalPage(ROUTES.LICENCES, LicencesPage, 'licence:manage', { title: 'Licences' }),
   hospitalPage(ROUTES.EQUIPMENT, EquipmentListPage, 'equipment:view', { title: 'Equipment' }),
   hospitalPage(ROUTES.EQUIPMENT_ITEM, EquipmentPage, 'equipment:view', { title: 'Register', parent: { label: 'Equipment', to: ROUTES.EQUIPMENT } }),

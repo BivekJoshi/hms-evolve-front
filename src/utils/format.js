@@ -1,15 +1,8 @@
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-const dateTimeFormat = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-})
+import { formatPastDay, formatPastMoment } from './hospitalTime.js'
 
-export const formatDate = (value) => (value ? dateFormat.format(new Date(value)) : '—')
-
-export const formatDateTime = (value) => (value ? dateTimeFormat.format(new Date(value)) : '—')
+/** "15 Dec 2026", and with the time "15 Dec 2026, 9:30 AM"; a dash when there is none. */
+export const formatDate = (value) => (value ? formatPastDay(value) : '—')
+export const formatDateTime = (value) => (value ? formatPastMoment(value) : '—')
 
 export function formatBytes(bytes) {
   if (!Number.isFinite(bytes)) return ''
@@ -49,9 +42,12 @@ export function formatMinutes(minutes) {
   return `${days === 1 ? '1 day' : `${days} days`}${hours % 24 ? ` ${hours % 24} h` : ''}`
 }
 
-export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const EMAIL_PATTERN = /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+\.[^\s@,;:<>()[\]"\\]+$/
 
 /** "150000" → "1,50,000", "<0.10" → "<0.10". Only the commas change: a result keeps the decimals the lab typed. */
 export function groupDigits(value) {
   return String(value).replace(/^([<>]?\s*-?)(\d+)(?=\.\d+$|$)/, (whole, sign, digits) => sign + digits.replace(/\B(?=(\d{2})+\d$)/g, ','))
 }
+
+/** With Nepali digits written as ordinary ones. */
+export const toPlainDigits = (text) => text.replace(/[०-९]/g, (digit) => digit.codePointAt(0) - 0x0966)

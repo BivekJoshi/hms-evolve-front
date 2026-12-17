@@ -101,7 +101,8 @@ function PlansPage() {
 
         {plans.length > 0 && (
           <TableContainer>
-            <Table>
+            {/* As in DataTable: on a phone the list scrolls sideways instead of folding its words. */}
+            <Table sx={{ minWidth: { xs: 720, sm: 0 } }}>
               <TableHead>
                 <TableRow>
                   <TableCell>Plan</TableCell>
@@ -109,14 +110,7 @@ function PlansPage() {
                   <TableCell>Staff accounts</TableCell>
                   <TableCell>Hospitals</TableCell>
                   <TableCell>Status</TableCell>
-                  <TableCell align="right">
-                    <Box
-                      component="span"
-                      sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}
-                    >
-                      Actions
-                    </Box>
-                  </TableCell>
+                  <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

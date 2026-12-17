@@ -11,5 +11,7 @@ export const approveKyb = (hospitalId) => client.post(`/platform/kyb/${hospitalI
 export const rejectKyb = ({ hospitalId, reason }) =>
   client.post(`/platform/kyb/${hospitalId}/reject`, { reason })
 
+export const correctHospital = ({ hospitalId, ...details }) => client.patch(`/platform/kyb/${hospitalId}`, details)
+
 export const platformDocumentUrl = (documentId) =>
   `${API_BASE_URL}/platform/kyb/documents/${documentId}/file`

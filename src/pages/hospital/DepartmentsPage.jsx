@@ -59,7 +59,7 @@ function DepartmentsPage() {
     <Box>
       <PageHeader
         title="Departments"
-        description="Doctors belong to a department, and it shows on the patient's ticket."
+        description="Doctors belong to a department, and it shows on the patient's ticket and on your web page."
         action={
           <Button variant="contained" size="large" startIcon={<AddOutlined />} onClick={() => open({})}>
             Add department

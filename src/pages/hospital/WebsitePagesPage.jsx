@@ -42,7 +42,7 @@ function Starters({ starters }) {
   )
 }
 
-/** The pages behind the front page, and the hospital's own sections on it. */
+/** The pages behind the front page, and the sections on it that the hospital writes. */
 function WebsitePagesPage() {
   const navigate = useNavigate()
   const query = usePages()
@@ -55,11 +55,11 @@ function WebsitePagesPage() {
       render: ({ id, title, slug, isHome }) => (
         <>
           <Link component={RouterLink} to={websitePagePath(id)} sx={{ fontWeight: 600 }}>{title}</Link>
-          <Typography variant="body2" color="textSecondary">{isHome ? 'Your own sections, between ours' : `/page/${slug}`}</Typography>
+          <Typography variant="body2" color="textSecondary">{isHome ? 'Sections of your front page' : `/page/${slug}`}</Typography>
         </>
       ),
     },
-    { label: 'Visitors see', render: (page) => <StatusChip status={pageStatus(page)} meta={PAGE_STATUS} /> },
+    { label: 'Status', render: (page) => <StatusChip status={pageStatus(page)} meta={PAGE_STATUS} /> },
     { label: 'Last changed', wide: true, nowrap: true, render: ({ updatedAt }) => formatDateTime(updatedAt) },
     {
       label: 'Actions',

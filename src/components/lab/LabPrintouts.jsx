@@ -3,7 +3,7 @@ import Letterhead from '../common/Letterhead.jsx'
 import { describeFlag, describeRange, SAMPLE_TYPES } from '../../constants/lab.js'
 import { GENDER_LABELS } from '../../constants/booking.js'
 import { groupDigits } from '../../utils/format.js'
-import { ageFrom, formatDay, formatTime } from '../../utils/hospitalTime.js'
+import { describeAge, formatDay, formatTime } from '../../utils/hospitalTime.js'
 
 /** Only on paper: the page shows the same things its own way. */
 const paper = { display: 'none', '@media print': { display: 'block' }, color: '#000', fontSize: '11pt', lineHeight: 1.45 }
@@ -15,7 +15,6 @@ const REPORT_COLUMNS = [['Test', '34%'], ['Result', '18%'], ['Unit', '14%'], ['N
 export function LabReportSheet({ order }) {
   const { patient, hospital, tests } = order
   const reported = tests.filter((test) => test.report)
-  const age = ageFrom(patient.dateOfBirth)
   const enteredBy = [...new Set(reported.map((test) => test.report.enteredBy))].join(', ')
 
   return (
@@ -24,7 +23,7 @@ export function LabReportSheet({ order }) {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 3, mb: 2 }}>
         <Box>
           <Box sx={{ fontWeight: 700 }}>{patient.name}</Box>
-          <Box>{[age === null ? null : `${age} years`, GENDER_LABELS[patient.gender], `Patient no. ${patient.patientNo}`].filter(Boolean).join(' · ')}</Box>
+          <Box>{[describeAge(patient), GENDER_LABELS[patient.gender], `Patient no. ${patient.patientNo}`].filter(Boolean).join(' · ')}</Box>
         </Box>
         <Box sx={{ textAlign: 'right' }}>
           <Box>Ordered by {order.orderedBy}</Box>

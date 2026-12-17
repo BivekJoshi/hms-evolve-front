@@ -1,4 +1,4 @@
-// A hospital's own server: no landing page, and no links to register another hospital.
+// A hospital's own server: our landing page is left out, and there are no links to register another hospital.
 export const SINGLE_HOSPITAL = import.meta.env.VITE_SINGLE_HOSPITAL === 'true'
 
 // The site's own name, when every hospital has an address in front of it: "hms.example.com"
@@ -15,6 +15,9 @@ export const HOSPITAL_SLUG = (USES_ADDRESSES && hostname.slice(0, -SITE_DOMAIN.l
 
 /** The hospital's name in public requests. "own": the only one, on a server of its own. */
 export const SITE_SLUG = SINGLE_HOSPITAL ? 'own' : HOSPITAL_SLUG
+
+/** Whether anyone can open a hospital's web page here: at its own address, or on its own server. */
+export const HAS_ADDRESS = USES_ADDRESSES || SINGLE_HOSPITAL
 
 /** A hospital's address, or the site's own for no slug. */
 export const addressOf = (slug) => `${protocol}//${slug ? `${slug}.` : ''}${SITE_DOMAIN}${port && `:${port}`}`

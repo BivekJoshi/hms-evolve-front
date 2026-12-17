@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
+import CorrectHospital from '../../components/admin/CorrectHospital.jsx'
 import KybDecision from '../../components/admin/KybDecision.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
@@ -33,6 +34,7 @@ function KybReviewPage() {
             ]
               .filter(Boolean)
               .join(' · ')}
+            action={kyb.status === 'APPROVED' && <CorrectHospital kyb={kyb} />}
           />
 
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 2fr) minmax(260px, 1fr)' }, gap: 2.5, alignItems: 'start' }}>

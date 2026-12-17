@@ -1,4 +1,3 @@
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
@@ -30,9 +29,9 @@ function Fee({ fee }) {
 
 /**
  * The booking so far, beside the questions and always in sight. A walk-in has no
- * `startsAt`. `children` are the buttons, `hint` what happens next.
+ * `startsAt`. `children` are the buttons, `hint` what happens next, and `refusal` why it didn't.
  */
-function BookingSummary({ patient, department, doctor, startsAt, isWalkIn, error, hint, children }) {
+function BookingSummary({ patient, department, doctor, startsAt, isWalkIn, refusal, hint, children }) {
   const endsAt = startsAt && doctor && new Date(new Date(startsAt).getTime() + doctor.slotMinutes * 60 * 1000)
   const who = doctor && [doctor.name, doctor.department && department?.name, sayRoom(doctor.room)].filter(Boolean).join(' · ')
 
@@ -56,7 +55,7 @@ function BookingSummary({ patient, department, doctor, startsAt, isWalkIn, error
       {who && <Typography variant="body2" color="textSecondary">{who}</Typography>}
       {doctor && <Fee fee={doctor.consultationFee} />}
 
-      {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
+      {refusal}
       <Box sx={{ display: 'grid', gap: 1, mt: 2.5 }}>{children}</Box>
       {hint && <Typography variant="body2" color="textSecondary" sx={{ mt: 1.25, textAlign: 'center' }}>{hint}</Typography>}
     </Paper>

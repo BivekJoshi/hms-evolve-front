@@ -10,6 +10,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import Paper from '@mui/material/Paper'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import { USES_ADDRESSES } from '../../config/env.js'
 import { BILLING_CYCLES } from '../../constants/plans.js'
 import { useApproveKyb, useRejectKyb } from '../../hooks/usePlatformKyb.js'
 import { tokens } from '../../theme/tokens.js'
@@ -121,6 +122,7 @@ function KybDecision({ kyb }) {
           <DialogContentText>
             The hospital becomes active and its team can start using HMS Evolve
             {kyb.plan && `, on the ${kyb.plan.name} plan billed ${BILLING_CYCLES[kyb.billingCycle].label.toLowerCase()}`}.
+            {USES_ADDRESSES && ` Its web page opens, with its address${kyb.hospital.phone ? ` and the phone number ${kyb.hospital.phone}` : ''}.`}
           </DialogContentText>
           {approve.isError && <Alert severity="error" sx={{ mt: 2 }}>{approve.error.message}</Alert>}
         </DialogContent>

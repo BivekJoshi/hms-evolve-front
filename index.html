@@ -10,8 +10,29 @@
         background: #0f191f;
         color-scheme: dark;
       }
+      /* The app did not come: the connection broke off, or is very slow. load-again.js makes these words come sooner. */
+      #root:empty::before {
+        content: 'This page has not loaded yet. Check your connection, then load it again.';
+        display: block;
+        max-width: 24rem;
+        margin: 35vh auto 0;
+        padding: 0 1.5rem;
+        font: 1.05rem/1.5 system-ui, sans-serif;
+        text-align: center;
+        visibility: hidden;
+        animation: say 0s 10s forwards !important; /* also where animations are turned off (src/index.css): nothing moves */
+      }
+      html.not-loaded #root:empty::before {
+        animation-delay: 0s !important;
+      }
+      @keyframes say {
+        to {
+          visibility: visible;
+        }
+      }
     </style>
     <script src="/theme-start.js"></script>
+    <script defer src="/load-again.js"></script>
   </head>
   <body>
     <div id="root"></div>

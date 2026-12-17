@@ -61,7 +61,8 @@ function KybQueuePage() {
 
         {rows.length > 0 && (
           <TableContainer>
-            <Table>
+            {/* As in DataTable: on a phone the list scrolls sideways instead of folding its words. */}
+            <Table sx={{ minWidth: { xs: 840, sm: 0 } }}>
               <TableHead>
                 <TableRow>
                   <TableCell>Hospital</TableCell>
@@ -70,15 +71,7 @@ function KybQueuePage() {
                   <TableCell>Plan</TableCell>
                   <TableCell>{tab.dateLabel}</TableCell>
                   <TableCell>Status</TableCell>
-                  <TableCell align="right">
-                    {/* Visually hidden label. Pixel strings: in sx, width: 1 would mean 100%. */}
-                    <Box
-                      component="span"
-                      sx={{ position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}
-                    >
-                      Actions
-                    </Box>
-                  </TableCell>
+                  <TableCell align="right">Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

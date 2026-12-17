@@ -1,16 +1,13 @@
 import { GENDER_LABELS } from '../constants/booking.js'
 import { admissionPath, appointmentPath, surgeryPath, visitPath } from '../constants/routes.js'
-import { ageFrom } from '../utils/hospitalTime.js'
+import { ageFrom, describeAge } from '../utils/hospitalTime.js'
 
 /** Who a patient is, for the top of a page about them (components/common/RecordHeader.jsx). */
-export function patientFacts({ patientNo, dateOfBirth, gender }) {
-  const age = ageFrom(dateOfBirth)
-  return [
-    ['Patient no.', patientNo],
-    ['Age', age === null ? null : `${age} years`],
-    ['Gender', GENDER_LABELS[gender]],
-  ]
-}
+export const patientFacts = (patient) => [
+  ['Patient no.', patient.patientNo],
+  ['Age', describeAge(patient)],
+  ['Gender', GENDER_LABELS[patient.gender]],
+]
 
 /** An appointment, opened where this person works with it: nurses and doctors at the visit, if there was one. */
 export const appointmentAddress = (can, { id, status }) => (can('vitals:record') && status !== 'CANCELLED' && status !== 'NO_SHOW' ? visitPath(id) : appointmentPath(id))

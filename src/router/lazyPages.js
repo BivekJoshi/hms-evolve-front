@@ -78,6 +78,7 @@ export const SendOutsPage = lazy(() => import('../pages/hospital/SendOutsPage.js
 export const WriteOffsPage = lazy(() => import('../pages/hospital/WriteOffsPage.jsx'))
 export const ReviewsPage = lazy(() => import('../pages/hospital/ReviewsPage.jsx'))
 export const BatchPatientsPage = lazy(() => import('../pages/hospital/BatchPatientsPage.jsx'))
+export const WebsiteLayout = lazy(() => import('../layout/WebsiteLayout.jsx'))
 export const WebsitePage = lazy(() => import('../pages/hospital/WebsitePage.jsx'))
 export const WebsiteFrontPage = lazy(() => import('../pages/hospital/WebsiteFrontPage.jsx'))
 export const WebsiteLookPage = lazy(() => import('../pages/hospital/WebsiteLookPage.jsx'))

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
@@ -9,6 +10,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import Paper from '@mui/material/Paper'
+import Snackbar from '@mui/material/Snackbar'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
@@ -27,7 +29,7 @@ const COMMON = [
 ]
 
 /** One section: its head names it, and opens what is written in it. */
-function SectionCard({ sections, index, isOpen, onToggle, onChange }) {
+function SectionCard({ sections, index, isOpen, onToggle, onChange, onRemove }) {
   const section = sections[index]
   const { label, hint, icon: Icon, isFilled } = SECTIONS[section.type]
   const name = section.title || label
@@ -47,7 +49,7 @@ function SectionCard({ sections, index, isOpen, onToggle, onChange }) {
         <Tooltip title="Copy">
           <IconButton size="small" aria-label={`Copy: ${name}`} disabled={sections.length >= MOST} onClick={() => onChange(sections.toSpliced(index + 1, 0, copyOf(section)))}><ContentCopyOutlined fontSize="small" /></IconButton>
         </Tooltip>
-        <MoveButtons rows={sections} index={index} name={name} onChange={onChange} />
+        <MoveButtons rows={sections} index={index} name={name} onChange={onChange} onRemove={onRemove} />
       </Box>
       <Collapse in={isOpen} unmountOnExit>
         <Box sx={{ display: 'grid', gap: 2.5, p: 2, pt: 1 }}>
@@ -88,7 +90,13 @@ function AddDialog({ isHome, onAdd, onClose }) {
 function SectionEditor({ sections, isHome, onChange }) {
   const [openKey, setOpenKey] = useState(sections.length === 1 ? sections[0].key : null)
   const [isAdding, setIsAdding] = useState(false)
+  const [removed, setRemoved] = useState(null) // { section, index, rest }: the one just deleted. It can be put back while nothing else has changed.
 
+  const remove = (index) => {
+    const rest = sections.toSpliced(index, 1)
+    setRemoved({ section: sections[index], index, rest })
+    onChange(rest)
+  }
   const add = (type) => {
     const section = newSection(type)
     onChange([...sections, section])
@@ -100,10 +108,15 @@ function SectionEditor({ sections, isHome, onChange }) {
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
       {sections.length === 0 && <Typography color="textSecondary" sx={{ py: 5, textAlign: 'center', border: `1px dashed ${tokens.lineStrong}`, borderRadius: 3 }}>Nothing on this page yet. Add its first section.</Typography>}
       {sections.map((section, index) => (
-        <SectionCard key={section.key} sections={sections} index={index} isOpen={section.key === openKey} onToggle={() => setOpenKey(section.key === openKey ? null : section.key)} onChange={onChange} />
+        <SectionCard key={section.key} sections={sections} index={index} isOpen={section.key === openKey} onToggle={() => setOpenKey(section.key === openKey ? null : section.key)} onChange={onChange} onRemove={() => remove(index)} />
       ))}
       <Button variant="outlined" size="large" startIcon={<AddOutlined />} disabled={sections.length >= MOST} onClick={() => setIsAdding(true)} sx={{ justifySelf: 'start' }}>Add a section</Button>
       {isAdding && <AddDialog isHome={isHome} onAdd={add} onClose={() => setIsAdding(false)} />}
+      {removed?.rest === sections && (
+        <Snackbar key={removed.section.key} open autoHideDuration={10000} onClose={(event, reason) => reason !== 'clickaway' && setRemoved(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+          <Alert severity="info" variant="filled" action={<Button color="inherit" size="small" onClick={() => onChange(sections.toSpliced(removed.index, 0, removed.section))}>Put it back</Button>}>“{removed.section.title || SECTIONS[removed.section.type].label}” deleted</Alert>
+        </Snackbar>
+      )}
     </Box>
   )
 }

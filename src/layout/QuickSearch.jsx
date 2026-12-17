@@ -17,7 +17,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
 import { useRecords } from '../hooks/useRecords.js'
 import { tokens } from '../theme/tokens.js'
-import { ageFrom } from '../utils/hospitalTime.js'
+import { describeAge } from '../utils/hospitalTime.js'
 
 const PATIENTS_SHOWN = 6
 
@@ -25,10 +25,8 @@ const PATIENTS_SHOWN = 6
 const canFindPatient = (text) => text.length > 1 || /\d/.test(text)
 
 /** Two people can share a name: enough to tell them apart. */
-function patientNote({ patientNo, dateOfBirth, gender, phone, diedAt }) {
-  const age = ageFrom(dateOfBirth)
-  return [`No. ${patientNo}`, age !== null && `${age} years`, GENDER_LABELS[gender], phone, diedAt && 'Died'].filter(Boolean).join(' · ')
-}
+const patientNote = (patient) =>
+  [`No. ${patient.patientNo}`, describeAge(patient), GENDER_LABELS[patient.gender], patient.phone, patient.diedAt && 'Died'].filter(Boolean).join(' · ')
 
 /** The patients that match, if this person may open records. Never those of an earlier search: Enter would open the wrong one. */
 function usePatientSearch(typed) {

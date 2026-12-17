@@ -15,9 +15,11 @@ export const KYB_FIELD_STEPS = [
   {
     id: 'hospital',
     title: 'Hospital',
-    blurb: 'How your hospital is registered with the authorities.',
+    blurb: 'What patients call your hospital, and how it is registered with the authorities.',
     fields: [
-      { name: 'legalName', label: 'Registered legal name', required: true, full: true, hint: 'As written on your registration certificate' },
+      { name: 'hospitalName', label: 'Hospital name', required: true, maxLength: 255, hint: 'Patients see it on your web page and your papers' },
+      { name: 'hospitalPhone', label: 'Phone number for patients', type: 'tel', maxLength: 50, hint: 'Also on your web page and your papers' },
+      { name: 'legalName', label: 'Registered legal name', required: true, hint: 'As written on your registration certificate' },
       { name: 'hospitalType', label: 'Hospital type', type: 'select', options: HOSPITAL_TYPES, required: true },
       { name: 'bedCount', label: 'Number of beds', type: 'number', required: true },
       { name: 'registrationNo', label: 'Registration number', required: true },
@@ -28,7 +30,7 @@ export const KYB_FIELD_STEPS = [
   {
     id: 'address',
     title: 'Address',
-    blurb: 'The registered address of the hospital.',
+    blurb: 'The registered address of the hospital. Patients see the street and city on your papers and your web page.',
     fields: [
       { name: 'street', label: 'Street address', required: true, full: true },
       { name: 'city', label: 'City', required: true },
@@ -51,6 +53,9 @@ export const KYB_FIELD_STEPS = [
 ]
 
 export const KYB_FIELDS = KYB_FIELD_STEPS.flatMap((step) => step.fields)
+
+/** What stands on a hospital's papers and web page. After verification only a platform admin puts these right. */
+export const PRINTED_FIELDS = ['hospitalName', 'hospitalType', 'panVat', 'street', 'city'].map((name) => ({ ...KYB_FIELDS.find((field) => field.name === name), hint: undefined, full: undefined }))
 
 /** Fields of one bank account (form/BankAccountDialog.jsx). */
 export const BANK_ACCOUNT_FIELDS = [

@@ -67,12 +67,21 @@ export const toMoment = (localValue) => new Date(`${localValue}:00${OFFSET}`).to
 /** "09:30" -> "9:30 AM" */
 export const formatClock = (time) => formatTime(toMoment(`2026-01-01T${time}`))
 
+/** Whole months from one day to a later one. */
+const monthsBetween = (from, to) => (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5, 7)) - Number(from.slice(5, 7)) - (to.slice(8) < from.slice(8) ? 1 : 0)
+
 /** Age in whole years from "1990-04-13", or null. */
-export function ageFrom(dateOfBirth) {
+export const ageFrom = (dateOfBirth) => (dateOfBirth ? Math.floor(monthsBetween(dateOfBirth, hospitalDay()) / 12) : null)
+
+const count = (number, unit) => `${number} ${unit}${number === 1 ? '' : 's'}`
+
+/** "34 years"; a small child's age in months and a newborn's in days. Somebody who died stays as old as they were. Null without a birthday. */
+export function describeAge({ dateOfBirth, diedAt }) {
   if (!dateOfBirth) return null
-  const today = hospitalDay()
-  const hadBirthday = today.slice(5) >= dateOfBirth.slice(5)
-  return Number(today.slice(0, 4)) - Number(dateOfBirth.slice(0, 4)) - (hadBirthday ? 0 : 1)
+  const day = hospitalDay(diedAt ?? undefined)
+  const months = monthsBetween(dateOfBirth, day)
+  if (months < 2) return count(Math.round((Date.parse(day) - Date.parse(dateOfBirth)) / (24 * 60 * 60 * 1000)), 'day')
+  return months < 24 ? count(months, 'month') : count(Math.floor(months / 12), 'year')
 }
 
 const inputTimeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hour12: false })

@@ -8,10 +8,13 @@ import PatientDialog from './PatientDialog.jsx'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { usePatients } from '../../hooks/usePatients.js'
 
-const describe = (patient) => [patient.name, `No. ${patient.patientNo}`, patient.phone].filter(Boolean).join(' · ')
+const describe = (patient) => [patient.name, `No. ${patient.patientNo}`, patient.phone, patient.diedAt && 'Died'].filter(Boolean).join(' · ')
 
-/** Find a registered patient by name, phone or number, or register a new one on the spot. */
-function PatientPicker({ value, onChange }) {
+/**
+ * Find a registered patient by name, phone or number, or register a new one on the spot.
+ * Somebody who has died can only be chosen with `canHaveDied`, such as for a bill.
+ */
+function PatientPicker({ value, onChange, canHaveDied = false, autoFocus = false }) {
   const [text, setText] = useState('')
   const [registering, setRegistering] = useState(false)
   const search = useDebouncedValue(text.trim())
@@ -31,10 +34,11 @@ function PatientPicker({ value, onChange }) {
         filterOptions={(options) => options}
         getOptionLabel={describe}
         getOptionKey={(patient) => patient.id}
+        getOptionDisabled={(patient) => !canHaveDied && Boolean(patient.diedAt)}
         isOptionEqualToValue={(a, b) => a.id === b.id}
         loading={searching && isFetching}
-        noOptionsText={searching ? 'No patient found. Register them as new.' : 'Type a name, phone or patient number'}
-        renderInput={(params) => <TextField {...params} label="Find a patient" placeholder="Name, phone or patient number" />}
+        noOptionsText={searching ? 'No patient found. Try the phone number, or only one part of the name.' : 'Type a name, phone or patient number'}
+        renderInput={(params) => <TextField {...params} autoFocus={autoFocus} label="Find a patient" placeholder="Name, phone or patient number" />}
       />
       <Button variant="outlined" color="inherit" startIcon={<PersonAddAltOutlined />} onClick={() => setRegistering(true)}>
         New patient

@@ -52,7 +52,7 @@ export const NOT_DONE_FIELDS = [{ name: 'result', label: 'Why not', required: tr
 // Patients to phone
 
 export const REMINDER_KINDS = {
-  APPOINTMENT: { label: 'Booked for tomorrow', about: 'Appointment', empty: 'Nobody left to phone about tomorrow.' },
+  APPOINTMENT: { label: 'Booked next', about: 'Appointment', empty: 'Nobody left to phone about the next appointments.' },
   FOLLOW_UP: { label: 'Asked to come back', about: 'Coming back', empty: 'Everyone due back has a booking or was phoned.' },
   VACCINATION: { label: 'Vaccination due', about: 'Vaccination', empty: 'No vaccinations due this week.' },
 }

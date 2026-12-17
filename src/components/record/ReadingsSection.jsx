@@ -115,7 +115,7 @@ function ReadingsSection({ record }) {
     schedule.open('every', {
       title: 'How often to take readings',
       fields: READINGS_FIELDS,
-      initialValues: { hours: stay.readingsEvery ?? 0 },
+      initialValues: { hours: stay?.readingsEvery ?? 0 },
       toPayload: (values) => ({ id: stayId, ...toReadings(values) }),
       submitLabel: 'Save',
       onSaved: refresh,

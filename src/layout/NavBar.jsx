@@ -26,7 +26,7 @@ function NavBar() {
       }}
     >
       <Container maxWidth="lg">
-        <Toolbar disableGutters sx={{ minHeight: { xs: 64 }, gap: 2 }}>
+        <Toolbar disableGutters sx={{ minHeight: { xs: 64 }, gap: { xs: 0.5, sm: 2 } }}>
           <Box
             component={RouterLink}
             to={ROUTES.HOME}
@@ -50,16 +50,11 @@ function NavBar() {
             </Button>
           ) : (
             <>
-              <Button
-                component={RouterLink}
-                to={ROUTES.LOGIN}
-                color="inherit"
-                sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-              >
+              <Button component={RouterLink} to={ROUTES.LOGIN} color="inherit" sx={{ flexShrink: 0, px: { xs: 1.25, sm: 2 } }}>
                 Sign in
               </Button>
-              <Button variant="contained" component={RouterLink} to={ROUTES.SIGNUP}>
-                Register hospital
+              <Button variant="contained" component={RouterLink} to={ROUTES.SIGNUP} aria-label="Register hospital" sx={{ flexShrink: 0, px: { xs: 1.5, sm: 2 } }}>
+                Register<Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, whiteSpace: 'pre' }}> hospital</Box>
               </Button>
             </>
           )}

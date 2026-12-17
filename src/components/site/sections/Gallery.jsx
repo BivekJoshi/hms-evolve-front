@@ -34,8 +34,8 @@ function Gallery({ section: { items } }) {
         ))}
       </Box>
       {shown && (
-        <Dialog open onClose={() => setOpen(null)} onKeyDown={onKeyDown} maxWidth={false} aria-label="Picture" slotProps={{ paper: { sx: { m: 2, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', bgcolor: '#0B1215', color: '#FFFFFF' } } }}>
-          <SitePicture picture={shown.picture} loading="eager" sx={{ width: 'auto', maxWidth: '100%', maxHeight: 'calc(100vh - 110px)', objectFit: 'contain' }} />
+        <Dialog open onClose={() => setOpen(null)} onKeyDown={onKeyDown} maxWidth={false} aria-label="Picture" slotProps={{ paper: { sx: { m: 2, minWidth: 'min(320px, 100%)', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', bgcolor: '#0B1215', color: '#FFFFFF' } } }}>
+          <SitePicture picture={shown.picture} loading="eager" sx={{ alignSelf: 'center', width: 'auto', maxWidth: '100%', maxHeight: 'calc(100vh - 110px)', objectFit: 'contain' }} />
           <Typography sx={{ px: 2, py: 1.5, minHeight: 52 }}>{shown.caption}</Typography>
           <IconButton aria-label="Close" onClick={() => setOpen(null)} sx={{ position: 'absolute', top: 8, right: 8, ...onDark }}><CloseOutlined /></IconButton>
           {items.length > 1 && (

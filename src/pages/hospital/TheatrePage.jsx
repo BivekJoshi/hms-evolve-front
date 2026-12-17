@@ -15,7 +15,7 @@ import { ROUTES, surgeryPath } from '../../constants/routes.js'
 import { SURGERY_STATUS } from '../../constants/theatre.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useSurgeries } from '../../hooks/useTheatre.js'
-import { ageFrom, formatLongDay, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
+import { describeAge, formatLongDay, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 
 const columns = [
   { label: 'Time', nowrap: true, render: (row) => <Typography sx={{ fontWeight: 700 }}>{formatTime(row.startsAt)} – {formatTime(row.endsAt)}</Typography> },
@@ -32,11 +32,10 @@ const columns = [
   {
     label: 'Patient',
     render: (row) => {
-      const age = ageFrom(row.patient.dateOfBirth)
       return (
         <>
           <Typography>{row.patient.name}</Typography>
-          <Typography variant="body2" color="textSecondary">{[age !== null && `${age} years`, `No. ${row.patient.patientNo}`, row.bed && describeBed(row.bed)].filter(Boolean).join(' · ')}</Typography>
+          <Typography variant="body2" color="textSecondary">{[describeAge(row.patient), `No. ${row.patient.patientNo}`, row.bed && describeBed(row.bed)].filter(Boolean).join(' · ')}</Typography>
         </>
       )
     },

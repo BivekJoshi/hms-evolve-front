@@ -7,7 +7,7 @@ import { toBody } from './formBody.js'
 
 // The hospital's page as visitors see it, at its own address
 
-/** `{ name, logoAt, look, page }`; `page` is null until the hospital publishes it. */
+/** `{ name, logoAt, look, page }`; `page` is null until the hospital is verified, and while it is offline. */
 export const getSite = (slug) => client.get(`/sites/${encodeURIComponent(slug)}`).then((data) => data.site)
 
 /** `at` is when it was put there, so that a new picture is not mistaken for the old one. */
@@ -19,7 +19,8 @@ const sourceOf = (key, path, at, urls) => ({
   key,
   path,
   readPage: (slug) => client.get(`${at}/pages/${encodeURIComponent(slug)}`).then((data) => data.page),
-  readNews: () => client.get(`${at}/news`).then((data) => data.posts),
+  /** `{ posts, hasOlder }`, the latest on page 1. */
+  readNews: (page) => client.get(`${at}/news`, { params: { page } }),
   readPost: (slug) => client.get(`${at}/news/${encodeURIComponent(slug)}`).then((data) => data.post),
   ...urls,
 })
@@ -38,7 +39,7 @@ export const getWebsite = () => client.get('/hospital/website').then((data) => d
 
 export const saveWebsite = (values) => client.put('/hospital/website', values)
 
-export const publishWebsite = (isPublished) => client.patch('/hospital/website', { isPublished })
+export const publishWebsite = ({ isPublished }) => client.patch('/hospital/website', { isPublished })
 
 export const getWebsiteOverview = () => client.get('/hospital/website/overview').then((data) => data.overview)
 
@@ -57,7 +58,7 @@ export const coverUrl = (at) => `${API_BASE_URL}/hospital/website/cover?at=${enc
 /** A picture or file from the library, by its `key`. */
 export const fileUrl = (key) => `${API_BASE_URL}/hospital/website/files/${key}`
 
-/** The page before it is published, with its drafts. Nothing can be sent from it. */
+/** The page for its admin, with its drafts, online or not. Nothing can be sent from it. */
 export const PREVIEW_SITE = sourceOf('preview', ROUTES.WEBSITE_PREVIEW, '/hospital/website/preview', { logoUrl, coverUrl, fileUrl, send: null })
 
 // Pages, news, files and messages

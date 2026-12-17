@@ -7,6 +7,7 @@ import PageHeader from '../components/common/PageHeader.jsx'
 import Panel from '../components/common/Panel.jsx'
 import BedBoard from '../components/dashboard/BedBoard.jsx'
 import EarningsChart from '../components/dashboard/EarningsChart.jsx'
+import FirstSteps from '../components/dashboard/FirstSteps.jsx'
 import NeedsAttention from '../components/dashboard/NeedsAttention.jsx'
 import { ImagingQueue, Inpatients, LabQueue, PrescriptionQueue, WaitingPatients } from '../components/dashboard/Queues.jsx'
 import StockPanel from '../components/dashboard/StockPanel.jsx'
@@ -96,6 +97,7 @@ function DashboardPage() {
   return (
     <Box>
       <PageHeader title="Today" description={today} action={<MainAction can={can} />} />
+      {can('staff:manage') && <FirstSteps />}
       <TodayFigures />
       <Box sx={{ ...column, mt: 2.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: side.length ? 'minmax(0, 1fr) 380px' : 'minmax(0, 1fr)' } }}>
         <Box sx={column}>{main}</Box>

@@ -1,5 +1,6 @@
 import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
 import Skeleton from '@mui/material/Skeleton'
@@ -10,11 +11,12 @@ import EntryList from '../record/EntryList.jsx'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
 import { appointmentPath, doctorAppointmentsPath } from '../../constants/routes.js'
 import { useAppointments } from '../../hooks/useAppointments.js'
-import { formatTime, hospitalDay } from '../../utils/hospitalTime.js'
+import { formatTime, hospitalDay, moveDay } from '../../utils/hospitalTime.js'
 
 /** Who comes to this doctor today, and how far the day is. */
 function TodayPanel({ doctorId }) {
-  const { data, isPending, error } = useAppointments({ day: hospitalDay(), doctorId, page: 1 }, { live: true })
+  const today = hospitalDay()
+  const { data, isPending, error } = useAppointments({ day: today, doctorId, page: 1 }, { live: true })
   const counts = data?.counts ?? {}
   const summary = Object.entries(APPOINTMENT_STATUS)
     .filter(([status]) => counts[status])
@@ -22,7 +24,16 @@ function TodayPanel({ doctorId }) {
     .join(' · ')
 
   return (
-    <Panel title="Appointments today" note={summary} action={<Button size="small" variant="outlined" component={RouterLink} to={doctorAppointmentsPath(doctorId)}>Open list</Button>}>
+    <Panel
+      title="Appointments today"
+      note={summary}
+      action={
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 1 }}>
+          <Button size="small" color="inherit" component={RouterLink} to={doctorAppointmentsPath(doctorId, { day: today, toDay: moveDay(today, 60), status: 'BOOKED' })}>All coming</Button>
+          <Button size="small" variant="outlined" component={RouterLink} to={doctorAppointmentsPath(doctorId)}>Open list</Button>
+        </Box>
+      }
+    >
       {error && <Alert severity="error">{error.message}</Alert>}
       {isPending && <><Skeleton height={44} /><Skeleton height={44} /></>}
       {data && (

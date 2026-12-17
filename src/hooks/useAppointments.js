@@ -19,6 +19,9 @@ export const useWaitingPatients = () => useAppointments({ day: hospitalDay(), pa
 
 export const useAppointment = (id) => useQuery({ queryKey: QUERY_KEYS.appointment(id), queryFn: () => getAppointment(id), enabled: Boolean(id) })
 
+/** Where else a booking shows: what is paid, referrals to book, patients to phone, and when they were last here. */
+const TOUCHED = [['appointments', 'list'], ['bills', 'list'], ['deposits'], ['referrals'], ['reminders'], ['records', 'list']]
+
 /**
  * Every booking action answers with the whole appointment. Keep it for the ticket
  * page, which then opens without a request, and mark the lists out of date. A
@@ -28,8 +31,7 @@ export const useAppointment = (id) => useQuery({ queryKey: QUERY_KEYS.appointmen
 function useAppointmentChange(mutationFn) {
   const queryClient = useQueryClient()
   const refreshLists = () => {
-    queryClient.invalidateQueries({ queryKey: ['appointments', 'list'] })
-    queryClient.invalidateQueries({ queryKey: ['bills', 'list'] })
+    for (const queryKey of TOUCHED) queryClient.invalidateQueries({ queryKey })
   }
   return useMutationOnce({
     mutationFn,

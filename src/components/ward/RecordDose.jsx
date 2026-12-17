@@ -13,12 +13,11 @@ import { checkedDoseFields, DOSE_FIELDS } from '../../constants/wardChart.js'
 import { newRequestKey } from '../../helper/billMath.js'
 import { useRecordMedicine, useWardChart } from '../../hooks/useWardChart.js'
 import { tokens } from '../../theme/tokens.js'
-import { ageFrom, formatPastDay, toLocalInput, toMoment } from '../../utils/hospitalTime.js'
+import { describeAge, formatPastDay, toLocalInput, toMoment } from '../../utils/hospitalTime.js'
 
 /** Whom it is for, to hold against the wristband before anything is given. */
 function RightPatient({ patient }) {
-  const age = ageFrom(patient.dateOfBirth)
-  const facts = [`No. ${patient.patientNo}`, patient.dateOfBirth && `born ${formatPastDay(patient.dateOfBirth)}`, age !== null && `${age} years`]
+  const facts = [`No. ${patient.patientNo}`, patient.dateOfBirth && `born ${formatPastDay(patient.dateOfBirth)}`, describeAge(patient)]
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 1.5, mb: 2, borderRadius: '8px', bgcolor: tokens.wash }}>
       <PatientPhoto patient={patient} size={88} />

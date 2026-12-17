@@ -50,9 +50,9 @@ function HoursPanel({ doctor, canEdit, onSaved }) {
   const submit = (event) => {
     event.preventDefault()
     save.mutate({ id: doctor.id, hours: draft }, {
-      onSuccess: () => {
+      onSuccess: ({ message }) => {
         setDraft(null)
-        onSaved('Weekly hours saved')
+        onSaved(message)
       },
     })
   }

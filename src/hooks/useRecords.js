@@ -40,12 +40,13 @@ export const useColleagues = (enabled) => useQuery({ queryKey: QUERY_KEYS.collea
 /** What a change here can alter elsewhere: a death cancels bookings, a referral moves between lists. */
 const TOUCHED = [['records', 'list'], ['referrals'], ['patients'], ['appointments'], ['admissions'], ['visit'], ['ward-board']]
 
+/** The answer is the record as it now is, or none if the change closed it to this person, such as a referral they declined. */
 function useChange(mutationFn) {
   const queryClient = useQueryClient()
   return useMutationOnce({
     mutationFn,
     onSuccess: ({ record }) => {
-      queryClient.setQueryData(QUERY_KEYS.record(record.patient.id), record)
+      if (record) queryClient.setQueryData(QUERY_KEYS.record(record.patient.id), record)
       for (const queryKey of TOUCHED) queryClient.invalidateQueries({ queryKey })
     },
   })

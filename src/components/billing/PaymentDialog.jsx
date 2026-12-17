@@ -12,6 +12,7 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import PatientPicker from '../booking/PatientPicker.jsx'
+import Refusal from '../booking/Refusal.jsx'
 import InsuranceDiscount from './InsuranceDiscount.jsx'
 import PayFields from './PayFields.jsx'
 import PageLoader from '../common/PageLoader.jsx'
@@ -27,9 +28,9 @@ import { formatMoney } from '../../utils/format.js'
  * `lines` anything else that must be on the bill (`{ kind, description, quantity, unitPrice }`).
  * Without `patientId` the form asks for a patient. `mutation` sends it, and
  * `toRequest(payment, patient)` shapes what it sends. `submitLabel` says what
- * else happens, such as a check-in.
+ * else happens, such as a check-in, and `anyway` how to go on from a refusal of that.
  */
-function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines = [], mutation, toRequest, submitLabel, onClose, onSaved }) {
+function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines = [], mutation, toRequest, submitLabel, anyway: labels, onClose, onSaved }) {
   const { can } = useAuth()
   // One key for as long as the form is open: pressing Pay again after a dropped
   // connection is still the same payment.
@@ -76,14 +77,14 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
     setItems((current) => current.map((item) => (item.serviceId === serviceId ? { ...item, quantity } : item)))
   const removeService = (serviceId) => setItems((current) => current.filter((item) => item.serviceId !== serviceId))
 
-  const handlePay = () => {
+  const handlePay = (anyway) => {
     const payment = {
       requestKey,
       ...toPayment({ ...paidBy, insuranceId: isInsured ? paidBy.insuranceId : null }, deposit, sums),
       services: chosen.map(({ serviceId, quantity }) => ({ serviceId, quantity: Number(quantity) })),
       ...(!isInsured && discountValue > 0 && { discount: discountValue, discountReason: discountReason.trim() }),
     }
-    mutation.mutate(toRequest(payment, patient), { onSuccess: onSaved })
+    mutation.mutate({ ...toRequest(payment, patient), ...(anyway && { anyway }) }, { onSuccess: onSaved })
   }
 
   return (
@@ -94,7 +95,7 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
         {options.error && <Alert severity="error">{options.error.message}</Alert>}
         {options.data && (
           <Box sx={{ pt: 1, display: 'grid', gap: 2.5 }}>
-            {!patientId && <PatientPicker value={patient} onChange={setPatient} />}
+            {!patientId && <PatientPicker value={patient} onChange={setPatient} canHaveDied />}
 
             <Box>
               {due.map((line, index) => (
@@ -150,7 +151,7 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
             )}
 
             <PayFields sums={sums} deposit={deposit} value={paidBy} onChange={setPaidBy} />
-            {mutation.isError && <Alert severity="error">{mutation.error.message}</Alert>}
+            <Refusal mutation={mutation} labels={labels} onAnyway={handlePay} />
           </Box>
         )}
       </DialogContent>
@@ -158,7 +159,7 @@ function PaymentDialog({ patientId, patientName, consultation, lines: fixedLines
         <Button color="inherit" onClick={onClose} disabled={mutation.isPending}>
           Not now
         </Button>
-        <Button variant="contained" onClick={handlePay} disabled={!ready} loading={mutation.isPending}>
+        <Button variant="contained" onClick={() => handlePay()} disabled={!ready} loading={mutation.isPending}>
           {submitLabel}
         </Button>
       </DialogActions>

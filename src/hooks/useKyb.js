@@ -32,9 +32,13 @@ export function useKyb({ enabled = true } = {}) {
 
 export function useSaveKyb() {
   const queryClient = useQueryClient()
+  const { hospital, refreshSession } = useAuth()
   return useMutationOnce({
     mutationFn: saveKyb,
-    onSuccess: (kyb) => queryClient.setQueryData(QUERY_KEYS.kyb, kyb),
+    onSuccess: (kyb) => {
+      queryClient.setQueryData(QUERY_KEYS.kyb, kyb)
+      if (kyb.hospitalName !== hospital?.name || kyb.hospitalPhone !== hospital?.phone) refreshSession() // the name stands above every page
+    },
   })
 }
 
@@ -84,5 +88,6 @@ export const useDeleteBankAccount = () => useKybUpdate(deleteBankAccount)
 
 export const useChoosePlan = () => useKybUpdate(choosePlan)
 
+/** Read again each time the dashboard is opened: what the admin has just set up is no longer on its list. */
 export const useHospitalOverview = () =>
-  useQuery({ queryKey: QUERY_KEYS.hospitalOverview, queryFn: getHospitalOverview })
+  useQuery({ queryKey: QUERY_KEYS.hospitalOverview, queryFn: getHospitalOverview, staleTime: 0 })

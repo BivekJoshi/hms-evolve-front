@@ -107,7 +107,7 @@ export const SECTIONS = {
     icon: CampaignOutlined,
     fields: [{ name: 'text', label: 'Sentence', full: true, maxLength: 200 }, { name: 'link', label: 'Button', type: 'link' }],
   },
-  DOCTORS: { label: 'Doctors', hint: 'With their week, always up to date', icon: MedicalServicesOutlined, isFilled: true, fields: [{ name: 'departmentId', label: 'Department', type: 'department' }] },
+  DOCTORS: { label: 'Doctors', hint: 'Names and weekly hours, also while the front page leaves them out', icon: MedicalServicesOutlined, isFilled: true, fields: [{ name: 'departmentId', label: 'Department', type: 'department' }] },
   NEWS: { label: 'News', hint: 'The latest three', icon: NewspaperOutlined, isFilled: true },
   TESTIMONIALS: { label: 'Testimonials', hint: 'Those that are shown', icon: FormatQuoteOutlined, isFilled: true },
   CONTACT: { label: 'How to reach you', hint: 'Address, hours, phone and messages', icon: PlaceOutlined, isFilled: true },
@@ -146,8 +146,9 @@ export const POST_STATUS = {
 
 /** What a link can lead to on the front page, by the backend's names (utils/siteLinks.js). */
 export const LINK_PARTS = [
-  { value: '#doctors', label: 'Doctors' },
+  { value: '#doctors', label: 'Doctors and departments' },
   { value: '#about', label: 'About the hospital' },
+  { value: '#steps', label: 'How a visit works' },
   { value: '#testimonials', label: 'Testimonials' },
   { value: '#questions', label: 'Questions' },
   { value: '#contact', label: 'How to reach you' },

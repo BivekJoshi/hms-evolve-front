@@ -173,7 +173,7 @@ export const billPath = (id) => `/bills/${id}`
 
 export const doctorPath = (id) => `/doctors/${id}`
 
-/** One doctor's appointments, today's unless given a day. */
-export const doctorAppointmentsPath = (id, day) => `/appointments?doctor=${id}${day ? `&day=${day}` : ''}`
+/** One doctor's appointments: today's, or as `filters` say (`day`, `toDay`, `status`). */
+export const doctorAppointmentsPath = (id, filters) => `/appointments?${new URLSearchParams({ doctor: id, ...filters })}`
 
 export const adminKybReviewPath = (hospitalId) => `/admin/kyb/${hospitalId}`

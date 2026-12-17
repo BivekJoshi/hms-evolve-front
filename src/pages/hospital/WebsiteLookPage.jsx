@@ -1,6 +1,8 @@
+import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
+import Link from '@mui/material/Link'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
@@ -12,18 +14,22 @@ import ColorChoice from '../../components/website/ColorChoice.jsx'
 import DesignThumb from '../../components/website/DesignThumb.jsx'
 import LookPreview from '../../components/website/LookPreview.jsx'
 import SaveBar from '../../components/website/SaveBar.jsx'
+import { ROUTES } from '../../constants/routes.js'
 import { ACCENT_COLORS, DESIGNS, MAIN_COLORS, THEME_MODES } from '../../constants/website.js'
 import { useDraft } from '../../hooks/useDraft.js'
 import { useHospitalTheme } from '../../hooks/useHospitalTheme.js'
-import { useSaveLook, useWebsite } from '../../hooks/useWebsite.js'
+import { useSaveLook, useWebsiteToEdit } from '../../hooks/useWebsite.js'
 import { usedColor } from '../../theme/palette.js'
 import { tokens } from '../../theme/tokens.js'
 
 const toForm = ({ design, color, accent, themeMode }) => ({ design, color, accent, themeMode })
 
-function Designs({ look, isDark, onChoose }) {
+function Designs({ look, isDark, hasDoctors, onChoose }) {
   return (
-    <Panel title="Design" note="Your words, doctors and pictures are the same in each. Change as often as you like.">
+    <Panel
+      title="Design"
+      note={hasDoctors ? 'Your words, doctors and pictures are the same in each. Change as often as you like.' : <>Your words and pictures are the same in each. Today’s doctors stand there once you <Link component={RouterLink} to={`${ROUTES.WEBSITE_FRONT}#shown`}>show them on the front page</Link>.</>}
+    >
       <Box role="radiogroup" aria-label="Design" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 1.5 }}>
         {Object.entries(DESIGNS).map(([design, { label, text }]) => {
           const isOn = design === look.design
@@ -60,7 +66,7 @@ function Editor({ website }) {
     <Box component="form" noValidate onSubmit={submit}>
       <PageHeader title="Look" description="How your web page looks. Your colours are also where your staff sign in and work." />
       <Columns sideWidth="minmax(0, 1.15fr)" sideStays side={<LookPreview look={look} />}>
-        <Designs look={look} isDark={isDark} onChoose={(design) => set('design', design)} />
+        <Designs look={look} isDark={isDark} hasDoctors={website.showDoctors} onChoose={(design) => set('design', design)} />
         <Panel title="Colours" note="Take them from your logo.">
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 3 }}>
             <ColorChoice label="Main colour" value={look.color} colors={MAIN_COLORS} onChange={(color) => set('color', color)} note={usedColor(look.color) === look.color ? 'Buttons, links and large areas.' : 'Too pale to read: a darker shade of it is used on white.'} />
@@ -88,7 +94,7 @@ function Editor({ website }) {
 
 /** The ready-made design, the hospital's two colours, and light or dark, tried out beside it before they are saved. */
 function WebsiteLookPage() {
-  const { data, isPending, error } = useWebsite()
+  const { data, isPending, error } = useWebsiteToEdit()
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
   return <Editor website={data} />

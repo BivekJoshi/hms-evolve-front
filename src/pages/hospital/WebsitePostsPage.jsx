@@ -33,7 +33,7 @@ function WebsitePostsPage() {
       ),
     },
     { label: 'Kind', wide: true, nowrap: true, render: ({ kind }) => POST_KINDS[kind].label },
-    { label: 'Visitors see it', render: ({ state }) => <StatusChip status={state} meta={POST_STATUS} /> },
+    { label: 'Status', render: ({ state }) => <StatusChip status={state} meta={POST_STATUS} /> },
     { label: 'Comes out', wide: true, nowrap: true, render: ({ publishedAt }) => formatDateTime(publishedAt) },
     {
       label: 'Actions',

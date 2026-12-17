@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
@@ -9,9 +8,16 @@ import { doctorAppointmentsPath } from '../../constants/routes.js'
 import { describeTimeOff } from '../../helper/doctor.js'
 import { formatDay, hospitalDay, toMoment } from '../../utils/hospitalTime.js'
 
+/** The list of who is booked while the doctor is away. What ends at midnight doesn't reach into the next day. */
+function bookedPath(doctorId, { startsAt, endsAt }) {
+  const day = hospitalDay(startsAt)
+  const toDay = hospitalDay(new Date(endsAt).getTime() - 1)
+  return doctorAppointmentsPath(doctorId, { day, ...(toDay > day && { toDay }), status: 'BOOKED' })
+}
+
 /** When a doctor is away, whatever the weekly hours say. Approved leave shows here too, and is changed where leave is. */
 function TimeOffPanel({ doctor, canEdit, dialogs }) {
-  const [affected, setAffected] = useState(0) // patients booked in what was just added
+  const booked = doctor.timeOff.reduce((sum, item) => sum + item.booked, 0)
 
   const add = () =>
     dialogs.open('addTimeOff', {
@@ -20,7 +26,6 @@ function TimeOffPanel({ doctor, canEdit, dialogs }) {
       fields: TIME_OFF_FIELDS,
       toPayload: (values) => ({ doctorId: doctor.id, reason: values.reason, startsAt: toMoment(values.startsAt), endsAt: toMoment(values.endsAt) }),
       submitLabel: 'Add time off',
-      onSaved: ({ bookedDuring }) => setAffected(bookedDuring),
     })
   const remove = (item) =>
     dialogs.open('removeTimeOff', {
@@ -29,14 +34,13 @@ function TimeOffPanel({ doctor, canEdit, dialogs }) {
       fields: [],
       toPayload: () => ({ doctorId: doctor.id, id: item.id }),
       submitLabel: 'Remove time off',
-      onSaved: () => setAffected(0),
     })
 
   return (
     <Panel title="Time off" action={canEdit && <Button size="small" variant="outlined" onClick={add}>Add</Button>}>
-      {affected > 0 && (
-        <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setAffected(0)}>
-          {affected} booked {affected === 1 ? 'appointment falls' : 'appointments fall'} in this time off. Reschedule {affected === 1 ? 'it' : 'them'} from the list of that day.
+      {booked > 0 && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {booked === 1 ? '1 patient is' : `${booked} patients are`} booked while {doctor.name} is away. Give them another time or another doctor.
         </Alert>
       )}
       <EntryList
@@ -44,10 +48,10 @@ function TimeOffPanel({ doctor, canEdit, dialogs }) {
         items={doctor.timeOff.map((item) => ({
           id: item.id,
           title: describeTimeOff(item),
-          by: item.isLeave ? 'Approved leave' : item.reason,
+          by: [item.isLeave ? 'Approved leave' : item.reason, item.booked > 0 && `${item.booked} booked`].filter(Boolean).join(' · '),
           action: (
             <>
-              <Button size="small" color="inherit" component={RouterLink} to={doctorAppointmentsPath(doctor.id, hospitalDay(item.startsAt))} aria-label={`Appointments from ${formatDay(item.startsAt)}`}>Appointments</Button>
+              {item.booked > 0 && <Button size="small" variant="outlined" component={RouterLink} to={bookedPath(doctor.id, item)} aria-label={`Who is booked from ${formatDay(item.startsAt)}`}>Who is booked</Button>}
               {canEdit && !item.isLeave && <Button size="small" color="inherit" onClick={() => remove(item)} aria-label={`Remove time off from ${formatDay(item.startsAt)}`}>Remove</Button>}
             </>
           ),

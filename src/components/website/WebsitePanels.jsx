@@ -47,7 +47,7 @@ function Choice({ name, label, text, values, onChange }) {
   )
 }
 
-/** Name, logo, address and phone are the letterhead's; the rest is only for the page. */
+/** Name, logo and phone are the letterhead's, and so is the address unless there is another for visitors. The rest is only for the page. */
 export function ContactPanel({ values, onChange, disabled }) {
   const { data: letterhead } = useLetterhead()
   const known = letterhead && [letterhead.name, letterhead.address, letterhead.phone].filter(Boolean).join(', ')
@@ -59,18 +59,20 @@ export function ContactPanel({ values, onChange, disabled }) {
 }
 
 const SHOWN_PARTS = [
-  { name: 'showDoctors', label: 'Doctors and their hours', text: 'Names, qualifications, weekly hours, and who sees patients today.' },
+  { name: 'showDoctors', label: 'Doctors and their hours', text: 'Names, qualifications, weekly hours, and who sees patients today. A page of your own with a Doctors section shows them as well.' },
   { name: 'showDepartments', label: 'Departments', text: 'Those that are in use.' },
 ]
 
-/** What the front page takes from the rest of the system, always up to date. */
+/** What the front page takes from the rest of the system, always up to date. The overview leads here by its id, and to the search engines below. */
 export function ShownPanel({ values, onChange }) {
   return (
-    <Panel title="Filled in by itself" note="Taken from your lists, so it is always up to date.">
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 1.5 }}>
-        {SHOWN_PARTS.map((part) => <Choice key={part.name} {...part} values={values} onChange={onChange} />)}
-      </Box>
-    </Panel>
+    <Box id="shown" sx={{ scrollMarginTop: 96 }}>
+      <Panel title="Filled in by itself" note="Taken from your lists, so it is always up to date.">
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '1fr 1fr' }, gap: 1.5 }}>
+          {SHOWN_PARTS.map((part) => <Choice key={part.name} {...part} values={values} onChange={onChange} />)}
+        </Box>
+      </Panel>
+    </Box>
   )
 }
 
@@ -86,9 +88,11 @@ export function MessagesPanel({ values, onChange }) {
 /** How the page is found by those who don't know its address. */
 export function SearchPanel({ values, onChange, disabled }) {
   return (
-    <Panel title="In search engines">
-      <Choice name="isListed" label="Google and others may list your page" text="Turn this off while you are still trying things out." values={values} onChange={onChange} />
-      <Box sx={{ mt: 2.5 }}><FormFieldGrid fields={SEARCH_FIELDS} values={values} onChange={onChange} disabled={disabled || !values.isListed} /></Box>
-    </Panel>
+    <Box id="listed" sx={{ scrollMarginTop: 96 }}>
+      <Panel title="In search engines">
+        <Choice name="isListed" label="Google and others may list your page" text="Turn this on once the page says what you want. While your page is online, whoever knows its address sees it anyway." values={values} onChange={onChange} />
+        <Box sx={{ mt: 2.5 }}><FormFieldGrid fields={SEARCH_FIELDS} values={values} onChange={onChange} disabled={disabled || !values.isListed} /></Box>
+      </Panel>
+    </Box>
   )
 }
