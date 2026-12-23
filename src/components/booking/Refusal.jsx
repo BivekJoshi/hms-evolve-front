@@ -5,7 +5,7 @@ import Button from '@mui/material/Button'
 import { appointmentPath } from '../../constants/routes.js'
 
 /**
- * Why a booking or check-in was refused. Some refusals are only a question, such as a
+ * Why a booking, a check-in or an order was refused. Some refusals are only a question, such as a
  * second visit on one day: `labels` (ANYWAY in constants/booking.js) names the answer, and
  * `onAnyway(anyway)` sends the same again with everything that was answered so far.
  */

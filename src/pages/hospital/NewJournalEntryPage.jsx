@@ -16,6 +16,7 @@ import Panel from '../../components/common/Panel.jsx'
 import UnsavedGuard from '../../components/common/UnsavedGuard.jsx'
 import { ACCOUNT_TYPES } from '../../constants/accounts.js'
 import { entryPath } from '../../constants/routes.js'
+import DateField from '../../form/DateField.jsx'
 import { newRequestKey } from '../../helper/billMath.js'
 import { useAccounts, useAddEntry } from '../../hooks/useAccounts.js'
 import { tokens } from '../../theme/tokens.js'
@@ -89,7 +90,7 @@ function EntryForm({ kind, accounts }) {
       <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2.5 }}>
         <Panel title="Details">
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '200px minmax(0, 2fr) minmax(0, 1fr)' }, gap: 2, pt: 0.5 }}>
-            <TextField type="date" name="day" label="Date" required value={details.day} onChange={setDetail} slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: hospitalDay() } }} />
+            <DateField label="Date" required value={details.day} onChange={(day) => setDetails((current) => ({ ...current, day }))} max={hospitalDay()} />
             <TextField name="memo" label="What it is for" required value={details.memo} onChange={setDetail} slotProps={{ htmlInput: { maxLength: 255 } }} />
             <TextField name="reference" label="Reference" value={details.reference} onChange={setDetail} slotProps={{ htmlInput: { maxLength: 100 } }} />
           </Box>

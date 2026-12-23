@@ -20,7 +20,7 @@ import { tokens } from '../../theme/tokens.js'
 const FIELDS = [
   { name: 'name', label: 'Name', required: true, full: true, hint: 'For example, Chemistry level 1' },
   { name: 'lotNo', label: 'Lot number', required: true },
-  { name: 'expiresOn', label: 'Expiry date', type: 'date', required: true },
+  { name: 'expiresOn', label: 'Expiry date', type: 'date', englishFirst: true, required: true },
 ]
 
 let lastKey = 0

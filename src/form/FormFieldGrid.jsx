@@ -6,11 +6,9 @@ import FormHelperText from '@mui/material/FormHelperText'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
 import ChoiceField from './ChoiceField.jsx'
+import DateField from './DateField.jsx'
 import FileField from './FileField.jsx'
 import RichField from './RichField.jsx'
-
-/** Date and time inputs always show something, so their label must stay out of the way. */
-const isDate = (field) => ['date', 'datetime-local', 'time'].includes(field.type)
 
 /** Number inputs are whole numbers from 1 unless the field sets `min` / `step`. */
 function numberInputProps(field) {
@@ -23,6 +21,7 @@ function numberInputProps(field) {
  * email, tel, number, date, datetime-local, password, select, choice (a long list, found by typing), rich (a long text with bold words, headings, lists and links), checkbox or file, two
  * to a row on wider screens. `suggestions` are offered while typing. `full` fields span the row; `multiline` text fields grow from
  * `minRows`, and `maxLength` stops any text there. `wide` is for a form that has the whole page: three to a row there.
+ * A birthday has `bothCalendars`, a date from a pack `englishFirst` (DateField).
  */
 function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false, wide = false }) {
   const gridId = useId() // a page can have the same fields twice: each label must find its own
@@ -52,6 +51,29 @@ function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false
             </Box>
           )
         }
+        if (field.type === 'date' || field.type === 'datetime-local') {
+          return (
+            <DateField
+              key={field.name}
+              id={`${gridId}-${field.name}`}
+              name={field.name}
+              label={field.label}
+              type={field.type}
+              required={field.required}
+              disabled={disabled}
+              min={field.min}
+              max={field.max}
+              bothCalendars={field.bothCalendars}
+              englishFirst={field.englishFirst}
+              value={values[field.name] ?? ''}
+              onChange={(value) => onChange(field.name, value)}
+              error={Boolean(error)}
+              helperText={error || field.hint}
+              fullWidth
+              sx={column}
+            />
+          )
+        }
         const listId = field.suggestions && `${gridId}-suggestions-${field.name}`
         const input = (
           <TextField
@@ -74,8 +96,9 @@ function FormFieldGrid({ fields, values, errors = {}, onChange, disabled = false
             fullWidth
             sx={column}
             slotProps={{
-              htmlInput: field.type === 'number' ? numberInputProps(field) : (listId && { list: listId }) || (field.type === 'date' && field.min ? { min: field.min } : field.maxLength && { maxLength: field.maxLength }),
-              inputLabel: isDate(field) ? { shrink: true } : undefined,
+              htmlInput: field.type === 'number' ? numberInputProps(field) : (listId && { list: listId }) || (field.maxLength && { maxLength: field.maxLength }),
+              // It always shows something, so its label must stay out of the way.
+              inputLabel: field.type === 'time' ? { shrink: true } : undefined,
             }}
           >
             {isSelect &&

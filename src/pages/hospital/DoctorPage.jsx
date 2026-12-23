@@ -14,6 +14,7 @@ import TodayPanel from '../../components/doctor/TodayPanel.jsx'
 import { DOCTOR_TODAY, doctorFields } from '../../constants/booking.js'
 import { ROUTES, staffMemberPath } from '../../constants/routes.js'
 import { currentTimeOff, describeTimeOff, doctorToday } from '../../helper/doctor.js'
+import { describeFollowUps } from '../../helper/followUp.js'
 import { initialsOf } from '../../helper/navigation.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useAddTimeOff, useDoctor, useRemoveTimeOff, useUpdateDoctor } from '../../hooks/useDoctors.js'
@@ -37,11 +38,11 @@ function DoctorPage() {
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
 
-  const { id, name, department, specialty, qualification, registrationNo, room, phone, slotMinutes, consultationFee } = doctor
+  const { id, name, department, specialty, qualification, registrationNo, room, phone, slotMinutes, consultationFee, followUpDays, followUpFee } = doctor
   const away = currentTimeOff(doctor)
 
   const edit = () => {
-    const before = { name, phone, departmentId: department?.id, specialty, qualification, registrationNo, room, slotMinutes, consultationFee }
+    const before = { name, phone, departmentId: department?.id, specialty, qualification, registrationNo, room, slotMinutes, consultationFee, followUpDays, followUpFee }
     dialogs.open('edit', {
       title: `Edit ${name}`,
       // A department that was turned off stays choosable for a doctor already in it.
@@ -68,6 +69,7 @@ function DoctorPage() {
           ['Phone', phone ?? NOT_SET],
           ['Per appointment', `${slotMinutes} minutes`],
           ['Fee before tax', consultationFee ? formatMoney(consultationFee) : 'Free'],
+          ['Follow-up', describeFollowUps(doctor) ?? 'Full fee'],
         ]}
         action={
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>

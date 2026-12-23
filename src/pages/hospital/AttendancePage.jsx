@@ -1,20 +1,24 @@
 import { useSearchParams } from 'react-router'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Tab from '@mui/material/Tab'
+import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import DataTable from '../../components/common/DataTable.jsx'
 import DayStepper from '../../components/common/DayStepper.jsx'
 import Figures from '../../components/common/Figures.jsx'
 import FormDialogs from '../../components/common/FormDialogs.jsx'
+import OnPaper from '../../components/common/OnPaper.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
+import AttendanceSheet from '../../components/hr/AttendanceSheet.jsx'
 import { ATTENDANCE_FIELDS, CANCEL_REASON_FIELDS } from '../../constants/hr.js'
 import { ROLE_LABELS } from '../../constants/roles.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useAddAttendance, useAttendance, useCorrectAttendance } from '../../hooks/useHr.js'
 import { formatMinutes } from '../../utils/format.js'
 import { tokens } from '../../theme/tokens.js'
-import { formatLongDay, formatTime, hasPassed, hospitalDay, toLocalInput, toMoment } from '../../utils/hospitalTime.js'
+import { formatLongDay, formatPaperWeekday, formatTime, hasPassed, hospitalDay, toLocalInput, toMoment } from '../../utils/hospitalTime.js'
 
 const LATE_AFTER = 15 * 60 * 1000
 
@@ -29,7 +33,7 @@ function standing({ entries, shifts: [shift], leave }) {
 }
 
 /** One day: who should be here, who is, and putting an entry right. */
-function AttendancePage() {
+function OneDay({ tabs }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const today = hospitalDay()
   const day = searchParams.get('day') ?? today
@@ -110,9 +114,10 @@ function AttendancePage() {
     <Box>
       <PageHeader
         title="Attendance"
-        description={`${formatLongDay(day)}. People press “I’m here” under their own name, or on My work.`}
+        description={<><OnPaper paper={formatPaperWeekday(day)}>{formatLongDay(day)}</OnPaper>. People press “I’m here” under their own name, or on My work.</>}
         action={<Button variant="outlined" color="inherit" size="large" startIcon={<PrintOutlined />} onClick={() => window.print()}>Print</Button>}
       />
+      {tabs}
       <DayStepper day={day} onChange={(next) => setSearchParams(next === today ? {} : { day: next }, { replace: true })} />
       <Box sx={{ mb: 2.5 }}>
         <Figures
@@ -128,6 +133,18 @@ function AttendancePage() {
       <FormDialogs {...dialogs} />
     </Box>
   )
+}
+
+function AttendancePage() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const View = searchParams.get('view') === 'sheet' ? AttendanceSheet : OneDay
+  const tabs = (
+    <Tabs value={View === OneDay ? 'day' : 'sheet'} onChange={(event, view) => setSearchParams(view === 'sheet' ? { view } : {}, { replace: true })} sx={{ mb: 2.5, '@media print': { display: 'none' } }}>
+      <Tab value="day" label="One day" />
+      <Tab value="sheet" label="A month" />
+    </Tabs>
+  )
+  return <View tabs={tabs} />
 }
 
 export default AttendancePage

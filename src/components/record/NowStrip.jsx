@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography'
 import StatusChip from '../common/StatusChip.jsx'
 import { describeBed } from '../../constants/admission.js'
 import { APPOINTMENT_STATUS } from '../../constants/booking.js'
-import { admissionPath, patientPath, surgeryPath } from '../../constants/routes.js'
+import { admissionPath, emergencyPath, patientPath, surgeryPath } from '../../constants/routes.js'
 import { SURGERY_STATUS } from '../../constants/theatre.js'
 import { appointmentAddress } from '../../helper/patient.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -30,20 +30,29 @@ function Item({ label, value, note, chip, isLate = false, to, open }) {
   )
 }
 
-/** Where the patient is right now: today's visit, the bed, when readings are due, the operation ahead. Nothing in between. */
-function NowStrip({ patient, now: { visit, stay, operation } }) {
+/** Where the patient is right now: the emergency department, today's visit, the bed, when readings are due, the operation ahead. Nothing in between. */
+function NowStrip({ patient, now: { emergency, visit, stay, operation } }) {
   const { can } = useAuth()
-  if (!visit && !stay) return null
+  if (!emergency && !visit && !stay) return null
   const isLate = Boolean(stay?.nextReadingAt) && hasPassed(stay.nextReadingAt)
 
   return (
     <Paper variant="outlined" component="section" aria-label="Right now" sx={{ display: 'flex', flexWrap: 'wrap', gap: '1px', overflow: 'hidden', mb: 2.5, borderColor: tokens.line, bgcolor: tokens.line }}>
+      {emergency && (
+        <Item
+          label="In the emergency department"
+          value={emergency.place ?? 'Here now'}
+          note={[emergency.doctor ?? 'No doctor yet', `since ${formatMoment(emergency.arrivedAt)}`].join(', ')}
+          to={emergencyPath(emergency.id)}
+          open="Open"
+        />
+      )}
       {visit && (
         <Item
-          label="Visit today"
+          label={visit.isEmergency ? 'Emergency visit' : 'Visit today'}
           value={visit.doctor.name}
-          chip={<StatusChip status={visit.status} meta={APPOINTMENT_STATUS} />}
-          note={[visit.isWalkIn ? 'Walk-in' : formatTime(visit.startsAt), visit.tokenNo && `token ${visit.tokenNo}`].filter(Boolean).join(', ')}
+          chip={!visit.isEmergency && <StatusChip status={visit.status} meta={APPOINTMENT_STATUS} />} // nobody waits at a door there
+          note={[visit.isEmergency ? 'Notes not finished yet' : visit.isWalkIn ? 'Walk-in' : formatTime(visit.startsAt), visit.tokenNo && `token ${visit.tokenNo}`].filter(Boolean).join(', ')}
           to={appointmentAddress(can, visit)}
           open={can('vitals:record') ? 'Open visit' : 'Open'}
         />

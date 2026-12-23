@@ -58,6 +58,8 @@ export const ROUTES = {
   BOARD: '/board/:boardCode',
   WAITING_ROOM: '/waiting-room',
   WARD_BOARD: '/ward-board',
+  MATERNITY: '/pregnancies',
+  CERTIFICATES: '/certificates',
   HANDOVERS: '/ward-board/:wardId/handovers',
   BEDS: '/beds',
   THEATRE: '/theatre',
@@ -69,9 +71,13 @@ export const ROUTES = {
   BILLS: '/bills',
   BILL: '/bills/:billId',
   BILLING_SETUP: '/billing-setup',
+  PACKAGES: '/packages',
+  PACKAGE_SALES: '/packages/sold',
+  PACKAGE_SALE: '/packages/sold/:packageSaleId',
   INSURERS: '/insurers',
   LICENCES: '/licences',
   LETTERHEAD: '/letterhead',
+  LISTS: '/lists',
   WEBSITE: '/website',
   WEBSITE_FRONT: '/website/front',
   WEBSITE_LOOK: '/website/look',
@@ -86,12 +92,39 @@ export const ROUTES = {
   WEBSITE_PREVIEW: '/website/preview',
   WEBSITE_FAQS: '/website/faqs',
   WEBSITE_TESTIMONIALS: '/website/testimonials',
+  EMERGENCY: '/emergency',
+  EMERGENCY_VISIT: '/emergency/:emergencyId',
+  EMERGENCY_SETUP: '/emergency-setup',
+  AMBULANCES: '/ambulances',
+  AMBULANCE_TRIP: '/ambulances/:tripId',
   EQUIPMENT: '/equipment',
   EQUIPMENT_ITEM: '/equipment/:equipmentId',
+  BLOOD: '/blood',
+  BLOOD_SETUP: '/blood/setup',
+  BLOOD_REQUEST: '/blood/requests/:bloodRequestId',
+  BLOOD_UNIT: '/blood/units/:bloodUnitId',
+  BLOOD_DONOR: '/blood/donors/:donorId',
+  REPORT_INCIDENT: '/report-incident',
+  INCIDENTS: '/incidents',
+  INCIDENT: '/incidents/:incidentId',
+  COMPLAINTS: '/complaints',
+  COMPLAINT: '/complaints/:complaintId',
+  STORE: '/store',
+  STORE_ITEM: '/store/items/:storeItemId',
+  STORE_DELIVERY: '/store/new-delivery',
+  STORE_COUNT: '/store/count',
+  STORE_REQUESTS: '/store/requests',
+  NEW_STORE_REQUEST: '/store/requests/new',
+  STORE_REQUEST: '/store/requests/:storeRequestId',
+  CLEANING: '/cleaning',
+  MEALS: '/meals',
+  MEAL_TIMES: '/meal-times',
   REPORTS: '/reports',
+  MONTHLY_FIGURES: '/monthly-figures',
   STAFF: '/staff',
   STAFF_MEMBER: '/staff/:staffId',
   MY_WORK: '/my-work',
+  MY_SHARE: '/my-work/share',
   ROSTER: '/roster',
   ATTENDANCE: '/attendance',
   WORK_REPORTS: '/work-reports',
@@ -102,6 +135,8 @@ export const ROUTES = {
   NEW_JOURNAL_ENTRY: '/accounts/new-entry',
   PAYROLLS: '/payroll',
   PAYROLL: '/payroll/:payrollId',
+  SHARES: '/doctor-shares',
+  SHARE: '/doctor-shares/:staffId',
   ADMIN_KYB: '/admin/kyb',
   ADMIN_KYB_REVIEW: '/admin/kyb/:hospitalId',
   ADMIN_PLANS: '/admin/plans',
@@ -124,7 +159,20 @@ export const websitePagePath = (id) => `/website/pages/${id}`
 export const websitePostPath = (id) => `/website/news/${id}`
 export const previewPath = (path = '') => `/website/preview${path}`
 
+export const emergencyPath = (id) => `/emergency/${id}`
+export const tripPath = (id) => `/ambulances/${id}`
 export const equipmentPath = (id) => `/equipment/${id}`
+
+export const bloodRequestPath = (id) => `/blood/requests/${id}`
+export const bloodUnitPath = (id) => `/blood/units/${id}`
+export const bloodDonorPath = (id) => `/blood/donors/${id}`
+
+export const incidentPath = (id) => `/incidents/${id}`
+export const complaintPath = (id) => `/complaints/${id}`
+
+export const storeItemPath = (id) => `/store/items/${id}`
+export const storeRequestPath = (id) => `/store/requests/${id}`
+export const packageSalePath = (id) => `/packages/sold/${id}`
 export const labOrderPath = (id) => `/lab/orders/${id}`
 
 export const controlPath = (id) => `/lab/controls/${id}`
@@ -152,6 +200,11 @@ export const entryPath = (id) => `/accounts/entries/${id}`
 export const newEntryPath = (kind) => `/accounts/new-entry?kind=${kind}`
 
 export const payrollPath = (id) => `/payroll/${id}`
+
+/** `params` are the days (`{ from, to }`) or the payroll (`{ payrollId }`) of a doctors' share. */
+export const sharesPath = (params) => `/doctor-shares?${new URLSearchParams(params)}`
+export const sharePath = (id, params) => `/doctor-shares/${id}?${new URLSearchParams(params)}`
+export const mySharePath = (params) => `/my-work/share?${new URLSearchParams(params)}`
 
 export const surgeryPath = (id) => `/theatre/operations/${id}`
 

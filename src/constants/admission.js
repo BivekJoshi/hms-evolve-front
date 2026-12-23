@@ -33,13 +33,22 @@ export const BED_LOOK = {
   taken: { label: 'Taken', fill: tokens.ink, border: tokens.ink, text: tokens.surface },
   ready: { label: 'Ready to go home', fill: tokens.amber, border: tokens.amber, text: tokens.onAmber },
   free: { label: 'Free', fill: tokens.goodTint, border: tokens.good, text: tokens.good },
+  dirty: { label: 'To clean', fill: tokens.amberTint, border: tokens.amberInk, text: tokens.amberInk },
+  cleaning: { label: 'Being cleaned', fill: tokens.lakeTint, border: tokens.lake, text: tokens.lake },
   off: { label: 'Not in use', fill: 'transparent', border: tokens.line, text: tokens.slate },
 }
 
+/** Empty, but not ready for the next patient yet (services/hospital/cleaning.service.js). */
+const CLEANING_LOOK = { TO_CLEAN: 'dirty', BEING_CLEANED: 'cleaning' }
+
 export function lookOf(bed, ward) {
   if (bed.patient) return bed.patient.isReady ? 'ready' : 'taken'
-  return bed.isActive && ward.isActive ? 'free' : 'off'
+  if (!bed.isActive || !ward.isActive) return 'off'
+  return CLEANING_LOOK[bed.cleaning] ?? 'free'
 }
+
+/** A bed that isn't clean is given only to whoever says so again. */
+export const GIVE_BED_ANYWAY = { BED_NOT_CLEAN: 'Give this bed anyway' }
 
 /** "General, bed 2" */
 export const describeBed = ({ wardName, bedName }) => `${wardName}, bed ${bedName}`

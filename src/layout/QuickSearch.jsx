@@ -26,7 +26,7 @@ const canFindPatient = (text) => text.length > 1 || /\d/.test(text)
 
 /** Two people can share a name: enough to tell them apart. */
 const patientNote = (patient) =>
-  [`No. ${patient.patientNo}`, describeAge(patient), GENDER_LABELS[patient.gender], patient.phone, patient.diedAt && 'Died'].filter(Boolean).join(' · ')
+  [`No. ${patient.patientNo}`, patient.oldNumber && `Old no. ${patient.oldNumber}`, describeAge(patient), GENDER_LABELS[patient.gender], patient.phone, patient.diedAt && 'Died'].filter(Boolean).join(' · ')
 
 /** The patients that match, if this person may open records. Never those of an earlier search: Enter would open the wrong one. */
 function usePatientSearch(typed) {

@@ -6,6 +6,7 @@ const allowedFor = ({ hospital, can }) => {
   return (entry) =>
     (!entry.requireActiveHospital || isActiveHospital) &&
     (!entry.permission || can(entry.permission)) &&
+    (!entry.unless || !can(entry.unless)) &&
     (!entry.permissionOnceActive || !isActiveHospital || can(entry.permissionOnceActive))
 }
 

@@ -61,6 +61,9 @@ export function coveredBy(deposit, { total, medicineTotal }) {
 /** `percent` (two decimals at most) of an amount, to the paisa. */
 export const percentOf = (rupees, percent) => toRupees(Math.round((toPaisa(rupees) * Math.round(percent * 100)) / 10_000))
 
+/** What a line of an order or a delivery comes to. A price for one has four decimals at most: a box of 100 for 123.45 is 1.2345 for one. */
+export const costOf = ({ quantity, unitCost }) => toRupees(Math.round((quantity * Math.round(unitCost * 10_000)) / 100))
+
 /** `a - b`, exact to the paisa. */
 export const subtractMoney = (a, b) => toRupees(toPaisa(a) - toPaisa(b))
 

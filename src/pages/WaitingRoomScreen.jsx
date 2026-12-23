@@ -102,7 +102,7 @@ function WaitingRoomScreen() {
           {board?.hospital ?? 'Waiting room'}
         </Typography>
         <Typography sx={{ fontSize: 'clamp(1.1rem, 2vw, 2.5rem)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-          <Box component="span" sx={{ color: dim, fontWeight: 400, mr: 2 }}>{formatDay(now)}</Box>
+          <Box component="span" sx={{ color: dim, fontWeight: 400, mr: 2 }}>{formatDay(now, 'AD')}</Box>
           {formatTime(now)}
         </Typography>
       </Box>

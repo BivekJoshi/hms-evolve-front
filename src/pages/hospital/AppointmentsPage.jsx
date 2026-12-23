@@ -23,7 +23,9 @@ import { ANYWAY, APPOINTMENT_STATUS } from '../../constants/booking.js'
 import { IMAGING_PROGRESS } from '../../constants/imaging.js'
 import { LAB_PROGRESS } from '../../constants/lab.js'
 import { appointmentPath, ROUTES, visitPath } from '../../constants/routes.js'
+import DateField from '../../form/DateField.jsx'
 import { canCheckIn } from '../../helper/booking.js'
+import { sayFollowUp } from '../../helper/followUp.js'
 import { appointmentAddress } from '../../helper/patient.js'
 import { useAppointmentAction, useAppointments, useCallNext } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -100,7 +102,7 @@ function AppointmentsPage() {
     })
 
   const columns = [
-    { label: 'Token', render: (row) => <Typography sx={{ fontWeight: 700 }}>{row.tokenNo ?? '—'}</Typography> },
+    { label: 'Token', render: (row) => <Typography sx={{ fontWeight: 700 }}>{row.tokenNo ?? (row.emergencyId ? 'Emergency' : '—')}</Typography> },
     {
       label: 'Time',
       nowrap: true,
@@ -135,10 +137,14 @@ function AppointmentsPage() {
     },
     {
       label: 'Fee',
-      nowrap: true,
       render: (row) => {
-        if (row.paidBill) return 'Paid'
-        return row.paymentDue && row.status === 'BOOKED' ? <Typography color="error">{formatMoney(row.amountDue)} due</Typography> : '—'
+        const isDue = row.paymentDue && (row.status === 'BOOKED' || row.emergencyId)
+        return (
+          <>
+            {row.paidBill ? 'Paid' : isDue ? <Typography color="error" noWrap>{formatMoney(row.amountDue)} due</Typography> : !row.followUp && '—'}
+            {row.followUp && <Typography variant="body2" color="textSecondary">{sayFollowUp(row)}</Typography>}
+          </>
+        )
       },
     },
     {
@@ -164,7 +170,7 @@ function AppointmentsPage() {
                 Didn't come
               </Button>
             )}
-            {row.status === 'CHECKED_IN' && canCall && isToday && !row.patient.diedAt && (
+            {row.status === 'CHECKED_IN' && !row.emergencyId && canCall && isToday && !row.patient.diedAt && (
               <Button size="small" variant="outlined" loading={busy && action.variables.action === 'call'} onClick={() => action.mutate({ id: row.id, action: 'call' })}>
                 {row.calledAt ? 'Call again' : 'Call'}
               </Button>
@@ -174,7 +180,7 @@ function AppointmentsPage() {
                 {!isDoctor ? 'Take readings' : row.status === 'CHECKED_IN' ? 'See patient' : 'Open visit'}
               </Button>
             )}
-            {row.status === 'CHECKED_IN' && !seesVisits && !row.visitStarted && can('appointment:complete') && (
+            {row.status === 'CHECKED_IN' && !row.emergencyId && !seesVisits && !row.visitStarted && can('appointment:complete') && (
               <Button size="small" variant="contained" onClick={() => askToComplete(row)}>
                 Complete
               </Button>
@@ -240,22 +246,8 @@ function AppointmentsPage() {
         toolbar={
           <>
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', p: 2 }}>
-              <TextField
-                type="date"
-                label="Day"
-                size="small"
-                value={day}
-                onChange={(event) => setFilter({ day: event.target.value, ...(toDay <= event.target.value && { toDay: '' }) })}
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
-              <TextField
-                type="date"
-                label="Until (optional)"
-                size="small"
-                value={toDay}
-                onChange={(event) => setFilter({ day, toDay: event.target.value > day ? event.target.value : '' })}
-                slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: day } }}
-              />
+              <DateField label="Day" size="small" value={day} onChange={(next) => setFilter({ day: next, ...(toDay <= next && { toDay: '' }) })} />
+              <DateField label="Until (optional)" size="small" value={toDay} onChange={(next) => setFilter({ day, toDay: next > day ? next : '' })} min={day} />
               <TextField
                 type="search"
                 label="Find a patient"

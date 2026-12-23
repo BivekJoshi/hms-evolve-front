@@ -7,15 +7,16 @@ import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import DataTable from '../../components/common/DataTable.jsx'
 import Figures from '../../components/common/Figures.jsx'
+import OnPaper from '../../components/common/OnPaper.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import PeriodPicker from '../../components/report/PeriodPicker.jsx'
 import { fullName, MEDICINE_FORMS, STOCK_CHANGES } from '../../constants/pharmacy.js'
 import { useRegister } from '../../hooks/useControlled.js'
-import { formatPastMoment, formatPeriod, hospitalDay, monthOf } from '../../utils/hospitalTime.js'
+import { formatPaperMoment, formatPaperPeriod, formatPastMoment, hospitalDay, ownMonthOf } from '../../utils/hospitalTime.js'
 
 const columns = [
-  { label: 'When', nowrap: true, render: (row) => formatPastMoment(row.createdAt) },
+  { label: 'When', nowrap: true, render: (row) => <OnPaper paper={formatPaperMoment(row.createdAt)}>{formatPastMoment(row.createdAt)}</OnPaper> },
   { label: 'What', render: (row) => <>{STOCK_CHANGES[row.change]}<Typography variant="body2" color="textSecondary">{[`Batch ${row.batchNo}`, row.reason].filter(Boolean).join(', ')}</Typography></> },
   {
     label: 'For',
@@ -38,7 +39,7 @@ const columns = [
 function RegisterPage() {
   const { medicineId } = useParams()
   const today = hospitalDay()
-  const [period, setPeriod] = useState({ from: monthOf(today).from, to: today })
+  const [period, setPeriod] = useState({ from: ownMonthOf(today).from, to: today })
   const query = useRegister(medicineId, period)
   const { data: register, isPending, error } = query
 
@@ -52,7 +53,7 @@ function RegisterPage() {
     <Box>
       <Box sx={{ display: 'none', '@media print': { display: 'block', mb: 2 } }}>
         <Typography sx={{ fontWeight: 700 }}>{register.hospital}</Typography>
-        <Typography>Register of controlled medicines, {formatPeriod(from, to)}</Typography>
+        <Typography>Register of controlled medicines, {formatPaperPeriod(from, to)}</Typography>
       </Box>
       <PageHeader
         title={`Register: ${fullName(medicine)}`}

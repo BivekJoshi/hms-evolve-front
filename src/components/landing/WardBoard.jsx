@@ -3,7 +3,7 @@ import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 import useWardBoard from '../../hooks/useWardBoard.js'
 import { BED_STATUS as STATUS } from '../../constants/wardBoard.js'
-import { fonts, tokens } from '../../theme/tokens.js'
+import { tokens } from '../../theme/tokens.js'
 
 function WardBoard() {
   const { beds, counts, lastUpdate } = useWardBoard()
@@ -18,7 +18,6 @@ function WardBoard() {
         p: { xs: 2, sm: 2.5 },
         borderColor: tokens.line,
         borderRadius: 3,
-        boxShadow: '0 1px 0 rgba(20, 35, 43, 0.04), 0 24px 48px -28px rgba(20, 35, 43, 0.35)',
       }}
     >
       <Box
@@ -31,14 +30,14 @@ function WardBoard() {
           mb: 2,
         }}
       >
-        <Typography variant="overline" sx={{ color: 'text.primary' }}>
+        <Typography variant="h3" component="p">
           Ward 3B · General medicine
         </Typography>
         <Box sx={{ display: 'flex', gap: 1.5 }}>
           {Object.entries(STATUS).map(([key, status]) => (
             <Box key={key} sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
               <Box sx={{ width: 8, height: 8, borderRadius: '2px', bgcolor: status.bar }} />
-              <Typography sx={{ fontFamily: fonts.mono, fontSize: '0.75rem', color: 'text.secondary' }}>
+              <Typography sx={{ fontSize: '0.8125rem', fontVariantNumeric: 'tabular-nums', color: 'text.secondary' }}>
                 {status.label} {counts[key] || 0}
               </Typography>
             </Box>
@@ -79,14 +78,12 @@ function WardBoard() {
                 },
               }}
             >
-              <Typography sx={{ fontFamily: fonts.mono, fontSize: '0.7rem', color: 'text.secondary' }}>
+              <Typography sx={{ fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums', color: 'text.secondary' }}>
                 {bed.bed}
               </Typography>
               <Typography
                 sx={{
-                  fontFamily: fonts.display,
-                  fontStretch: '78%',
-                  fontWeight: 700,
+                  typography: 'h3',
                   fontSize: '1.5rem',
                   lineHeight: 1.1,
                   color: status.text,
@@ -115,7 +112,7 @@ function WardBoard() {
         }}
       >
         <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: tokens.good, flexShrink: 0 }} />
-        <Typography sx={{ fontFamily: fonts.mono, fontSize: '0.75rem', color: 'text.secondary' }}>
+        <Typography sx={{ fontSize: '0.8125rem', fontVariantNumeric: 'tabular-nums', color: 'text.secondary' }}>
           {lastUpdate}
         </Typography>
       </Box>

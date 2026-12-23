@@ -6,12 +6,12 @@ import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Link from '@mui/material/Link'
 import Paper from '@mui/material/Paper'
-import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import Section from './Section.jsx'
 import StatusChip from '../common/StatusChip.jsx'
 import { sayEntry, sayKinds, TIMELINE_GROUPS, TIMELINE_KINDS } from '../../constants/timeline.js'
 import { describeVitals } from '../../constants/visit.js'
+import DateField from '../../form/DateField.jsx'
 import { targetAddress } from '../../helper/patient.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useSection } from '../../hooks/useRecords.js'
@@ -67,19 +67,12 @@ function TimelineSection({ record }) {
   const query = useSection(record.patient.id, 'timeline', params)
 
   const dayField = (name, label) => (
-    <TextField
-      type="date"
-      size="small"
-      label={label}
-      value={days[name]}
-      onChange={(event) => setDays((current) => ({ ...current, [name]: event.target.value }))}
-      slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: hospitalDay() } }}
-    />
+    <DateField size="small" label={label} value={days[name]} onChange={(day) => setDays((current) => ({ ...current, [name]: day }))} max={hospitalDay()} />
   )
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 1.5 }}>
         {dayField('from', 'From')}
         {dayField('to', 'To')}
         {(days.from || days.to) && <Button color="inherit" onClick={() => setDays({ from: '', to: '' })}>All days</Button>}

@@ -15,7 +15,9 @@ import TemplateTools from './TemplateTools.jsx'
 import Panel from '../common/Panel.jsx'
 import UnsavedGuard from '../common/UnsavedGuard.jsx'
 import { CONSULTATION_FIELDS } from '../../constants/visit.js'
+import DateField from '../../form/DateField.jsx'
 import { newEditorId, newMedicine, toFormValues, toPayload } from '../../helper/consultation.js'
+import { hasHalfDate } from '../../helper/halfDate.js'
 import { addTemplate, isAnswered } from '../../helper/prescribing.js'
 import { useMedicineWarnings } from '../../hooks/usePrescribing.js'
 import { useSaveConsultation } from '../../hooks/useVisit.js'
@@ -48,6 +50,7 @@ function ConsultationForm({ visit }) {
   const lastPrescription = history.find((past) => past.medicines.length > 0)
 
   const submit = (finish) => {
+    if (hasHalfDate()) return
     if (unnamed) {
       setCheckedFor('draft')
       return
@@ -68,7 +71,7 @@ function ConsultationForm({ visit }) {
 
   const askToFinish = () => {
     setCheckedFor('finish')
-    if (values.diagnosis.trim() && !unnamed && isSafe) setFinishing(true)
+    if (values.diagnosis.trim() && !unnamed && isSafe && !hasHalfDate()) setFinishing(true)
   }
 
   return (
@@ -124,12 +127,11 @@ function ConsultationForm({ visit }) {
       </Panel>
 
       <Panel title="Next visit">
-        <TextField
-          type="date"
+        <DateField
           label="Come back on"
           value={values.followUpOn}
-          onChange={(event) => setValues((current) => ({ ...current, followUpOn: event.target.value }))}
-          slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: hospitalDay() } }}
+          onChange={(day) => setValues((current) => ({ ...current, followUpOn: day }))}
+          min={hospitalDay()}
           helperText="Optional. The front desk sees this date."
         />
       </Panel>

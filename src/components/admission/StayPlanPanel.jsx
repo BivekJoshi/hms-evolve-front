@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
+import StayDoctorDialog from './StayDoctorDialog.jsx'
 import FormDialogs from '../common/FormDialogs.jsx'
 import Panel from '../common/Panel.jsx'
 import { NO_NURSE } from '../../constants/admission.js'
-import { useSetHomeDay, useSetNurse } from '../../hooks/useAdmissions.js'
+import { useSetHomeDay, useSetNurse, useSetStayDoctor } from '../../hooks/useAdmissions.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useNurses } from '../../hooks/useWardChart.js'
@@ -23,14 +25,16 @@ function Row({ label, value, action }) {
   )
 }
 
-/** Which nurse looks after the patient, and the day they will probably go home. */
+/** Which doctor and nurse look after the patient, and the day they will probably go home. */
 function StayPlanPanel({ admission }) {
-  const { user } = useAuth()
+  const { user, can } = useAuth()
   const nurses = useNurses()
   const setNurse = useSetNurse()
   const takeOn = useSetNurse()
+  const takeOver = useSetStayDoctor()
+  const [choosingDoctor, setChoosingDoctor] = useState(false)
   const dialogs = useFormDialog({ nurse: setNurse, home: useSetHomeDay() })
-  const { id, nurse, homeOn } = admission
+  const { id, doctor, nurse, homeOn } = admission
   const nurseId = nurse?.id
   const isMine = nurseId === user.id
 
@@ -54,6 +58,22 @@ function StayPlanPanel({ admission }) {
 
   return (
     <Panel title="Plan">
+      {can('consultation:write') && (
+        <Row
+          label="Doctor"
+          value={doctor.name}
+          action={
+            <Box sx={{ display: 'flex', gap: 0.5 }}>
+              {doctor.id !== user.id && (
+                <Button size="small" variant="contained" loading={takeOver.isPending} onClick={() => takeOver.mutate({ id, doctorId: user.id })}>
+                  I do
+                </Button>
+              )}
+              <Button size="small" onClick={() => setChoosingDoctor(true)} aria-label="Change doctor">Change</Button>
+            </Box>
+          }
+        />
+      )}
       <Row
         label="Nurse"
         value={nurse?.name}
@@ -69,8 +89,9 @@ function StayPlanPanel({ admission }) {
         }
       />
       <Row label="Probably goes home" value={homeOn && formatDay(homeOn)} action={<Button size="small" onClick={chooseDay} aria-label="Change the day">Change</Button>} />
-      {takeOn.isError && <Typography variant="body2" color="error">{takeOn.error.message}</Typography>}
+      {(takeOn.error ?? takeOver.error) && <Typography variant="body2" color="error">{(takeOn.error ?? takeOver.error).message}</Typography>}
       <FormDialogs {...dialogs} />
+      {choosingDoctor && <StayDoctorDialog admission={admission} onClose={() => setChoosingDoctor(false)} />}
     </Panel>
   )
 }

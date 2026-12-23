@@ -38,7 +38,12 @@ function Trail({ workspace, home, page }) {
         minWidth: 0,
         '& .MuiBreadcrumbs-ol': { flexWrap: 'nowrap' },
         '& .MuiBreadcrumbs-li': { display: 'flex', minWidth: 0, whiteSpace: 'nowrap' },
-        '& .MuiBreadcrumbs-li:not(:first-of-type)': { flexShrink: 0 },
+        // The workspace gives way first, the page's own title only when nothing else can. So
+        // many times over, as a title that is a hair too narrow is already cut short with dots.
+        '& .MuiBreadcrumbs-li:first-of-type': { flexShrink: 100000 },
+        // On a phone, where the workspace isn't shown, the parent does.
+        '& .MuiBreadcrumbs-li:not(:first-of-type)': { flexShrink: { xs: 100, sm: 0 } },
+        '& .MuiBreadcrumbs-li:last-of-type': { flexShrink: 1 },
         '& .MuiBreadcrumbs-separator': { mx: 0.75 },
         ...(parent && { '& .MuiBreadcrumbs-li:first-of-type, & .MuiBreadcrumbs-li:first-of-type + .MuiBreadcrumbs-separator': { display: { xs: 'none', sm: 'flex' } } }),
       }}
@@ -47,12 +52,12 @@ function Trail({ workspace, home, page }) {
         {workspace}
       </Link>
       {parent && (
-        <Link component={RouterLink} to={parent.to} underline="hover" color="textSecondary" sx={step}>
+        <Link component={RouterLink} to={parent.to} underline="hover" color="textSecondary" noWrap sx={step}>
           {parent.label}
         </Link>
       )}
       {page && (
-        <Typography component="span" aria-current="page" color="textSecondary" sx={step}>
+        <Typography component="span" aria-current="page" color="textSecondary" noWrap sx={step}>
           {page.title}
         </Typography>
       )}
@@ -62,9 +67,9 @@ function Trail({ workspace, home, page }) {
 
 /**
  * The bar above every signed-in page. Its first button opens the sidebar on
- * phones and collapses it to an icon rail on desktop.
+ * phones and collapses it to an icon rail on desktop. `mayLoseWork()`: whether the page holds something not saved.
  */
-function AppTopBar({ isDesktop, collapsed, onToggleNav }) {
+function AppTopBar({ isDesktop, collapsed, onToggleNav, mayLoseWork }) {
   const { user, hospital } = useAuth()
   const page = useMatches().findLast((match) => match.handle?.title)?.handle
   const workspace = hospital?.name ?? 'Platform administration'
@@ -97,7 +102,7 @@ function AppTopBar({ isDesktop, collapsed, onToggleNav }) {
           <QuickSearch />
           <ThemeMenu />
           {hospital?.status === 'ACTIVE' && <NoticeBell />}
-          <UserMenu />
+          <UserMenu mayLoseWork={mayLoseWork} />
         </Box>
       </Toolbar>
     </AppBar>

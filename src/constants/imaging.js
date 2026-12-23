@@ -26,10 +26,16 @@ export const STUDY_FIELDS = [
 
 export const PICTURE_FIELDS = [{ name: 'note', label: 'Note for whoever reads the pictures', full: true, hint: 'Optional. For example, Patient could not stand' }]
 
-export const REPORT_FIELDS = [
+/** `readers` are the hospital's doctors. The one who read the pictures has them put down as their work. */
+export const reportFields = (readers) => [
   { name: 'findings', label: 'What the pictures show', required: true, full: true, multiline: true, minRows: 6 },
   { name: 'impression', label: 'Conclusion', required: true, full: true, multiline: true, minRows: 2 },
-  { name: 'readBy', label: 'Read by', full: true, hint: 'The radiologist, if someone else is typing. It is printed on the report.' },
+  { name: 'readById', label: 'Read by', type: 'choice', full: true, options: readers.map(({ id, name }) => ({ value: String(id), label: name })), hint: 'The doctor, if someone else is typing. It is printed on the report.' },
+  { name: 'readBy', label: 'Read by somebody outside', full: true, hint: 'If they are not in the list', when: ({ readById }) => !readById },
 ]
+
+export const toReport = ({ readById, readBy, ...values }) => ({ ...values, readById: Number(readById) || null, readBy: readById ? '' : readBy })
+/** A report to correct: a name from the list is not also one from outside. */
+export const fromReport = (report) => ({ ...report, readBy: report.readById ? '' : report.readBy, reason: '' })
 
 export const CORRECTION_FIELD = { name: 'reason', label: 'Why it is corrected', required: true, full: true }

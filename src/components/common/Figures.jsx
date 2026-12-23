@@ -44,7 +44,7 @@ export function Figure({ label, value, was, note, to }) {
  */
 function Figures({ items = [], children }) {
   return (
-    <Paper variant="outlined" sx={{ display: 'flex', flexWrap: 'wrap', gap: '1px', overflow: 'hidden', borderColor: tokens.line, bgcolor: tokens.line }}>
+    <Paper variant="outlined" sx={{ display: 'flex', flexWrap: 'wrap', gap: '1px', overflow: 'hidden', borderColor: tokens.line, bgcolor: tokens.line, '&:empty': { display: 'none' } }}>
       {items.map((item) => (
         <Figure key={item.label} {...item} />
       ))}

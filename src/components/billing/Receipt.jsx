@@ -4,9 +4,7 @@ import { PrintSlip, SlipRows, SlipSection } from '../common/PrintSlip.jsx'
 import { PAID_BY } from '../../constants/billing.js'
 import { subtractMoney } from '../../helper/billMath.js'
 import { formatMoney } from '../../utils/format.js'
-import { formatDay, formatTime } from '../../utils/hospitalTime.js'
-
-const moment = (value) => `${formatDay(value)}, ${formatTime(value)}`
+import { formatPaperMoment } from '../../utils/hospitalTime.js'
 
 /** A paid bill, for the patient. */
 function Receipt({ bill }) {
@@ -19,7 +17,7 @@ function Receipt({ bill }) {
         <SlipRows
           rows={[
             ['Bill no.', bill.billNo],
-            ['Date', moment(bill.createdAt)],
+            ['Date', formatPaperMoment(bill.createdAt)],
             patient && ['Patient', `${patient.name} (no. ${patient.patientNo})`],
             bill.customerName && ['Customer', bill.customerName],
           ]}
@@ -62,10 +60,11 @@ function Receipt({ bill }) {
           rows={[
             ['Paid by', [PAID_BY[bill.method], bill.reference].filter(Boolean).join(', ')],
             ['Received by', bill.createdBy],
-            refund && ['Refunded', `${formatMoney(refund.amount)}, ${moment(refund.createdAt)}`, true],
+            refund && ['Refunded', `${formatMoney(refund.amount)}, ${formatPaperMoment(refund.createdAt)}`, true],
             refund?.toDeposit > 0 && ['Of that, back to the deposit', formatMoney(refund.toDeposit)],
           ]}
         />
+        {bill.package?.note && !refund && <Typography sx={{ fontSize: '0.8rem', mt: 1, whiteSpace: 'pre-line' }}>{bill.package.note}</Typography>}
       </SlipSection>
     </PrintSlip>
   )

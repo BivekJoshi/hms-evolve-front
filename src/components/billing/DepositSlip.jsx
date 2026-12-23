@@ -3,7 +3,7 @@ import Typography from '@mui/material/Typography'
 import { PrintSlip, SlipRows, SlipSection } from '../common/PrintSlip.jsx'
 import { DEPOSIT_POTS, PAYMENT_METHODS } from '../../constants/billing.js'
 import { formatMoney } from '../../utils/format.js'
-import { formatDay, formatTime } from '../../utils/hospitalTime.js'
+import { formatPaperMoment } from '../../utils/hospitalTime.js'
 
 /** For the patient: money paid in, or given back. `entries` are those with one receipt number. Only on paper. */
 function DepositSlip({ hospital, patient, entries }) {
@@ -18,7 +18,7 @@ function DepositSlip({ hospital, patient, entries }) {
           <SlipRows
             rows={[
               ['Deposit receipt no.', first.receiptNo],
-              ['Date', `${formatDay(first.createdAt)}, ${formatTime(first.createdAt)}`],
+              ['Date', formatPaperMoment(first.createdAt)],
               ['Patient', `${patient.name} (no. ${patient.patientNo})`],
             ]}
           />

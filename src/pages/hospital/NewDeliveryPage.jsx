@@ -16,28 +16,14 @@ import MedicinePicker from '../../components/pharmacy/MedicinePicker.jsx'
 import LineRow from '../../components/purchasing/LineRow.jsx'
 import FormFieldGrid from '../../form/FormFieldGrid.jsx'
 import { fullName } from '../../constants/pharmacy.js'
+import { DELIVERY_LINE_FIELDS, INVOICE_FIELDS } from '../../constants/purchasing.js'
 import { deliveryPath } from '../../constants/routes.js'
-import { newRequestKey } from '../../helper/billMath.js'
+import { costOf, newRequestKey } from '../../helper/billMath.js'
+import { hasHalfDate } from '../../helper/halfDate.js'
 import { usePurchase, useSuppliers, useTakeDelivery } from '../../hooks/usePurchasing.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 
-const FIELDS = [
-  { name: 'batchNo', label: 'Batch', type: 'text', width: 120 },
-  { name: 'expiresOn', label: 'Expires', type: 'date', width: 150 },
-  { name: 'quantity', label: 'Quantity', width: 95 },
-  { name: 'freeQuantity', label: 'Free', width: 75 },
-  { name: 'unitCost', label: 'Price for one', step: 0.01, width: 115 },
-]
-
-const INVOICE_FIELDS = [
-  { name: 'invoiceNo', label: 'Invoice number' },
-  { name: 'invoicedOn', label: 'Invoice date', type: 'date' },
-  { name: 'discount', label: 'Discount (NPR)', type: 'number', min: 0, step: 0.01 },
-  { name: 'tax', label: 'VAT (NPR)', type: 'number', min: 0, step: 0.01 },
-]
-
-const amountOf = (line) => (Number(line.quantity) || 0) * (Number(line.unitCost) || 0)
 const newLine = (medicine, more) => ({ key: newRequestKey(), medicine, batchNo: '', expiresOn: '', quantity: '', freeQuantity: '', unitCost: '', ...more })
 
 /** What is still missing from an order, ready to be filled in from the box. */
@@ -61,13 +47,14 @@ function DeliveryForm({ order }) {
   const take = useTakeDelivery()
   const asksWhy = take.error?.code === 'MORE_THAN_ORDERED'
 
-  const subtotal = lines.reduce((sum, line) => sum + amountOf(line), 0)
+  const subtotal = lines.reduce((sum, line) => sum + costOf(line), 0)
   const total = subtotal - (Number(invoice.discount) || 0) + (Number(invoice.tax) || 0)
   const change = (key, name, value) => setLines((current) => current.map((line) => (line.key === key ? { ...line, [name]: value } : line)))
   const splitBatch = (line) =>
     setLines((current) => current.flatMap((item) => (item === line ? [item, newLine(line.medicine, { purchaseLineId: line.purchaseLineId, unitCost: line.unitCost })] : [item])))
 
   const handleSubmit = () => {
+    if (hasHalfDate()) return
     const found = problemIn(lines, supplier)
     setProblem(found)
     if (found) return
@@ -109,10 +96,10 @@ function DeliveryForm({ order }) {
                 title={fullName(line.medicine)}
                 note={line.missing && `${line.missing} still to come`}
                 action={<Button size="small" color="inherit" sx={{ ml: -1 }} onClick={() => splitBatch(line)}>Another batch</Button>}
-                fields={FIELDS}
+                fields={DELIVERY_LINE_FIELDS}
                 values={line}
                 onChange={(name, value) => change(line.key, name, value)}
-                amount={amountOf(line)}
+                amount={costOf(line)}
                 onRemove={() => setLines((current) => current.filter((item) => item !== line))}
               />
             ))}

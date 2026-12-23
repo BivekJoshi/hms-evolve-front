@@ -42,6 +42,7 @@ export const copyWeek = (values) => client.post(`${at}/roster/copy`, values)
 export const removeShift = ({ id }) => client.delete(`${at}/roster/${id}`)
 
 export const getAttendance = (day) => client.get(`${at}/attendance`, { params: { day } }).then((data) => data.attendance)
+export const getAttendanceSheet = (params) => client.get(`${at}/attendance/sheet`, { params }).then((data) => data.sheet)
 export const addAttendance = (values) => client.post(`${at}/attendance`, values)
 export const correctAttendance = ({ id, ...values }) => client.post(`${at}/attendance/${id}/correct`, values)
 
@@ -54,3 +55,12 @@ export const finishPayroll = ({ id }) => client.post(`${at}/payroll/${id}/finish
 export const cancelPayroll = ({ id, ...values }) => client.post(`${at}/payroll/${id}/cancel`, values)
 export const paySalaries = ({ id, ...values }) => client.post(`${at}/payroll/${id}/payments`, values)
 export const cancelSalaryPayment = ({ id, paymentId, ...values }) => client.post(`${at}/payroll/${id}/payments/${paymentId}/cancel`, values)
+
+// The doctors' share of the fees. `params` are the days (`from`, `to`) or a `payrollId`.
+
+export const setShareTerms = ({ id, ...values }) => client.post(`${at}/people/${id}/share-terms`, values)
+export const listShares = (params) => client.get(`${at}/shares`, { params }).then((data) => data.shares)
+export const getShareOf = (id, params) => client.get(`${at}/people/${id}/share`, { params }).then((data) => data.statement)
+/** Null for somebody who has never had one. */
+export const getMyShare = (params) => client.get(`${at}/me/share`, { params }).then((data) => data.statement)
+export const getSharesFile = ({ name: _name, ...params }) => client.get(`${at}/shares/file`, { params })

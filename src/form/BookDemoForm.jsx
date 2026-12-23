@@ -7,18 +7,6 @@ import Typography from '@mui/material/Typography'
 import { useRequestDemo } from '../hooks/useDemoRequests.js'
 import { tokens } from '../theme/tokens.js'
 
-const darkFieldSx = {
-  '& .MuiInputLabel-root': { color: 'rgba(255,255,255,0.7)' },
-  '& .MuiInputLabel-root.Mui-focused': { color: '#FFFFFF' },
-  '& .MuiOutlinedInput-root': {
-    color: '#FFFFFF',
-    bgcolor: 'rgba(255,255,255,0.04)',
-    '& fieldset': { borderColor: 'rgba(255,255,255,0.3)' },
-    '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.6)' },
-    '&.Mui-focused fieldset': { borderColor: tokens.amber },
-  },
-}
-
 function BookDemoForm() {
   const [email, setEmail] = useState('')
   const request = useRequestDemo()
@@ -30,11 +18,11 @@ function BookDemoForm() {
 
   if (request.isSuccess) {
     return (
-      <Box role="status" sx={{ p: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.06)' }}>
+      <Box role="status" sx={{ p: 3, borderRadius: 3, bgcolor: tokens.mist }}>
         <Typography variant="h3" sx={{ mb: 0.5 }}>
           Demo requested
         </Typography>
-        <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.78)' }}>
+        <Typography variant="body2" color="textSecondary">
           We'll email {request.variables} to arrange a time.
         </Typography>
       </Box>
@@ -56,19 +44,15 @@ function BookDemoForm() {
         fullWidth
         value={email}
         onChange={(event) => setEmail(event.target.value)}
-        sx={{ ...darkFieldSx, flex: { sm: 1 } }}
+        size="medium"
+        sx={{ flex: { sm: 1 } }}
       />
       <Button
         type="submit"
         variant="contained"
         size="large"
         loading={request.isPending}
-        sx={{
-          flexShrink: 0,
-          bgcolor: '#FFFFFF',
-          color: '#14232B',
-          '&:hover': { bgcolor: '#E4F0EA' },
-        }}
+        sx={{ flexShrink: 0, minHeight: 56 }}
       >
         Book a demo
       </Button>

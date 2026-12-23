@@ -14,17 +14,15 @@ import MedicinePicker from '../../components/pharmacy/MedicinePicker.jsx'
 import LineRow from '../../components/purchasing/LineRow.jsx'
 import { fullName } from '../../constants/pharmacy.js'
 import { purchasePath } from '../../constants/routes.js'
-import { newRequestKey } from '../../helper/billMath.js'
+import { costOf, newRequestKey } from '../../helper/billMath.js'
 import { useStockAlerts } from '../../hooks/usePharmacy.js'
 import { useCreatePurchase, useSuppliers } from '../../hooks/usePurchasing.js'
 import { formatMoney } from '../../utils/format.js'
 
 const FIELDS = [
   { name: 'quantity', label: 'Quantity', min: 1 },
-  { name: 'unitCost', label: 'Price for one', step: 0.01, width: 130 },
+  { name: 'unitCost', label: 'Price for one', step: 'any', width: 130 },
 ]
-
-const amountOf = (line) => (Number(line.quantity) || 0) * (Number(line.unitCost) || 0)
 
 /** Order medicines from one supplier. What runs low can be filled in at once. */
 function NewPurchasePage() {
@@ -76,12 +74,12 @@ function NewPurchasePage() {
                 fields={FIELDS}
                 values={line}
                 onChange={(name, value) => change(line.medicine.id, name, value)}
-                amount={amountOf(line)}
+                amount={costOf(line)}
                 onRemove={() => setLines((current) => current.filter((item) => item !== line))}
               />
             ))}
           </Box>
-          {lines.length > 0 && <Typography sx={{ textAlign: 'right', fontWeight: 700, fontSize: '1.1rem', pt: 1.5, pr: { md: 6.5 } }}>Total {formatMoney(lines.reduce((sum, line) => sum + amountOf(line), 0))}</Typography>}
+          {lines.length > 0 && <Typography sx={{ textAlign: 'right', fontWeight: 700, fontSize: '1.1rem', pt: 1.5, pr: { md: 6.5 } }}>Total {formatMoney(lines.reduce((sum, line) => sum + costOf(line), 0))}</Typography>}
         </Panel>
         <ActionRow>
           {(problem || create.isError) && <Alert severity="error">{problem || create.error.message}</Alert>}

@@ -11,11 +11,13 @@ import {
   keepInHospital,
   listAdmissions,
   movePatient,
+  nameChargeDoctor,
   orderStayTests,
   recordStayVitals,
   removeStayAllergy,
   setHomeDay,
   setNurse,
+  setStayDoctor,
   tickLeaving,
   untickLeaving,
   writeRound,
@@ -66,9 +68,11 @@ export const useMovePatient = () => useStayChange(movePatient)
 export const useCancelAdmission = () => useStayChange(cancelAdmission)
 export const useDischarge = () => useStayChange(discharge, [['deposits'], ['bills', 'list']])
 export const useAddCharge = () => useStayChange(addCharge)
+export const useNameChargeDoctor = () => useStayChange(nameChargeDoctor)
 export const useCancelCharge = () => useStayChange(cancelCharge)
 export const useReturnFromStay = () => useStayChange(returnFromStay, [['prescriptions'], ['medicines'], QUERY_KEYS.stockAlerts])
 
+export const useSetStayDoctor = () => useStayChange(setStayDoctor, [QUERY_KEYS.wardBoard])
 export const useSetNurse = () => useStayChange(setNurse, [QUERY_KEYS.wardBoard])
 export const useSetHomeDay = () => useStayChange(setHomeDay, [QUERY_KEYS.wardBoard, QUERY_KEYS.wards])
 export const useTickLeaving = () => useStayChange(tickLeaving)

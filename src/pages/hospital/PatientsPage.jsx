@@ -42,7 +42,15 @@ function PatientsPage() {
   const query = useRecords(params)
 
   const columns = [
-    { label: 'No.', render: (row) => row.patientNo },
+    {
+      label: 'No.',
+      render: (row) => (
+        <>
+          {row.patientNo}
+          {row.oldNumber && <Typography variant="body2" color="textSecondary">Old {row.oldNumber}</Typography>}
+        </>
+      ),
+    },
     {
       label: 'Name',
       render: (row) => (

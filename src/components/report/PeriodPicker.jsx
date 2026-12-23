@@ -1,29 +1,22 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import TextField from '@mui/material/TextField'
-import { hospitalDay, monthOf } from '../../utils/hospitalTime.js'
+import DateField from '../../form/DateField.jsx'
+import { hospitalDay, ownMonthOf } from '../../utils/hospitalTime.js'
 
 /** From one day to another, both included, with the usual periods at hand. */
 function PeriodPicker({ from, to, onChange }) {
   const today = hospitalDay()
   const usual = [
     ['Today', { from: today, to: today }],
-    ['This month', { from: monthOf(today).from, to: today }],
-    ['Last month', monthOf(today, 1)],
+    ['This month', { from: ownMonthOf(today).from, to: today }],
+    ['Last month', ownMonthOf(today, 1)],
   ]
   const day = (label, value, name) => (
-    <TextField
-      type="date"
-      size="small"
-      label={label}
-      value={value}
-      // Half a date, while it is being typed, is empty.
-      onChange={(event) => event.target.value && onChange({ from, to, [name]: event.target.value })}
-      slotProps={{ inputLabel: { shrink: true } }}
-    />
+    // Half a date, while it is being typed, is empty.
+    <DateField size="small" label={label} value={value} onChange={(day) => day && onChange({ from, to, [name]: day })} />
   )
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }}>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'baseline' }}>
       {day('From', from, 'from')}
       {day('To', to, 'to')}
       {usual.map(([label, period]) => (

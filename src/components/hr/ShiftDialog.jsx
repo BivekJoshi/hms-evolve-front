@@ -13,10 +13,12 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import FormFieldGrid from '../../form/FormFieldGrid.jsx'
 import { ROLE_LABELS } from '../../constants/roles.js'
-import { formatColumnDay } from '../../utils/hospitalTime.js'
+import { useCalendar } from '../../hooks/useCalendar.js'
+import { dayInMonth, formatPeriod, formatShortDay, formatWeekday } from '../../utils/hospitalTime.js'
 
 /** Plan the same shift for some people on some days of the week on show. */
 function ShiftDialog({ people, days, wards, initial, mutation, onClose, onSaved }) {
+  const isNepali = useCalendar() === 'BS'
   const [chosen, setChosen] = useState(() => people.filter((person) => person.id === initial.personId))
   const [onDays, setOnDays] = useState(initial.day ? [initial.day] : [])
   const [values, setValues] = useState({ start: '07:00', end: '14:00', wardId: '', note: '' })
@@ -51,17 +53,15 @@ function ShiftDialog({ people, days, wards, initial, mutation, onClose, onSaved 
               renderInput={(props) => <TextField {...props} label="Who" />}
             />
             <Box>
-              <Typography id="shift-days" variant="body2" color="textSecondary" sx={{ mb: 0.75 }}>Days</Typography>
+              <Typography id="shift-days" variant="body2" color="textSecondary" sx={{ mb: 0.75 }}>Days{isNepali && `, ${formatPeriod(days[0], days.at(-1))}`}</Typography>
               <ToggleButtonGroup size="small" value={onDays} onChange={(event, next) => setOnDays(next)} aria-labelledby="shift-days" sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}>
-                {days.map((day) => {
-                  const [weekday, ...date] = formatColumnDay(day).split(' ')
-                  return (
-                    <ToggleButton key={day} value={day} sx={{ flexDirection: 'column', px: 0.25, py: 0.75, lineHeight: 1.35 }}>
-                      {weekday}
-                      <Box component="span" sx={{ fontWeight: 400, fontSize: '0.75rem', whiteSpace: 'nowrap' }}>{date.join(' ')}</Box>
-                    </ToggleButton>
-                  )
-                })}
+                {days.map((day) => (
+                  <ToggleButton key={day} value={day} sx={{ flexDirection: 'column', px: 0.25, py: 0.75, lineHeight: 1.35 }}>
+                    {formatWeekday(day)}
+                    {/* The names of the Nepali months are too long for seven beside each other on a phone. */}
+                    <Box component="span" sx={{ fontWeight: 400, fontSize: '0.75rem', whiteSpace: 'nowrap' }}>{isNepali ? dayInMonth(day) : formatShortDay(day)}</Box>
+                  </ToggleButton>
+                ))}
               </ToggleButtonGroup>
             </Box>
             <FormFieldGrid fields={fields} values={values} onChange={(name, value) => setValues((current) => ({ ...current, [name]: value }))} disabled={mutation.isPending} />

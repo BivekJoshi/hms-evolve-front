@@ -8,8 +8,8 @@ import ImagingReport from './ImagingReport.jsx'
 import ImagingReportSheet from './ImagingReportSheet.jsx'
 import Panel from '../common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
-import { CORRECTION_FIELD, IMAGING_KINDS, PICTURE_FIELDS, REPORT_FIELDS } from '../../constants/imaging.js'
-import { useTakePictures, useWriteReport } from '../../hooks/useImaging.js'
+import { CORRECTION_FIELD, IMAGING_KINDS, fromReport, PICTURE_FIELDS, reportFields, toReport } from '../../constants/imaging.js'
+import { useReaders, useTakePictures, useWriteReport } from '../../hooks/useImaging.js'
 import { formatDay, formatTime } from '../../utils/hospitalTime.js'
 
 /** Radiology's side of an order: take the pictures of each examination, write its report, print. */
@@ -18,9 +18,13 @@ function ImagingBench({ order }) {
   const write = useWriteReport()
   const [dialog, setDialog] = useState(null) // { type: 'take' | 'report', study } | null
   const { id, status, studies } = order
+  const { data: doctors = [] } = useReaders({ enabled: status !== 'UNPAID' && status !== 'CANCELLED' })
   const canWork = status !== 'UNPAID' && status !== 'CANCELLED'
   const studyId = dialog?.study.id
-  const version = dialog?.study.report?.version
+  const report = dialog?.study.report
+  const version = report?.version
+  // Somebody whose account is switched off since still read it.
+  const readers = report?.readById && !doctors.some((doctor) => doctor.id === report.readById) ? [{ id: report.readById, name: report.readBy }, ...doctors] : doctors
 
   const open = (type, study) => {
     take.reset()
@@ -82,10 +86,10 @@ function ImagingBench({ order }) {
         <FormDialog
           title={dialog.study.name}
           text={version ? 'The report it replaces stays on record.' : order.note}
-          fields={version ? [...REPORT_FIELDS, CORRECTION_FIELD] : REPORT_FIELDS}
-          initialValues={version ? { ...dialog.study.report, reason: '' } : undefined}
+          fields={version ? [...reportFields(readers), CORRECTION_FIELD] : reportFields(readers)}
+          initialValues={version ? fromReport(report) : undefined}
           mutation={write}
-          toPayload={(values) => ({ id, studyId, version, ...values })}
+          toPayload={(values) => ({ id, studyId, version, ...toReport(values) })}
           submitLabel="Save report"
           onClose={close}
           onSaved={close}

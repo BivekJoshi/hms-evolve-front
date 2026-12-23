@@ -22,8 +22,9 @@ function MedicinePicker({ value, onChange, label = 'Find a medicine', hasPrescri
   const refuse = (medicine) => (forOrdering ? null : refusal(medicine, hasPrescription, givesControlled))
   const [text, setText] = useState(value ? fullName(value) : initialText)
   const [isOpen, setIsOpen] = useState(false) // a name filled in beforehand is looked up once someone uses the box
-  const search = useDebouncedValue(text.trim())
-  const searching = isOpen && search !== '' && !value
+  const typed = useDebouncedValue(text.trim())
+  const search = value && typed === fullName(value) ? '' : typed // typing over a chosen one looks for another
+  const searching = isOpen && search !== ''
   const { data, isFetching } = useMedicines({ search, active: true, pageSize: 10 }, { enabled: searching })
 
   return (

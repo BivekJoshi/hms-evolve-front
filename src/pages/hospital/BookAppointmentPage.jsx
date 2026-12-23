@@ -25,10 +25,12 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import { ANYWAY } from '../../constants/booking.js'
 import { appointmentPath } from '../../constants/routes.js'
 import { bookableDepartments, describeDepartment, describeDoctor, describeFee } from '../../helper/booking.js'
+import { feeOn, sayFollowUp } from '../../helper/followUp.js'
 import { useAddWalkIn, useBookAppointment } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useCreateBill } from '../../hooks/useBilling.js'
 import { useDoctors } from '../../hooks/useDoctors.js'
+import { useFollowUps } from '../../hooks/usePatients.js'
 import { tokens } from '../../theme/tokens.js'
 import { hospitalDay } from '../../utils/hospitalTime.js'
 
@@ -61,13 +63,18 @@ function BookAppointmentPage() {
   const department =
     departments.find((item) => (doctor ? item.doctors.includes(doctor) : item.key === departmentKey)) ?? (departments.length === 1 ? departments[0] : undefined)
 
-  const hasFee = Boolean(doctor?.consultationFee)
+  // Whoever comes back soon enough pays less, or nothing: it depends on the day they come.
+  const followUps = useFollowUps(patient?.id)
+  const priceOf = (item) => feeOn(item, patient && followUps.data, isWalkIn ? hospitalDay() : day)
+  const visit = doctor && priceOf(doctor)
+  const hasFee = Boolean(visit?.consultationFee)
   const missing = [
     [!patient, 'Choose a patient'],
     [!department, 'Choose a department'],
     [!doctor, 'Choose a doctor'],
     [isWalkIn && doctor?.isAway, 'Choose another doctor'],
     [!isWalkIn && !startsAt, 'Pick a time'],
+    [followUps.isLoading, 'Looking for earlier visits'],
   ].find(([isMissing]) => isMissing)?.[1]
 
   const details = { patientId: patient?.id, doctorId, reason }
@@ -121,6 +128,7 @@ function BookAppointmentPage() {
             patient={patient}
             department={department}
             doctor={doctor}
+            visit={visit}
             startsAt={isWalkIn ? null : startsAt}
             isWalkIn={isWalkIn}
             refusal={
@@ -136,9 +144,14 @@ function BookAppointmentPage() {
             hint={hint()}
           >
             {isWalkIn ? (
-              <Button variant="contained" size="large" disabled={Boolean(missing)} loading={walkIn.isPending && !payingFor} onClick={() => addWalkIn()}>
-                {missing ?? (hasFee ? 'Take payment and give token' : 'Check in and give token')}
-              </Button>
+              <>
+                <Button variant="contained" size="large" disabled={Boolean(missing)} loading={walkIn.isPending && !payingFor} onClick={() => addWalkIn()}>
+                  {missing ?? (hasFee ? 'Take payment and give token' : 'Check in and give token')}
+                </Button>
+                {!missing && !hasFee && visit?.followUp && can('bill:create') && (
+                  <Button variant="outlined" size="large" onClick={() => setPayingFor('WALK_IN')}>Something new: charge the full fee</Button>
+                )}
+              </>
             ) : (
               <>
                 <Button variant="contained" size="large" disabled={Boolean(missing)} loading={book.isPending && !paysNext} onClick={() => bookTime(false)}>
@@ -193,7 +206,7 @@ function BookAppointmentPage() {
                   key: item.id,
                   title: item.name,
                   highlight: item.specialty,
-                  lines: describeDoctor(item),
+                  lines: [sayFollowUp(priceOf(item)), ...describeDoctor(item)].filter(Boolean),
                 }))}
               />
             </BookingStep>
@@ -249,7 +262,7 @@ function BookAppointmentPage() {
         <PaymentDialog
           patientId={patient?.id}
           patientName={patient?.name}
-          consultation={{ doctorName: doctor.name, fee: doctor.consultationFee }}
+          consultation={{ ...(payingFor === 'WALK_IN' ? visit : payingFor), doctorName: doctor.name }}
           {...(payingFor === 'WALK_IN'
             ? {
                 mutation: walkIn,

@@ -14,7 +14,7 @@ import { formatDay } from '../../utils/hospitalTime.js'
 
 const columns = [
   { label: 'Day', nowrap: true, render: (row) => formatDay(row.day) },
-  { label: 'What', render: (row) => <SourceName row={row} /> },
+  { label: 'What', render: (row) => <Box sx={{ minWidth: 140 }}><SourceName row={row} /></Box> },
   { label: 'Accounts, debit and credit', render: (row) => <EntryLines lines={row.lines} /> },
 ]
 

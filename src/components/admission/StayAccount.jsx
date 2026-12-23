@@ -9,7 +9,7 @@ import PaymentDialog from '../billing/PaymentDialog.jsx'
 import TakeDepositDialog from '../billing/TakeDepositDialog.jsx'
 import Totals from '../billing/Totals.jsx'
 import Panel from '../common/Panel.jsx'
-import { billPath, depositPath } from '../../constants/routes.js'
+import { billPath, depositPath, emergencyPath } from '../../constants/routes.js'
 import { calculateBill, coveredBy } from '../../helper/billMath.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useDischarge } from '../../hooks/useAdmissions.js'
@@ -22,7 +22,7 @@ function StayAccount({ admission }) {
   const navigate = useNavigate()
   const discharge = useDischarge()
   const [dialog, setDialog] = useState(null) // 'deposit' | 'bill' | null
-  const { id, status, patient, account, deposit, paidBill, readyAt, leaving } = admission
+  const { id, status, patient, account, deposit, paidBill, readyAt, leaving, emergencyDue } = admission
   const sums = calculateBill(account.lines, account.taxRules)
   const covered = coveredBy(deposit, sums)
   const isOpen = !paidBill && status !== 'CANCELLED'
@@ -55,6 +55,11 @@ function StayAccount({ admission }) {
             </Box>
           ))}
         </Box>
+        {emergencyDue && (
+          <Alert severity="warning" sx={{ mb: 1.5 }} action={<Button color="inherit" size="small" component={RouterLink} to={emergencyPath(emergencyDue.id)}>Open</Button>}>
+            The emergency visit before this stay is not paid: {formatMoney(emergencyDue.total)}. It is not on this account.
+          </Alert>
+        )}
         {isOpen && <Totals sums={sums} fromDeposit={covered} />}
         {isOpen && (
           <Box sx={{ display: 'grid', gap: 1.25, mt: 2 }}>

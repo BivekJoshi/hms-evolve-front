@@ -7,7 +7,7 @@ import Panel from '../common/Panel.jsx'
 import { ROUTES } from '../../constants/routes.js'
 import { RECENT_DAYS, useRecentIncome } from '../../hooks/useReport.js'
 import { formatMoney, signedMoney } from '../../utils/format.js'
-import { formatDay, lastDays } from '../../utils/hospitalTime.js'
+import { dayInMonth, formatDay, lastDays } from '../../utils/hospitalTime.js'
 
 const compact = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 })
 
@@ -45,7 +45,7 @@ function EarningsChart() {
           strongLast
           sayTick={shortAmount}
           summary={`Earned each day: ${rows.map((row) => `${formatDay(row.day)}, ${signedMoney(row.earned)}`).join('; ')}`}
-          bars={rows.map(({ day, earned, bills }) => ({ key: day, value: earned, label: Number(day.slice(8)), title: signedMoney(earned), note: `${formatDay(day)} · ${bills === 1 ? '1 bill' : `${bills} bills`}` }))}
+          bars={rows.map(({ day, earned, bills }) => ({ key: day, value: earned, label: dayInMonth(day), title: signedMoney(earned), note: `${formatDay(day)} · ${bills === 1 ? '1 bill' : `${bills} bills`}` }))}
         />
       )}
     </Panel>

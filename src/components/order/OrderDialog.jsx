@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
@@ -12,6 +11,8 @@ import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
+import Refusal from '../booking/Refusal.jsx'
+import { ANYWAY } from '../../constants/booking.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 
@@ -26,8 +27,12 @@ function OrderDialog({ title, Picker, idsField, noun, mutation, toRequest, onClo
   const [note, setNote] = useState('')
   const [one, many] = noun
 
-  const handleOrder = () =>
-    mutation.mutate(toRequest({ [idsField]: items.map((item) => item.id), isUrgent, note: note.trim() }), { onSuccess: onSaved })
+  const handleOrder = (anyway) =>
+    mutation.mutate(toRequest({ [idsField]: items.map((item) => item.id), isUrgent, note: note.trim(), ...(anyway && { anyway }) }), { onSuccess: onSaved })
+  const changeItems = (change) => {
+    mutation.reset() // "Order again" was only about the list as it was
+    setItems(change)
+  }
 
   return (
     <Dialog open onClose={mutation.isPending ? undefined : onClose} maxWidth="sm" fullWidth>
@@ -44,24 +49,24 @@ function OrderDialog({ title, Picker, idsField, noun, mutation, toRequest, onClo
                     {item.preparation && <Typography variant="body2" color="textSecondary">{item.preparation}</Typography>}
                   </Box>
                   <Typography sx={{ fontWeight: 600 }}>{formatMoney(item.price)}</Typography>
-                  <IconButton size="small" aria-label={`Remove ${item.name}`} onClick={() => setItems((current) => current.filter((other) => other !== item))}>
+                  <IconButton size="small" aria-label={`Remove ${item.name}`} onClick={() => changeItems((current) => current.filter((other) => other !== item))}>
                     <DeleteOutlined fontSize="small" />
                   </IconButton>
                 </Box>
               ))}
             </Box>
           )}
-          <Picker key={items.length} chosenIds={items.map((item) => item.id)} onChoose={(item) => setItems((current) => [...current, item])} />
+          <Picker key={items.length} chosenIds={items.map((item) => item.id)} onChoose={(item) => changeItems((current) => [...current, item])} />
           <TextField label={noteLabel} value={note} onChange={(event) => setNote(event.target.value)} helperText="Optional" multiline={noteLength > 255} slotProps={{ htmlInput: { maxLength: noteLength } }} />
           <FormControlLabel control={<Checkbox checked={isUrgent} onChange={(event) => setIsUrgent(event.target.checked)} />} label="Urgent" />
-          {mutation.isError && <Alert severity="error">{mutation.error.message}</Alert>}
+          <Refusal mutation={mutation} labels={ANYWAY.ORDER} onAnyway={handleOrder} />
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5 }}>
         <Button color="inherit" onClick={onClose} disabled={mutation.isPending}>
           Not now
         </Button>
-        <Button variant="contained" onClick={handleOrder} disabled={!items.length || !canSubmit} loading={mutation.isPending}>
+        <Button variant="contained" onClick={() => handleOrder()} disabled={!items.length || !canSubmit} loading={mutation.isPending}>
           Order {items.length > 1 ? `${items.length} ${many}` : one}
         </Button>
       </DialogActions>

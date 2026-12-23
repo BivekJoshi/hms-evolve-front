@@ -15,6 +15,7 @@ import SetupList from '../../components/common/SetupList.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import { leaveFields, leavePayload, LEAVE_STATUS, LEAVE_TYPE_FIELDS, REFUSE_FIELDS, sayDays } from '../../constants/hr.js'
 import { ROLE_LABELS } from '../../constants/roles.js'
+import { newRequestKey } from '../../helper/billMath.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useCancelLeave, useCreateLeaveType, useDecideLeave, useLeave, useLeaveTypes, useUpdateLeaveType, useWriteLeave } from '../../hooks/useHr.js'
@@ -123,7 +124,7 @@ function LeavePage() {
   const firstTypeId = inUse[0]?.id
 
   const write = () => {
-    const requestKey = crypto.randomUUID()
+    const requestKey = newRequestKey()
     dialogs.open('write', {
       title: `Leave of ${personName}`,
       text: 'It counts as approved.',

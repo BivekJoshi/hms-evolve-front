@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import Letterhead from '../common/Letterhead.jsx'
 import { describeNote, implantNumbers, SURGERY_NOTES, THEATRE_ROLES } from '../../constants/theatre.js'
 import { patientFacts } from '../../helper/patient.js'
-import { formatDay, formatTime } from '../../utils/hospitalTime.js'
+import { formatPaperDay, formatTime } from '../../utils/hospitalTime.js'
 
 /** The operation on paper, for the patient's file: who, when, and the latest notes. */
 function SurgerySheet({ surgery }) {
@@ -19,7 +19,7 @@ function SurgerySheet({ surgery }) {
     ['Anaesthetist', surgery.anaesthetist?.name],
     ...surgery.members.map(({ role, name }) => [THEATRE_ROLES[role], name]),
     ['Room', surgery.room.name],
-    ['Day', formatDay(surgery.inRoomAt ?? surgery.startsAt)],
+    ['Day', formatPaperDay(surgery.inRoomAt ?? surgery.startsAt)],
     ['Operated', surgery.begunAt && [surgery.begunAt, surgery.outOfRoomAt].filter(Boolean).map(formatTime).join(' to ')],
   ].filter(([, value]) => value)
 

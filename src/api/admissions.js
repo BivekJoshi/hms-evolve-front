@@ -17,9 +17,11 @@ export const movePatient = change('move')
 export const cancelAdmission = change('cancel')
 export const addCharge = change('charges')
 export const cancelCharge = ({ id, chargeId, reason }) => client.post(`${ADMISSIONS}/${id}/charges/${chargeId}/cancel`, { reason })
+export const nameChargeDoctor = ({ id, chargeId, ...values }) => client.put(`${ADMISSIONS}/${id}/charges/${chargeId}/doctor`, values)
 export const discharge = change('discharge')
 
 // Who looks after the patient, and until when
+export const setStayDoctor = ({ id, doctorId }) => client.put(`${ADMISSIONS}/${id}/doctor`, { doctorId })
 export const setNurse = ({ id, nurseId }) => client.put(`${ADMISSIONS}/${id}/nurse`, { nurseId })
 export const setHomeDay = ({ id, homeOn }) => client.put(`${ADMISSIONS}/${id}/home-day`, { homeOn })
 

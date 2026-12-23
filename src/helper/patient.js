@@ -1,5 +1,5 @@
 import { GENDER_LABELS } from '../constants/booking.js'
-import { admissionPath, appointmentPath, surgeryPath, visitPath } from '../constants/routes.js'
+import { admissionPath, appointmentPath, emergencyPath, surgeryPath, visitPath } from '../constants/routes.js'
 import { ageFrom, describeAge } from '../utils/hospitalTime.js'
 
 /** Who a patient is, for the top of a page about them (components/common/RecordHeader.jsx). */
@@ -16,6 +16,7 @@ export const appointmentAddress = (can, { id, status }) => (can('vitals:record')
 export function targetAddress(can, { target, code }) {
   if (!target) return null
   if (target.page === 'STAY') return can('admission:view') ? admissionPath(target.id) : null
+  if (target.page === 'EMERGENCY') return can('emergency:view') ? emergencyPath(target.id) : null
   if (target.page === 'SURGERY') return can('surgery:view') ? surgeryPath(target.id) : null
   return appointmentAddress(can, { id: target.id, status: code })
 }

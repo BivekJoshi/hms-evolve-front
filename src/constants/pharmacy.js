@@ -76,7 +76,7 @@ export const toMedicinePayload = (values) => ({ ...values, pricePrinted: values.
 
 export const DELIVERY_FIELDS = [
   { name: 'batchNo', label: 'Batch number', required: true, hint: 'Printed on the pack' },
-  { name: 'expiresOn', label: 'Expiry date', type: 'date', required: true, hint: 'If only a month is printed, use its last day' },
+  { name: 'expiresOn', label: 'Expiry date', type: 'date', englishFirst: true, required: true, hint: 'If only a month is printed, use its last day' },
   { name: 'quantity', label: 'How many', type: 'number', min: 1, required: true, hint: 'Counted in tablets, bottles or tubes, like the price' },
   { name: 'unitCost', label: 'Cost for one (NPR)', type: 'number', min: 0, step: 0.01, hint: 'Optional' },
 ]

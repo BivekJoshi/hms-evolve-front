@@ -3,12 +3,13 @@ import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
+import DateField from '../../form/DateField.jsx'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 
 /**
  * One medicine of an order or a delivery: its name, what is typed about it, and what it
- * comes to. `fields` are `{ name, label, type?, min?, step?, width }`. In one line on a
+ * comes to. `fields` are `{ name, label, type?, englishFirst?, min?, step?, width }`. In one line on a
  * wide screen, wrapped on a phone.
  */
 function LineRow({ title, note, fields, values, onChange, amount, action, onRemove }) {
@@ -19,18 +20,11 @@ function LineRow({ title, note, fields, values, onChange, amount, action, onRemo
         {note && <Typography variant="body2" color="textSecondary">{note}</Typography>}
         {action}
       </Box>
-      {fields.map(({ name, label, type = 'number', min = 0, step = 1, width = 110 }) => (
-        <TextField
-          key={name}
-          size="small"
-          label={label}
-          type={type}
-          value={values[name]}
-          onChange={(event) => onChange(name, event.target.value)}
-          sx={{ flex: { xs: `1 1 ${width}px`, md: `0 0 ${width}px` } }}
-          slotProps={{ htmlInput: type === 'number' ? { min, step } : undefined, inputLabel: type === 'date' ? { shrink: true } : undefined }}
-        />
-      ))}
+      {fields.map(({ name, label, type = 'number', englishFirst, min = 0, step = 1, width = 110 }) => {
+        const common = { size: 'small', label, value: values[name], sx: { flex: { xs: `1 1 ${width}px`, md: `0 0 ${width}px` } } }
+        if (type === 'date') return <DateField key={name} {...common} englishFirst={englishFirst} onChange={(value) => onChange(name, value)} />
+        return <TextField key={name} {...common} type={type} onChange={(event) => onChange(name, event.target.value)} slotProps={{ htmlInput: type === 'number' ? { min, step } : undefined }} />
+      })}
       <Typography sx={{ flex: { xs: '1 1 auto', md: '0 0 130px' }, textAlign: 'right', fontWeight: 700, whiteSpace: 'nowrap' }}>{formatMoney(amount)}</Typography>
       <IconButton aria-label={`Remove ${title}`} onClick={onRemove} disabled={!onRemove} sx={{ visibility: onRemove ? 'visible' : 'hidden' }}>
         <DeleteOutlined />

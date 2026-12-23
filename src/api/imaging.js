@@ -14,6 +14,8 @@ export const putImagingOnStay = ({ id }) => client.post(`${IMAGING}/orders/${id}
 export const cancelImagingOrder = ({ id, reason }) => client.post(`${IMAGING}/orders/${id}/cancel`, { reason })
 
 export const takePictures = ({ id, studyId, note }) => client.post(`${IMAGING}/orders/${id}/studies/${studyId}/pictures`, { note })
+/** Doctors a report can be put down to. */
+export const listReaders = () => client.get(`${IMAGING}/readers`).then((data) => data.doctors)
 export const writeReport = ({ id, studyId, ...report }) => client.put(`${IMAGING}/orders/${id}/studies/${studyId}/report`, report)
 
 // The doctor's: these answer with the visit, or with the stay

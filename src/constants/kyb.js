@@ -107,6 +107,12 @@ export const DOCUMENT_TYPES = [
   { value: 'OTHER', label: 'Other documents' },
 ]
 
+/** A required document: is a file there? */
+export const DOCUMENT_STATUS = {
+  true: { label: 'Uploaded', color: 'success' },
+  false: { label: 'Required', color: 'warning' },
+}
+
 export const MAX_FILE_MB = 5
 export const ACCEPTED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 export const ACCEPTED_FILE_INPUT = '.pdf,.jpg,.jpeg,.png'

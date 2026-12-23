@@ -1,5 +1,9 @@
-/** A cell as Excel expects it. Text that would start a formula is kept as text. */
+/**
+ * A cell as Excel expects it. Text that would start a formula is kept as text, and so
+ * is an account number: Excel would drop the zeros it begins with and round its end.
+ */
 function cell(value) {
+  if (typeof value === 'string' && /^(0\d+|\d{12,})$/.test(value)) return `"=""${value}"""`
   const text = typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : String(value ?? '')
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }

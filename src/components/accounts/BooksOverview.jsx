@@ -13,7 +13,7 @@ import { booksPath, ledgerPath, newEntryPath, ROUTES } from '../../constants/rou
 import { useBooksOverview, useJournal } from '../../hooks/useAccounts.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney, signedMoney } from '../../utils/format.js'
-import { formatDay, formatMoment, hospitalDay, monthOf } from '../../utils/hospitalTime.js'
+import { formatDay, formatMoment, hospitalDay, monthOf, sayThisMonth } from '../../utils/hospitalTime.js'
 
 /** Amounts that open their account, the total last. */
 function AccountList({ rows, total }) {
@@ -48,7 +48,9 @@ function BooksOverview() {
 
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
-  const { money, stock, owed, month, closedThrough, cashCountedAt, hasOpening } = data
+  const { money, stock, store, owed, month, closedThrough, cashCountedAt, hasOpening } = data
+  const thisMonth = sayThisMonth(month.from)
+  const statement = `${booksPath('statements')}&from=${month.from}&to=${month.to}` // the same days as here
   const hasCountedToday = cashCountedAt && hospitalDay(cashCountedAt) === hospitalDay()
 
   return (
@@ -60,10 +62,11 @@ function BooksOverview() {
       )}
       <Figures
         items={[
-          { label: 'Earned this month', value: signedMoney(month.income), to: booksPath('statements') },
-          { label: 'Spent this month', value: signedMoney(month.expenses), to: booksPath('statements') },
-          { label: month.profit < 0 ? 'Loss so far' : 'Profit so far', value: formatMoney(Math.abs(month.profit)), note: `Since ${formatDay(month.from)}`, to: booksPath('statements') },
+          { label: `Earned ${thisMonth}`, value: signedMoney(month.income), to: statement },
+          { label: `Spent ${thisMonth}`, value: signedMoney(month.expenses), to: statement },
+          { label: month.profit < 0 ? 'Loss so far' : 'Profit so far', value: formatMoney(Math.abs(month.profit)), note: `Since ${formatDay(month.from)}`, to: statement },
           { label: 'Medicines in stock', value: signedMoney(stock.amount), note: 'At what they cost', to: ledgerPath(stock.id) },
+          { label: 'In the general store', value: signedMoney(store.amount), note: 'At what it cost', to: ledgerPath(store.id) },
         ]}
       />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5, alignItems: 'start' }}>
@@ -74,7 +77,7 @@ function BooksOverview() {
           <AccountList rows={owed} total={addUp(owed)} />
         </Panel>
       </Box>
-      <Panel title="Written by hand this month" action={<Button component={RouterLink} to={booksPath('journal')}>Whole journal</Button>}>
+      <Panel title={`Written by hand ${thisMonth}`} action={<Button component={RouterLink} to={booksPath('journal')}>Whole journal</Button>}>
         {recent.data?.rows.length === 0 && <Typography color="textSecondary">No expenses or other entries yet.</Typography>}
         {recent.data?.rows.map((row) => (
           <Box key={`${row.source} ${row.sourceId}`} sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '140px minmax(0, 2fr) minmax(0, 3fr)' }, columnGap: 2, rowGap: 0.5, py: 1.25, borderTop: `1px solid ${tokens.line}` }}>

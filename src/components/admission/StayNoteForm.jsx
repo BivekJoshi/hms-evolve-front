@@ -13,7 +13,9 @@ import PrescriptionWarnings from '../visit/PrescriptionWarnings.jsx'
 import TemplateTools from '../visit/TemplateTools.jsx'
 import { LEAVING_AS, OUTCOME_NOTES } from '../../constants/admission.js'
 import { NOTE_KINDS } from '../../constants/visit.js'
+import DateField from '../../form/DateField.jsx'
 import { newEditorId, newMedicine, toFormValues, toPayload } from '../../helper/consultation.js'
+import { hasHalfDate } from '../../helper/halfDate.js'
 import { addTemplate, isAnswered } from '../../helper/prescribing.js'
 import { useWriteRound, useWriteSummary } from '../../hooks/useAdmissions.js'
 import { useMedicineWarnings } from '../../hooks/usePrescribing.js'
@@ -52,7 +54,7 @@ function StayNoteForm({ admission, kind, onClose }) {
 
   const handleSave = () => {
     setTried(true)
-    if (unnamed || missing.length || !isSafe || lacksNote) return
+    if (unnamed || missing.length || !isSafe || lacksNote || hasHalfDate()) return
     save.mutate({ id, ...payload, ...(kind === 'DISCHARGE' && leaving), editor, warningReason: reason }, { onSuccess: onClose, onError: (error) => error.code === 'REASON_NEEDED' && recheck() })
   }
 
@@ -115,15 +117,7 @@ function StayNoteForm({ admission, kind, onClose }) {
           </Box>
         )}
         {kind === 'DISCHARGE' && (
-          <TextField
-            type="date"
-            label="Come back on"
-            value={values.followUpOn}
-            onChange={(event) => set('followUpOn', event.target.value)}
-            slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: hospitalDay() } }}
-            helperText="Optional"
-            sx={{ justifySelf: 'start' }}
-          />
+          <DateField label="Come back on" value={values.followUpOn} onChange={(day) => set('followUpOn', day)} min={hospitalDay()} helperText="Optional" sx={{ justifySelf: 'start' }} />
         )}
         {save.isError && <Alert severity="error">{save.error.message}</Alert>}
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>

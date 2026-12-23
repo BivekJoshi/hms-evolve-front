@@ -11,11 +11,13 @@ import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined'
 import { noticePath } from '../helper/noticePath.js'
+import { useCalendar } from '../hooks/useCalendar.js'
 import { useNotices, useReadNotices, useUnread } from '../hooks/useTeam.js'
 import { tokens } from '../theme/tokens.js'
 import { formatMoment } from '../utils/hospitalTime.js'
 
 function Notice({ notice, onOpen }) {
+  const calendar = useCalendar()
   const isNew = !notice.readAt
   return (
     <ButtonBase
@@ -28,7 +30,7 @@ function Notice({ notice, onOpen }) {
       <Box aria-hidden sx={{ width: 8, height: 8, mt: 0.9, flexShrink: 0, borderRadius: '2px', bgcolor: isNew ? (notice.isUrgent ? tokens.brick : tokens.ward) : 'transparent' }} />
       <Box sx={{ minWidth: 0 }}>
         <Typography variant="body2" sx={{ fontWeight: isNew ? 600 : 400, overflowWrap: 'anywhere' }}>{notice.isUrgent && isNew && 'Urgent: '}{notice.text}</Typography>
-        <Typography variant="body2" color="textSecondary">{formatMoment(notice.createdAt)}</Typography>
+        <Typography variant="body2" color="textSecondary">{formatMoment(notice.createdAt, calendar)}</Typography>
       </Box>
     </ButtonBase>
   )

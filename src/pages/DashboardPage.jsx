@@ -9,7 +9,8 @@ import BedBoard from '../components/dashboard/BedBoard.jsx'
 import EarningsChart from '../components/dashboard/EarningsChart.jsx'
 import FirstSteps from '../components/dashboard/FirstSteps.jsx'
 import NeedsAttention from '../components/dashboard/NeedsAttention.jsx'
-import { ImagingQueue, Inpatients, LabQueue, PrescriptionQueue, WaitingPatients } from '../components/dashboard/Queues.jsx'
+import { BloodQueue, EmergencyQueue, ImagingQueue, Inpatients, LabQueue, PrescriptionQueue, WaitingPatients } from '../components/dashboard/Queues.jsx'
+import { CleaningQueue, StorePanel, StoreRequestQueue } from '../components/dashboard/ServicePanels.jsx'
 import StockPanel from '../components/dashboard/StockPanel.jsx'
 import TodayFigures from '../components/dashboard/TodayFigures.jsx'
 import { BILLING_CYCLES } from '../constants/plans.js'
@@ -64,20 +65,26 @@ function DashboardPage() {
   const today = formatLongDay(hospitalDay())
 
   const main = [
+    can('emergency:view') && <EmergencyQueue key="emergency" />,
     can('appointment:view') && <WaitingPatients key="waiting" />,
     can('pharmacy:dispense') && <PrescriptionQueue key="prescriptions" />,
     can('lab:work') && <LabQueue key="samples" status="WAITING" title="Samples to take" empty="No samples to take. Orders appear here once they are paid." />,
     can('imaging:work') && <ImagingQueue key="pictures" status="WAITING" title="Pictures to take" empty="No pictures to take. Orders appear here once they are paid." />,
+    // Nurses may clean too, but it isn't what they come for.
+    can('cleaning:work') && !can('appointment:view') && <CleaningQueue key="cleaning" />,
     can('report:view') && <EarningsChart key="earnings" />,
   ].filter(Boolean)
   const side = [
     ATTENTION_FOR.some(can) && <NeedsAttention key="attention" />,
     can('admission:manage') && <BedBoard key="beds" />,
+    can('blood:work') && <BloodQueue key="blood" />,
     can('lab:work') && <LabQueue key="results" status="SAMPLED" title="Results to enter" empty="No samples are waiting for results." />,
     can('imaging:work') && <ImagingQueue key="reports" status="TAKEN" title="Reports to write" empty="No pictures are waiting for a report." />,
     can('admission:view') && !can('admission:manage') && <Inpatients key="inpatients" />,
-    can('medicine:manage') && <StockPanel key="stock" />,
+    can('store:manage') && <StoreRequestQueue key="store-requests" />,
   ].filter(Boolean)
+  // Short lists, next to each other under the main column.
+  const stock = [can('medicine:manage') && <StockPanel key="stock" />, can('store:manage') && <StorePanel key="store" />].filter(Boolean)
 
   if (main.length === 0) {
     return (
@@ -100,7 +107,10 @@ function DashboardPage() {
       {can('staff:manage') && <FirstSteps />}
       <TodayFigures />
       <Box sx={{ ...column, mt: 2.5, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: side.length ? 'minmax(0, 1fr) 380px' : 'minmax(0, 1fr)' } }}>
-        <Box sx={column}>{main}</Box>
+        <Box sx={column}>
+          {main}
+          {stock.length > 0 && <Box sx={{ ...column, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: `repeat(${stock.length}, minmax(0, 1fr))` } }}>{stock}</Box>}
+        </Box>
         {side.length > 0 && <Box sx={column}>{side}</Box>}
       </Box>
       {can('staff:manage') && <HospitalNote />}

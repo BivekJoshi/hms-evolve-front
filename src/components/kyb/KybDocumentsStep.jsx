@@ -2,14 +2,15 @@ import { useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 import UploadFileOutlined from '@mui/icons-material/UploadFileOutlined'
 import DocumentList from './DocumentList.jsx'
+import StatusChip from '../common/StatusChip.jsx'
 import { kybDocumentUrl } from '../../api/kyb.js'
 import {
   ACCEPTED_FILE_INPUT,
   ACCEPTED_FILE_TYPES,
+  DOCUMENT_STATUS,
   DOCUMENT_TYPES,
   MAX_FILE_MB,
 } from '../../constants/kyb.js'
@@ -72,14 +73,7 @@ function KybDocumentsStep({ documents }) {
                   <Typography variant="h3" component="h3" sx={{ fontSize: '1rem' }}>
                     {type.label}
                   </Typography>
-                  {type.required && (
-                    <Chip
-                      size="small"
-                      label={files.length ? 'Uploaded' : 'Required'}
-                      color={files.length ? 'success' : 'warning'}
-                      variant="outlined"
-                    />
-                  )}
+                  {type.required && <StatusChip status={files.length > 0} meta={DOCUMENT_STATUS} />}
                 </Box>
                 {type.hint && (
                   <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>

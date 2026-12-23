@@ -11,6 +11,7 @@ export const getLedger = (id, params) => client.get(`${at}/chart/${id}/ledger`, 
 
 export const getJournal = (params) => client.get(`${at}/journal`, { params })
 export const getJournalFile = (params) => client.get(`${at}/journal/file`, { params })
+export const getBillsFile = (params) => client.get(`${at}/bills/file`, { params })
 /** `name` is income-statement, balance-sheet or trial-balance. */
 export const getStatement = (name, params) => client.get(`${at}/${name}`, { params }).then((data) => data.report)
 

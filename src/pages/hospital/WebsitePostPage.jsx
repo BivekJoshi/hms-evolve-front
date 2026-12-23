@@ -4,7 +4,6 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Snackbar from '@mui/material/Snackbar'
-import TextField from '@mui/material/TextField'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
@@ -15,6 +14,7 @@ import Panel from '../../components/common/Panel.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import LibraryField from '../../components/website/LibraryField.jsx'
 import SaveBar from '../../components/website/SaveBar.jsx'
+import DateField from '../../form/DateField.jsx'
 import FormFieldGrid from '../../form/FormFieldGrid.jsx'
 import { previewPath, websitePostPath } from '../../constants/routes.js'
 import { POST_STATUS } from '../../constants/siteSections.js'
@@ -84,7 +84,7 @@ function Editor({ post }) {
               <ToggleButtonGroup exclusive fullWidth value={values.show} onChange={(event, show) => show && set('show', show)} aria-label="When visitors see it">
                 {Object.entries(SHOW).map(([show, label]) => <ToggleButton key={show} value={show} sx={{ textTransform: 'none' }}>{label}</ToggleButton>)}
               </ToggleButtonGroup>
-              {values.show === 'LATER' && <TextField label="Comes out" type="datetime-local" required value={values.day} onChange={({ target }) => set('day', target.value)} fullWidth sx={{ mt: 2.5 }} slotProps={{ inputLabel: { shrink: true } }} />}
+              {values.show === 'LATER' && <DateField label="Comes out" type="datetime-local" required value={values.day} onChange={(day) => set('day', day)} fullWidth sx={{ mt: 2.5 }} />}
               <Typography variant="body2" color="textSecondary" sx={{ mt: 1.5 }}>{{ NO: 'Only you see it, in the preview.', NOW: isOut ? 'It keeps the day it came out.' : 'As soon as you save it.', LATER: 'It comes out by itself then.' }[values.show]}</Typography>
             </Panel>
             <Panel title="Kind">

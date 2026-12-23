@@ -21,8 +21,8 @@ function StatementTable({ title, headings, rows, total, isLast = false }) {
         <thead>
           <tr>
             <Box component="th" scope="col" sx={{ ...cell, borderTop: 0 }}>{title && <Typography component="span" variant="h3">{title}</Typography>}</Box>
-            {(headings ?? []).map((heading) => (
-              <Box component="th" scope="col" key={heading} sx={{ ...number, borderTop: 0, whiteSpace: 'normal', verticalAlign: 'bottom', fontSize: '0.8125rem', fontWeight: 600, color: 'text.secondary' }}>{heading}</Box>
+            {(headings ?? []).map((heading, index) => (
+              <Box component="th" scope="col" key={index} sx={{ ...number, borderTop: 0, whiteSpace: 'normal', verticalAlign: 'bottom', fontSize: '0.8125rem', fontWeight: 600, color: 'text.secondary' }}>{heading}</Box>
             ))}
           </tr>
         </thead>

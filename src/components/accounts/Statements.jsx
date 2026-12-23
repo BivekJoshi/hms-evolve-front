@@ -2,26 +2,29 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
-import TextField from '@mui/material/TextField'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import HospitalLogo from '../common/HospitalLogo.jsx'
+import OnPaper from '../common/OnPaper.jsx'
 import PageLoader from '../common/PageLoader.jsx'
 import PeriodPicker from '../report/PeriodPicker.jsx'
 import StatementTable from './StatementTable.jsx'
 import { ACCOUNT_TYPES, STATEMENTS } from '../../constants/accounts.js'
+import DateField from '../../form/DateField.jsx'
 import { useStatement } from '../../hooks/useAccounts.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { tokens } from '../../theme/tokens.js'
-import { formatDay, formatPeriod, hospitalDay } from '../../utils/hospitalTime.js'
+import { formatDay, formatPaperDay, formatPaperPeriod, formatPeriod, hospitalDay } from '../../utils/hospitalTime.js'
 
 const spacing = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3.5 }
 const held = (rows) => rows.map((row) => ({ ...row, amounts: [row.amount] }))
 
+const Period = ({ from, to }) => <OnPaper paper={formatPaperPeriod(from, to)}>{formatPeriod(from, to)}</OnPaper>
+
 function IncomeStatement({ report: { from, to, before, income, expenses, profit } }) {
-  const headings = [formatPeriod(from, to), formatPeriod(before.from, before.to)]
+  const headings = [<Period key="now" from={from} to={to} />, <Period key="before" {...before} />]
   const rows = (part) => part.rows.map((row) => ({ ...row, amounts: [row.amount, row.before] }))
   return (
     <Box sx={spacing}>
@@ -67,7 +70,7 @@ function Statements({ params, onChange }) {
   const isPeriod = name === 'income-statement'
   const { data, isPending, error, isPlaceholderData } = useStatement(name, isPeriod ? { from, to } : { day: to })
   const View = VIEWS[name]
-  const when = isPeriod ? formatPeriod(from, to) : `At the end of ${formatDay(to)}`
+  const when = isPeriod ? <Period from={from} to={to} /> : <>At the end of <OnPaper paper={formatPaperDay(to)}>{formatDay(to)}</OnPaper></>
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
@@ -80,7 +83,7 @@ function Statements({ params, onChange }) {
         {isPeriod ? (
           <PeriodPicker from={from} to={to} onChange={onChange} />
         ) : (
-          <TextField type="date" size="small" label="At the end of" value={to} onChange={(event) => event.target.value && onChange({ to: event.target.value, ...(event.target.value < from && { from: event.target.value }) })} slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: hospitalDay() } }} />
+          <DateField size="small" label="At the end of" value={to} onChange={(day) => day && onChange({ to: day, ...(day < from && { from: day }) })} max={hospitalDay()} />
         )}
         <Button variant="outlined" startIcon={<PrintOutlined />} onClick={() => window.print()} disabled={!data} sx={{ ml: { md: 'auto' } }}>Print</Button>
       </Box>

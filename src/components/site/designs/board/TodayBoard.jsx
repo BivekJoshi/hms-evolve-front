@@ -63,7 +63,7 @@ function TodayBoard({ today, phone }) {
           <Typography id="today" component="h2" sx={{ fontFamily: fonts.display, fontStretch: '80%', fontWeight: 700, fontSize: { xs: '1.6rem', sm: '2rem' }, lineHeight: 1.1, letterSpacing: '-0.015em' }}>
             Who sees patients today
           </Typography>
-          <Typography color="textSecondary">{formatLongDay(today.day)}</Typography>
+          <Typography color="textSecondary">{formatLongDay(today.day, 'AD')}</Typography>
         </Box>
 
         {rows.length === 0 && <Typography sx={{ py: 2 }}>No doctor has hours today. See who works on other days below{phone ? ', or call us.' : '.'}</Typography>}

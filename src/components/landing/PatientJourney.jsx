@@ -1,93 +1,96 @@
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
-import SectionHeading from '../common/SectionHeading.jsx'
 import { JOURNEY_STEPS as steps } from '../../constants/landing.js'
-import { fonts, tokens } from '../../theme/tokens.js'
+import { NAV_HEIGHT } from '../../constants/navigation.js'
+import { tokens } from '../../theme/tokens.js'
+import SectionHeading from '../common/SectionHeading.jsx'
+import Reveal from './Reveal.jsx'
 
-const MARKER = 36
-const GAP = 24
+const MARKER = 40
+const GAP = 28
 
 function PatientJourney() {
   return (
-    <Box id="journey" component="section" sx={{ py: { xs: 8, md: 12 }, scrollMarginTop: 64 }}>
-      <Container maxWidth="lg">
+    <Container id="journey" component="section" maxWidth="lg" sx={{ py: { xs: 8, md: 12 }, scrollMarginTop: NAV_HEIGHT }}>
+      <Reveal>
         <SectionHeading
-          eyebrow="How it works"
-          title="Follow a patient from the front desk to discharge"
-          description="Every step adds to the same record, so the next person already has what they need."
+          title="From the front desk to discharge"
+          description="Every step adds to the same record, and the next person reads on from there."
         />
+      </Reveal>
 
-        <Box
-          component="ol"
-          sx={{
-            listStyle: 'none',
-            p: 0,
-            m: 0,
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: `repeat(${steps.length}, 1fr)` },
-            columnGap: `${GAP}px`,
-          }}
-        >
-          {steps.map((step, index) => {
-            const isLast = index === steps.length - 1
-            return (
+      <Box
+        component="ol"
+        sx={{
+          listStyle: 'none',
+          p: 0,
+          m: 0,
+          mt: { xs: 5, md: 9 },
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: `repeat(${steps.length}, minmax(0, 1fr))` },
+          columnGap: `${GAP}px`,
+        }}
+      >
+        {steps.map((step, index) => {
+          const isLast = index === steps.length - 1
+          return (
+            <Reveal
+              as="li"
+              key={step.title}
+              order={index}
+              sx={{
+                position: 'relative',
+                display: { xs: 'grid', md: 'block' },
+                gridTemplateColumns: `${MARKER}px minmax(0, 1fr)`,
+                columnGap: 2.5,
+                pb: { xs: isLast ? 0 : 4.5, md: 0 },
+                // The line to the next step.
+                '&::after': isLast
+                  ? undefined
+                  : {
+                      content: '""',
+                      position: 'absolute',
+                      bgcolor: tokens.lineStrong,
+                      top: { xs: MARKER + 8, md: MARKER / 2 },
+                      bottom: { xs: 8, md: 'auto' },
+                      left: { xs: MARKER / 2, md: MARKER + 12 },
+                      right: { xs: 'auto', md: 12 - GAP },
+                      width: { xs: '1px', md: 'auto' },
+                      height: { xs: 'auto', md: '1px' },
+                    },
+              }}
+            >
               <Box
-                component="li"
-                key={step.title}
+                aria-hidden
                 sx={{
-                  position: 'relative',
-                  display: { xs: 'grid', md: 'block' },
-                  gridTemplateColumns: `${MARKER}px 1fr`,
-                  columnGap: 2,
-                  pb: { xs: isLast ? 0 : 4, md: 0 },
-                  '&::after': isLast
-                    ? undefined
-                    : {
-                        content: '""',
-                        position: 'absolute',
-                        bgcolor: tokens.ward,
-                        top: { xs: MARKER, md: MARKER / 2 - 1 },
-                        bottom: { xs: 0, md: 'auto' },
-                        left: { xs: MARKER / 2 - 1, md: MARKER },
-                        right: { xs: 'auto', md: -GAP },
-                        width: { xs: 2, md: 'auto' },
-                        height: { xs: 'auto', md: 2 },
-                      },
+                  width: MARKER,
+                  height: MARKER,
+                  mb: { md: 3 },
+                  display: 'grid',
+                  placeItems: 'center',
+                  borderRadius: '50%',
+                  border: `1px solid ${tokens.ward}`,
+                  typography: 'h3',
+                  fontSize: '1rem',
+                  color: 'primary.main',
                 }}
               >
-                <Box
-                  aria-hidden
-                  sx={{
-                    width: MARKER,
-                    height: MARKER,
-                    mb: { md: 2.5 },
-                    display: 'grid',
-                    placeItems: 'center',
-                    borderRadius: '50%',
-                    bgcolor: 'primary.main',
-                    color: 'primary.contrastText',
-                    fontFamily: fonts.mono,
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                  }}
-                >
-                  {index + 1}
-                </Box>
-                <Box>
-                  <Typography variant="h3" sx={{ mb: 0.75, pt: { xs: 0.75, md: 0 } }}>
-                    {step.title}
-                  </Typography>
-                  <Typography variant="body2" color="textSecondary" sx={{ maxWidth: { md: 200 } }}>
-                    {step.text}
-                  </Typography>
-                </Box>
+                {index + 1}
               </Box>
-            )
-          })}
-        </Box>
-      </Container>
-    </Box>
+              <Box>
+                <Typography variant="h3" sx={{ pt: { xs: 0.75, md: 0 } }}>
+                  {step.title}
+                </Typography>
+                <Typography variant="body1" color="textSecondary" sx={{ mt: 0.75, fontSize: '1rem', maxWidth: { xs: 420, md: 210 } }}>
+                  {step.text}
+                </Typography>
+              </Box>
+            </Reveal>
+          )
+        })}
+      </Box>
+    </Container>
   )
 }
 

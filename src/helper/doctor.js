@@ -11,12 +11,12 @@ const isMidnight = (value) => formatTime(value) === formatTime('2026-01-01T00:00
 /** Whole days by their dates, "Sat, 26 Dec 2026 – Mon, 28 Dec 2026", and anything shorter with its times. */
 export function describeTimeOff({ startsAt, endsAt }) {
   const from = formatDay(startsAt)
+  const isFirstDay = (value) => hospitalDay(value) === hospitalDay(startsAt)
   if (isMidnight(startsAt) && isMidnight(endsAt)) {
-    const last = formatDay(new Date(endsAt).getTime() - 1) // it ends as the next day begins
-    return from === last ? from : `${from} – ${last}`
+    const last = new Date(endsAt).getTime() - 1 // it ends as the next day begins
+    return isFirstDay(last) ? from : `${from} – ${formatDay(last)}`
   }
-  const until = formatDay(endsAt)
-  return `${from}, ${formatTime(startsAt)} – ${from === until ? '' : `${until}, `}${formatTime(endsAt)}`
+  return `${from}, ${formatTime(startsAt)} – ${isFirstDay(endsAt) ? '' : `${formatDay(endsAt)}, `}${formatTime(endsAt)}`
 }
 
 /** Where a doctor stands today, as a key of DOCTOR_TODAY (constants/booking.js). */

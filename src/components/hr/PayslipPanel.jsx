@@ -1,13 +1,16 @@
 import { useState } from 'react'
+import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Link from '@mui/material/Link'
 import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import PayLines from './PayLines.jsx'
 import Panel from '../common/Panel.jsx'
 import { PAYMENT_METHODS } from '../../constants/billing.js'
 import { PAY_LINE_KINDS, PER_BASIS, sayDays } from '../../constants/hr.js'
+import { sharePath } from '../../constants/routes.js'
 import { fromPayLines, toPayLines } from '../../helper/payLines.js'
 import { useSaveExtras } from '../../hooks/useHr.js'
 import { tokens } from '../../theme/tokens.js'
@@ -22,8 +25,9 @@ function PayslipPanel({ payroll, slip, onPrint, onPay, onCancelPayment }) {
   const payrollId = payroll.id
   const staffId = slip.userId
 
+  const hasShare = slip.lines.some((line) => line.isShare)
   const facts = [
-    `${formatMoney(slip.rate)} ${PER_BASIS[slip.basis]}`,
+    slip.rate > 0 ? `${formatMoney(slip.rate)} ${PER_BASIS[slip.basis]}` : 'No salary, only a share of fees',
     slip.employedDays < slip.periodDays && `employed ${slip.employedDays} of ${sayDays(slip.periodDays)}`,
     slip.unpaidDays > 0 && `${sayDays(slip.unpaidDays)} of unpaid leave`,
     (slip.daysWorked > 0 || slip.basis !== 'MONTHLY') && `came on ${sayDays(slip.daysWorked)}, ${slip.hoursWorked} hours`,
@@ -35,7 +39,7 @@ function PayslipPanel({ payroll, slip, onPrint, onPay, onCancelPayment }) {
       {slip.openEntries > 0 && slip.basis === 'HOURLY' && <Alert severity="warning" sx={{ mb: 1.5 }}>{slip.openEntries === 1 ? 'Once' : `${slip.openEntries} times`} they did not press the button when leaving. No hours are counted for that. Correct it under Attendance.</Alert>}
       {[...slip.lines, ...slip.extras].map((line, i) => (
         <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, py: 0.75, borderTop: `1px solid ${tokens.lineSoft}`, color: line.kind === 'EMPLOYER' ? 'text.secondary' : undefined }}>
-          <span>{line.name}{line.kind === 'EMPLOYER' && ` (${PAY_LINE_KINDS.EMPLOYER.toLowerCase()})`}</span>
+          <span>{line.isShare ? <Link component={RouterLink} to={sharePath(staffId, { payrollId })}>{line.name}</Link> : line.name}{line.kind === 'EMPLOYER' && ` (${PAY_LINE_KINDS.EMPLOYER.toLowerCase()})`}</span>
           <Box component="span" sx={{ whiteSpace: 'nowrap' }}>{line.kind === 'DEDUCTION' && '− '}{formatMoney(line.amount)}</Box>
         </Box>
       ))}
@@ -44,6 +48,7 @@ function PayslipPanel({ payroll, slip, onPrint, onPay, onCancelPayment }) {
         <span>{formatMoney(slip.net)}</span>
       </Box>
 
+      {isDraft && hasShare && <Typography variant="body2" color="textSecondary" sx={{ mt: 1.5 }}>What is taken off as a percentage, such as tax, is worked out from the basic pay, not from the share of fees. Tax on the share is added by hand.</Typography>}
       {isDraft && !extras && (
         <Button
           size="small"

@@ -47,6 +47,9 @@ function LeavingPanel({ admission }) {
           {leaving.resultsToCome === 1 ? 'One order for tests or scans has' : `${leaving.resultsToCome} orders for tests or scans have`} no result yet. Tell the patient how they will hear.
         </Alert>
       )}
+      {leaving.isRunning && !leaving.blood && <Alert severity="warning" sx={{ mb: 1.5 }}>Something given on the ward is still running. A nurse or doctor ends it on the patient’s page before the final bill.</Alert>}
+      {leaving.blood?.running > 0 && <Alert severity="warning" sx={{ mb: 1.5 }}>Blood is still running. End it on the patient’s page, under Blood, before the final bill.</Alert>}
+      {leaving.blood?.out > 0 && <Alert severity="warning" sx={{ mb: 1.5 }}>{leaving.blood.out === 1 ? 'One unit of blood was' : `${leaving.blood.out} units of blood were`} brought to the ward and not started. Send {leaving.blood.out === 1 ? 'it' : 'them'} back to the laboratory.</Alert>}
       <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
         {leaving.steps.map((item) => {
           const { step, check } = item

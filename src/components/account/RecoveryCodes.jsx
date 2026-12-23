@@ -5,6 +5,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import ContentCopyOutlined from '@mui/icons-material/ContentCopyOutlined'
 import FileDownloadOutlined from '@mui/icons-material/FileDownloadOutlined'
+import { copyText } from '../../helper/copyText.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { fonts, tokens } from '../../theme/tokens.js'
 
@@ -14,10 +15,7 @@ function RecoveryCodes({ codes }) {
   const [copied, setCopied] = useState(null) // true, false when the browser refused, null before
   const text = `HMS Evolve recovery codes for ${user.email}. Each works once.\n\n${codes.join('\n')}\n`
 
-  const copy = () =>
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(text))
-      .then(() => setCopied(true), () => setCopied(false))
+  const copy = () => copyText(text).then(setCopied)
 
   const save = () => {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))

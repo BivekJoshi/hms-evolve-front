@@ -10,6 +10,8 @@ export const createBill = (values) => client.post('/hospital/bills', values)
 
 export const refundBill = ({ id, ...values }) => client.post(`/hospital/bills/${id}/refund`, values)
 
+export const nameLineDoctor = ({ id, lineId, ...values }) => client.put(`/hospital/bills/${id}/lines/${lineId}/doctor`, values)
+
 // The admin's price list and tax rules
 
 export const listServices = () => client.get('/hospital/services').then((data) => data.services)

@@ -23,18 +23,21 @@ import { ROLE_LABELS } from '../constants/roles.js'
 import { ROUTES } from '../constants/routes.js'
 import { initialsOf } from '../helper/navigation.js'
 import { useAuth, useLogout } from '../hooks/useAuth.js'
+import { useCalendar } from '../hooks/useCalendar.js'
 import { useMyClock, useRefusedAway } from '../hooks/useHr.js'
 import { tokens } from '../theme/tokens.js'
 import { formatMoment } from '../utils/hospitalTime.js'
+import CalendarChoice from './CalendarChoice.jsx'
 
 /** Saying you are at work or on a break: only at work can you change anything. `wasRefused`: the server has just turned a change down for it. */
 function ClockCard({ clock, wasRefused, onDone }) {
+  const calendar = useCalendar()
   const { hereSince, breakSince } = clock.data ?? {}
   const isWorking = Boolean(hereSince) && !breakSince
 
   let text = 'Press the button when you arrive. Until then you can look at everything, but not change it.'
-  if (isWorking) text = `At work since ${formatMoment(hereSince)}.`
-  else if (breakSince) text = wasRefused ? 'That did not go through, because you are on a break. End it, then try again.' : `On a break since ${formatMoment(breakSince)}. Until it ends you can look at everything, but not change it.`
+  if (isWorking) text = `At work since ${formatMoment(hereSince, calendar)}.`
+  else if (breakSince) text = wasRefused ? 'That did not go through, because you are on a break. End it, then try again.' : `On a break since ${formatMoment(breakSince, calendar)}. Until it ends you can look at everything, but not change it.`
   else if (wasRefused) text = 'That did not go through, because you have not said you are here. Press the button, then try again.'
 
   return (
@@ -57,13 +60,14 @@ function ClockCard({ clock, wasRefused, onDone }) {
 }
 
 /**
- * The signed-in person: whether they are at work, their account page, and the way out.
+ * The signed-in person: whether they are at work, the dates they like, their account page, and the way out.
  * It opens by itself when a change was refused because they are not at work or on a break.
  * A Popover, not a Menu: a Menu closes on Tab, which would put the clock's buttons out
  * of reach of the keyboard.
  */
-function UserMenu() {
+function UserMenu({ mayLoseWork }) {
   const { user, hospital } = useAuth()
+  const calendar = useCalendar()
   const logout = useLogout()
   const hasClock = hospital?.status === 'ACTIVE'
   const [button, setButton] = useState(null)
@@ -81,8 +85,8 @@ function UserMenu() {
   const { hereSince, breakSince } = clock.data ?? {}
   const isWorking = Boolean(hereSince) && !breakSince
   let standing = 'Not at work'
-  if (breakSince) standing = `On a break since ${formatMoment(breakSince)}`
-  else if (hereSince) standing = `At work since ${formatMoment(hereSince)}`
+  if (breakSince) standing = `On a break since ${formatMoment(breakSince, calendar)}`
+  else if (hereSince) standing = `At work since ${formatMoment(hereSince, calendar)}`
 
   const openMenu = () => {
     setWasRefused(false)
@@ -168,6 +172,7 @@ function UserMenu() {
           </Typography>
         </Box>
         {hasClock && <ClockCard clock={clock} wasRefused={wasRefused} onDone={closeMenu} />}
+        <Box sx={{ px: 1, pb: 1 }}><CalendarChoice mayLoseWork={mayLoseWork} /></Box>
         <Divider />
         <MenuList sx={{ py: 0.75 }}>
           {hasClock && (

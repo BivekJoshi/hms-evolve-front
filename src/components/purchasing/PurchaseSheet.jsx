@@ -1,8 +1,9 @@
 import Box from '@mui/material/Box'
 import Letterhead from '../common/Letterhead.jsx'
 import { fullName, MEDICINE_FORMS } from '../../constants/pharmacy.js'
-import { formatMoney } from '../../utils/format.js'
-import { formatDay } from '../../utils/hospitalTime.js'
+import { costOf } from '../../helper/billMath.js'
+import { formatMoney, formatUnitCost } from '../../utils/format.js'
+import { formatPaperDay } from '../../utils/hospitalTime.js'
 
 const cell = { borderBottom: '1px solid #999', py: 0.75, px: 0.5, textAlign: 'left' }
 const right = { ...cell, textAlign: 'right' }
@@ -18,7 +19,7 @@ function PurchaseSheet({ order }) {
           <Box sx={{ fontWeight: 700 }}>{supplier.name}</Box>
           <Box>{[supplier.address, supplier.phone, supplier.panVat && `PAN/VAT ${supplier.panVat}`].filter(Boolean).join(' · ')}</Box>
         </Box>
-        <Box>{formatDay(order.createdAt)}</Box>
+        <Box>{formatPaperDay(order.createdAt)}</Box>
       </Box>
       <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
@@ -34,8 +35,8 @@ function PurchaseSheet({ order }) {
             <tr key={line.id}>
               <Box component="td" sx={cell}>{fullName(line.medicine)}, {MEDICINE_FORMS[line.medicine.form].toLowerCase()}</Box>
               <Box component="td" sx={right}>{line.quantity}</Box>
-              <Box component="td" sx={right}>{formatMoney(line.unitCost)}</Box>
-              <Box component="td" sx={right}>{formatMoney(line.quantity * line.unitCost)}</Box>
+              <Box component="td" sx={right}>{formatUnitCost(line.unitCost)}</Box>
+              <Box component="td" sx={right}>{formatMoney(costOf(line))}</Box>
             </tr>
           ))}
         </tbody>

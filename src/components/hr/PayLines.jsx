@@ -6,11 +6,12 @@ import TextField from '@mui/material/TextField'
 import AddOutlined from '@mui/icons-material/AddOutlined'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import { PAY_LINE_KINDS } from '../../constants/hr.js'
+import { newRequestKey } from '../../helper/billMath.js'
 
 /** Allowances and deductions being typed. `withPercent` offers a percentage of the basic pay beside an amount. */
 function PayLines({ lines, onChange, withPercent = false, disabled }) {
   const change = (key, name, value) => onChange(lines.map((line) => (line.key === key ? { ...line, [name]: value } : line)))
-  const add = (kind) => onChange([...lines, { key: crypto.randomUUID(), name: '', kind, amount: '', unit: 'MONEY' }])
+  const add = (kind) => onChange([...lines, { key: newRequestKey(), name: '', kind, amount: '', unit: 'MONEY' }])
 
   return (
     <Box>

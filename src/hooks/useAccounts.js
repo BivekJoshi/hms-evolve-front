@@ -32,6 +32,9 @@ export const useJournal = (params) => useQuery({ queryKey: QUERY_KEYS.books('jou
 /** Save the journal of a period as a file. */
 export const useJournalFile = () =>
   useMutationOnce({ mutationFn: books.getJournalFile, onSuccess: (text, { from, to }) => saveTextFile(`journal-${from}-to-${to}.csv`, text) })
+/** Save the bills and refunds of a period as a file. */
+export const useBillsFile = () =>
+  useMutationOnce({ mutationFn: books.getBillsFile, onSuccess: (text, { from, to }) => saveTextFile(`bills-${from}-to-${to}.csv`, text) })
 /** While another period loads, the last one stays; not while another statement does, which has other parts. */
 export const useStatement = (name, params) =>
   useQuery({

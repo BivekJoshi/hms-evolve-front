@@ -1,5 +1,5 @@
 import { CONSENT_KINDS, DEATH_PLACES } from '../constants/record.js'
-import { formatPastDay, formatPastMoment } from '../utils/hospitalTime.js'
+import { formatPaperDay, formatPaperMoment } from '../utils/hospitalTime.js'
 import { patientFacts } from './patient.js'
 
 /** What goes on paper from a patient's record (components/record/LetterSheet.jsx). */
@@ -10,7 +10,7 @@ const signature = ({ name, qualification, registrationNo }) => [name, qualificat
 
 export const referralLetter = ({ patient, health, notes }, referral) => ({
   title: `Referral ${referral.referralNo}${referral.isUrgent ? ', urgent' : ''}`,
-  facts: [...about(patient), ['Date', formatPastDay(referral.createdAt)], ['To', referral.to ? [referral.to.name, referral.to.specialty].filter(Boolean).join(', ') : referral.toPlace]],
+  facts: [...about(patient), ['Date', formatPaperDay(referral.createdAt)], ['To', referral.to ? [referral.to.name, referral.to.specialty].filter(Boolean).join(', ') : referral.toPlace]],
   sections: [
     ['What we ask for', referral.reason],
     ['The story so far', referral.summary],
@@ -22,7 +22,7 @@ export const referralLetter = ({ patient, health, notes }, referral) => ({
 
 export const consentForm = ({ patient }, consent) => ({
   title: `Consent: ${CONSENT_KINDS[consent.kind].toLowerCase()}`,
-  facts: [...about(patient), ['Date', formatPastDay(consent.createdAt)], ['Counts until', consent.untilDay && formatPastDay(consent.untilDay)]],
+  facts: [...about(patient), ['Date', formatPaperDay(consent.createdAt)], ['Counts until', consent.untilDay && formatPaperDay(consent.untilDay)]],
   sections: [
     ['What was explained', consent.detail],
     ['Answer', consent.isGiven ? 'I have understood this, could ask questions, and agree.' : 'I have understood this, could ask questions, and refuse. I know what can happen without it.'],
@@ -32,7 +32,7 @@ export const consentForm = ({ patient }, consent) => ({
 
 export const deathNote = ({ patient }, death) => ({
   title: 'Note of death',
-  facts: [...about(patient), ['Died', formatPastMoment(death.diedAt)], ['Where', DEATH_PLACES[death.place]], ['Police', death.isPoliceCase ? 'To be told' : null]],
+  facts: [...about(patient), ['Died', formatPaperMoment(death.diedAt)], ['Where', DEATH_PLACES[death.place]], ['Police', death.isPoliceCase ? 'To be told' : null]],
   sections: [['Cause of death', death.cause], ['Told', death.toldTo], ['Note', death.note]],
   signatures: [death.recordedBy],
 })

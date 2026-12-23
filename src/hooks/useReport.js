@@ -4,9 +4,9 @@ import { QUERY_KEYS } from '../constants/queryKeys.js'
 import { hospitalDay, lastDays } from '../utils/hospitalTime.js'
 import { useMutationOnce } from './useMutationOnce.js'
 
-/** The earlier report stays on screen while another period loads. */
+/** The earlier report stays on screen while another period loads. Bills and refunds change it from everywhere, so it is always read again. */
 export const useReport = (name, params) =>
-  useQuery({ queryKey: QUERY_KEYS.report(name, params), queryFn: () => getReport(name, params), placeholderData: keepPreviousData })
+  useQuery({ queryKey: QUERY_KEYS.report(name, params), queryFn: () => getReport(name, params), placeholderData: keepPreviousData, staleTime: 0 })
 
 export const RECENT_DAYS = 14
 

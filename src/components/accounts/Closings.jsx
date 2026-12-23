@@ -14,7 +14,7 @@ import { useCloseBooks, useClosings, useReopenBooks } from '../../hooks/useAccou
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { formatDateTime } from '../../utils/format.js'
-import { formatDay, formatPeriod, hospitalDay, monthOf } from '../../utils/hospitalTime.js'
+import { formatDay, formatPeriod, hospitalDay, ownMonthOf } from '../../utils/hospitalTime.js'
 
 /** Closing the months that are done, so that their figures can't move any more. */
 function Closings() {
@@ -31,7 +31,7 @@ function Closings() {
       title: 'Close the books',
       text: 'After this, no expense, payment or entry can be dated on or before this day. Check the statements and count the cash first.',
       fields: CLOSE_FIELDS,
-      initialValues: { throughDay: monthOf(hospitalDay(), 1).to },
+      initialValues: { throughDay: ownMonthOf(hospitalDay(), 1).to },
       submitLabel: 'Close the books',
     })
   const reopen = (closing) =>

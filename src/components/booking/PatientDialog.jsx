@@ -1,6 +1,6 @@
 import Button from '@mui/material/Button'
 import FormDialog from '../../form/FormDialog.jsx'
-import { PATIENT_FIELDS } from '../../constants/booking.js'
+import { MAYBE_SAME, PATIENT_FIELDS } from '../../constants/booking.js'
 import { useCreatePatient, useUpdatePatient } from '../../hooks/usePatients.js'
 
 /** Only what was changed, so that what a colleague changed meanwhile stays. */
@@ -27,7 +27,7 @@ function PatientDialog({ patient, onClose, onSaved }) {
           <>
             {/* While editing, the other patient is someone else: there is nothing to go on with. */}
             {!id && <Button color="inherit" size="small" onClick={() => onSaved({ patient: data.patient })}>Use this patient</Button>}
-            {code === 'SAME_BIRTHDAY' && <Button color="inherit" size="small" onClick={() => sendAgain({ anyway: [code] })}>{id ? 'Save anyway' : 'Register anyway'}</Button>}
+            {MAYBE_SAME.includes(code) && <Button color="inherit" size="small" onClick={() => sendAgain({ anyway: [code] })}>{id ? 'Save anyway' : 'Register anyway'}</Button>}
           </>
         )
       }

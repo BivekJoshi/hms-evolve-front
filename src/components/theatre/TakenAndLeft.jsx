@@ -47,6 +47,7 @@ function TakenAndLeft({ surgery, canWork, tests, dialogs }) {
       initialValues: Object.fromEntries(toSend.map((sample) => [`sample-${sample.id}`, true])),
       toPayload: ({ testId, isUrgent, ...ticked }) => ({ id, testIds: [Number(testId)], isUrgent, sampleIds: toSend.filter((sample) => ticked[`sample-${sample.id}`]).map((sample) => sample.id) }),
       submitLabel: 'Send',
+      errorAction: ({ code }, sendAgain) => code === 'ALREADY_ORDERED' && <Button color="inherit" size="small" onClick={() => sendAgain({ anyway: [code] })}>Send anyway</Button>,
     })
 
   return (

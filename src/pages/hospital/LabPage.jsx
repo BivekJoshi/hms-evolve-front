@@ -13,6 +13,10 @@ function NewOrder({ onClose }) {
   const navigate = useNavigate()
   const create = useCreateLabOrder()
   const [patient, setPatient] = useState(null)
+  const choosePatient = (next) => {
+    create.reset() // what was said about the last one
+    setPatient(next)
+  }
 
   return (
     <OrderTestsDialog
@@ -24,7 +28,7 @@ function NewOrder({ onClose }) {
       onClose={onClose}
       onSaved={({ order }) => navigate(labOrderPath(order.id))}
     >
-      <PatientPicker value={patient} onChange={setPatient} />
+      <PatientPicker value={patient} onChange={choosePatient} />
     </OrderTestsDialog>
   )
 }

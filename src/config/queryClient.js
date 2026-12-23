@@ -29,8 +29,20 @@ export const queryClient = new QueryClient({
   },
 })
 
+/** Everything loaded for the person who is signed in. */
+export const LOADED = { predicate: (query) => query.queryKey[0] !== QUERY_KEYS.auth[0] }
+
+/**
+ * The tabs of a browser share one sign-in. When it changes in one of them, the others ask
+ * who it is now: they would go on under the last person's name, and what is done there
+ * would be written down as the next one's.
+ */
+const otherTabs = new BroadcastChannel('hms.session')
+otherTabs.onmessage = () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.auth })
+
 /** Someone signed in or out: swap the session and forget everything loaded for the last one. */
 export function replaceSession(session) {
   queryClient.setQueryData(QUERY_KEYS.auth, session)
-  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== QUERY_KEYS.auth[0] })
+  queryClient.removeQueries(LOADED)
+  otherTabs.postMessage('changed')
 }

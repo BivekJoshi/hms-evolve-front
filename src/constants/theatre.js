@@ -154,7 +154,7 @@ export const IMPLANT_FIELDS = [
   { name: 'serialNo', label: 'Serial number', hint: 'SN on the label' },
   { name: 'maker', label: 'Maker' },
   { name: 'productCode', label: 'Product code', hint: 'REF on the label' },
-  { name: 'expiresOn', label: 'Expires', type: 'date' },
+  { name: 'expiresOn', label: 'Expires', type: 'date', englishFirst: true },
   { name: 'place', label: 'Where it is', hint: 'For example, Left hip' },
 ]
 /** `Batch LOT-7781, Serial no. 12` or null when neither was written down. */

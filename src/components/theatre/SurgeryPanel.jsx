@@ -10,6 +10,7 @@ import StatusChip from '../common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { planFields, planPayload, SURGERY_STATUS } from '../../constants/theatre.js'
 import { surgeryPath } from '../../constants/routes.js'
+import { newRequestKey } from '../../helper/billMath.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { usePlanningOptions, usePlanSurgery, useSurgeries } from '../../hooks/useTheatre.js'
 import { tokens } from '../../theme/tokens.js'
@@ -36,7 +37,7 @@ function SurgeryPanel({ admissionId, canPlan }) {
             variant="outlined"
             onClick={() => {
               plan.reset()
-              setPlanning({ requestKey: crypto.randomUUID(), startsAt: toLocalInput() })
+              setPlanning({ requestKey: newRequestKey(), startsAt: toLocalInput() })
             }}
           >
             Plan

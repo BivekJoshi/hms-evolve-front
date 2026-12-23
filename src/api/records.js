@@ -18,8 +18,10 @@ export const getSection = ({ patientId, part, params }) => client.get(path(patie
 /**
  * Any change to the record: `part` is what is added to or changed, such as "warnings/5/end".
  * Answers with the whole record, or with the whole `section` it was made in.
+ * `anyway` names the refusals this person was asked about and goes on with.
  */
-export const changeRecord = ({ patientId, method = 'post', part, values }) => client.request({ method, url: path(patientId, part), data: toBody(values) })
+export const changeRecord = ({ patientId, method = 'post', part, values, anyway }) =>
+  client.request({ method, url: path(patientId, part), data: toBody(anyway ? { ...values, anyway } : values) })
 
 // In the shape the allergies panel saves with (components/visit/AllergiesPanel.jsx): there `id` is the patient.
 export const addRecordAllergy = ({ id, ...values }) => changeRecord({ patientId: id, part: 'allergies', values })

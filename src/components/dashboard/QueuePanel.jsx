@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography'
 import Panel from '../common/Panel.jsx'
 import { tokens } from '../../theme/tokens.js'
 
-function Row({ to, mark, name, text, end }) {
+function Row({ to, before, mark, name, text, end }) {
   return (
     <Box component="li" sx={{ borderTop: `1px solid ${tokens.lineSoft}` }}>
       <Box
@@ -26,6 +26,7 @@ function Row({ to, mark, name, text, end }) {
           '&:focus-visible': { outline: `3px solid ${tokens.amber}`, outlineOffset: -3 },
         }}
       >
+        {before}
         {mark && (
           <Box
             sx={{
@@ -62,7 +63,7 @@ function Row({ to, mark, name, text, end }) {
 /**
  * The first few of a list, each a link to its page, and a way to the whole of it.
  * `query` answers with a page (`{ rows, total }`); `toRow(row)` gives `{ to, name,
- * text, mark?, end? }`.
+ * text, mark?, end? }`, or instead of `mark` something of its own look as `before`.
  */
 function QueuePanel({ title, query, toRow, to, empty, show = 6 }) {
   const { data, isPending, error } = query

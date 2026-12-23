@@ -1,6 +1,6 @@
 // Mirrors the backend's services/hospital/report.service.js.
 
-export const REPORTS = { income: 'Income', deposits: 'Deposits', beds: 'Beds', medicines: 'Medicines', theatre: 'Operating rooms', waiting: 'Waiting times' }
+export const REPORTS = { income: 'Income', deposits: 'Deposits', beds: 'Beds', medicines: 'Medicines', theatre: 'Operating rooms', waiting: 'Waiting times', emergency: 'Emergency' }
 
 export const INCOME_KINDS = {
   CONSULTATION: 'Consultations',

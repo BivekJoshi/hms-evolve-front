@@ -34,7 +34,7 @@ function Register({ today, phone }) {
     <Box component="section" aria-labelledby="today" sx={{ mt: { xs: 5, md: 8 }, pt: { xs: 3, md: 4 }, borderTop: `3px solid ${tokens.ward}` }}>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 3, rowGap: 0.5, mb: 2 }}>
         <Typography id="today" variant="h2" sx={{ fontSize: 'clamp(1.6rem, 3vw, 2.2rem)' }}>Seeing patients today</Typography>
-        <Typography color="textSecondary">{formatLongDay(today.day)}</Typography>
+        <Typography color="textSecondary">{formatLongDay(today.day, 'AD')}</Typography>
       </Box>
       {rows.length === 0 ? (
         <Typography>No doctor has hours today. See who works on other days below{phone ? ', or call us.' : '.'}</Typography>

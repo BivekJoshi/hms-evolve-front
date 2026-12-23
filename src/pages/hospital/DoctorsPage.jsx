@@ -7,6 +7,7 @@ import DataTable from '../../components/common/DataTable.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import { WEEKDAYS } from '../../constants/booking.js'
 import { doctorPath } from '../../constants/routes.js'
+import { describeFollowUps } from '../../helper/followUp.js'
 import { useDoctors } from '../../hooks/useDoctors.js'
 import { formatMoney } from '../../utils/format.js'
 
@@ -32,7 +33,12 @@ function DoctorsPage() {
     { label: 'Department', render: (row) => row.department?.name ?? '—' },
     { label: 'Days', render: (row) => workingDays(row.hours) || <Typography color="error">No hours set, so nobody can book</Typography> },
     { label: 'Per appointment', nowrap: true, render: (row) => `${row.slotMinutes} min` },
-    { label: 'Fee before tax', nowrap: true, render: (row) => (row.consultationFee ? formatMoney(row.consultationFee) : 'Free') },
+    { label: 'Fee before tax', nowrap: true, render: (row) => (
+        <>
+          {row.consultationFee ? formatMoney(row.consultationFee) : 'Free'}
+          {row.followUpDays && <Typography variant="body2" color="textSecondary">Follow-up: {describeFollowUps(row)}</Typography>}
+        </>
+      ) },
     {
       label: 'Actions',
       align: 'right',

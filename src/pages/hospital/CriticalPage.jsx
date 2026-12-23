@@ -31,7 +31,8 @@ function CriticalPage() {
       label: 'Patient',
       render: ({ patient, bed, ...row }) => (
         <>
-          <Link component={RouterLink} to={isDoctor ? noticePath(row) : labOrderPath(row.orderId)} sx={{ fontWeight: 600 }}>{patient.name}</Link>
+          {/* A doctor may see the result of a patient whose record isn't theirs to open. */}
+          {row.canOpen ? <Link component={RouterLink} to={isDoctor ? noticePath(row) : labOrderPath(row.orderId)} sx={{ fontWeight: 600 }}>{patient.name}</Link> : <Typography sx={{ fontWeight: 600 }}>{patient.name}</Typography>}
           <Typography variant="body2" color="textSecondary">{bed ? `${bed.wardName}, bed ${bed.bedName}` : patient.phone ? phoneLink(patient.phone) : 'No number'}</Typography>
         </>
       ),

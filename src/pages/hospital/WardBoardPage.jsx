@@ -12,6 +12,7 @@ import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import DataTable from '../../components/common/DataTable.jsx'
 import FormDialogs from '../../components/common/FormDialogs.jsx'
+import OnPaper from '../../components/common/OnPaper.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import DosesDue from '../../components/ward/DosesDue.jsx'
@@ -25,7 +26,7 @@ import { dosesDue, lateOn } from '../../helper/wardRound.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useGiveWard, usePatientBoard, useTakeWard } from '../../hooks/useWardChart.js'
-import { describeAge, formatDay, formatMoment, formatTime } from '../../utils/hospitalTime.js'
+import { describeAge, formatDay, formatMoment, formatPaperMoment, formatTime } from '../../utils/hospitalTime.js'
 
 const columns = [
   { label: 'Bed', nowrap: true, render: (row) => <Typography sx={{ fontWeight: 700, fontSize: '1.1rem' }}>{row.bedName}</Typography> },
@@ -149,7 +150,7 @@ function WardBoardPage() {
     <Box>
       <PageHeader
         title="Ward board"
-        description={`As of ${formatDay(dataUpdatedAt)}, ${formatTime(dataUpdatedAt)}`}
+        description={<>As of <OnPaper paper={formatPaperMoment(dataUpdatedAt)}>{formatDay(dataUpdatedAt)}, {formatTime(dataUpdatedAt)}</OnPaper></>}
         action={
           <Button variant="outlined" color="inherit" startIcon={<PrintOutlined />} onClick={() => window.print()}>
             Print for handover

@@ -14,7 +14,7 @@ export const useStaffAccess = (id) => useQuery({ queryKey: QUERY_KEYS.staffAcces
 
 export const useDepartments = ({ enabled = true } = {}) => useQuery({ queryKey: QUERY_KEYS.departments, queryFn: listDepartments, enabled })
 
-/** Names, roles and departments also show on the doctor list, so that is marked out of date too. */
+/** Names, roles and departments also show on the doctor list and on each person's page, so those are marked out of date too. */
 function useSetupChange(mutationFn, key) {
   const queryClient = useQueryClient()
   return useMutationOnce({
@@ -22,6 +22,7 @@ function useSetupChange(mutationFn, key) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [key] })
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.doctors })
+      queryClient.invalidateQueries({ queryKey: ['hr', 'person'] })
     },
   })
 }

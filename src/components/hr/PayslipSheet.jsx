@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import Letterhead from '../common/Letterhead.jsx'
 import { PER_BASIS, sayDays } from '../../constants/hr.js'
 import { formatMoney } from '../../utils/format.js'
-import { formatPeriod } from '../../utils/hospitalTime.js'
+import { formatPaperPeriod } from '../../utils/hospitalTime.js'
 
 const cell = { borderBottom: '1px solid #999', py: 0.6, px: 0.5, textAlign: 'left' }
 const right = { ...cell, textAlign: 'right' }
@@ -18,7 +18,7 @@ function PayslipSheet({ slip, hospital, fromDay, toDay }) {
     ['Department', slip.person.department],
     ['PAN', slip.person.panNo],
     ['Bank', [slip.person.bankName, slip.person.bankAccount].filter(Boolean).join(', ')],
-    ['Rate', `${formatMoney(slip.rate)} ${PER_BASIS[slip.basis]}`],
+    ['Rate', slip.rate > 0 ? `${formatMoney(slip.rate)} ${PER_BASIS[slip.basis]}` : 'Share of fees only'],
     ['Days employed', `${slip.employedDays} of ${slip.periodDays}`],
     ['Unpaid leave', slip.unpaidDays > 0 && sayDays(slip.unpaidDays)],
     ['Worked', slip.basis === 'HOURLY' ? `${slip.hoursWorked} hours` : sayDays(slip.daysWorked)],
@@ -26,7 +26,7 @@ function PayslipSheet({ slip, hospital, fromDay, toDay }) {
 
   return (
     <Box component="article" aria-label="Payslip" sx={{ display: 'none', '@media print': { display: 'block' }, color: '#000', fontSize: '11pt', lineHeight: 1.5 }}>
-      <Letterhead hospital={hospital} title={`Payslip, ${formatPeriod(fromDay, toDay)}`} />
+      <Letterhead hospital={hospital} title={`Payslip, ${formatPaperPeriod(fromDay, toDay)}`} />
       <Box component="dl" sx={{ m: 0, mb: 2.5, display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 4 }}>
         {facts.map(([label, value]) => (
           <Box key={label} sx={{ display: 'flex', gap: 1 }}>

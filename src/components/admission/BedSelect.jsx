@@ -1,12 +1,15 @@
 import ListSubheader from '@mui/material/ListSubheader'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
+import { BED_LOOK, lookOf } from '../../constants/admission.js'
 import { formatMoney } from '../../utils/format.js'
 
-/** The free beds, by ward. `wards` is the useWards() query; `value` a bed's id or ''. `onChange(bedId, ward)`. */
+const isReady = (bed) => bed.cleaning === 'READY'
+
+/** The free beds, by ward, those not clean yet last. `wards` is the useWards() query; `value` a bed's id or ''. `onChange(bedId, ward)`. */
 function BedSelect({ wards, value, onChange }) {
   const open = (wards.data ?? [])
-    .map((ward) => ({ ...ward, free: ward.isActive ? ward.beds.filter((bed) => bed.isActive && !bed.patient) : [] }))
+    .map((ward) => ({ ...ward, free: ward.isActive ? ward.beds.filter((bed) => bed.isActive && !bed.patient).sort((a, b) => isReady(b) - isReady(a)) : [] }))
     .filter((ward) => ward.free.length > 0)
   const isKnown = open.some((ward) => ward.free.some((bed) => bed.id === value))
 
@@ -25,7 +28,7 @@ function BedSelect({ wards, value, onChange }) {
         <ListSubheader key={`ward-${ward.id}`}>{ward.name}, {formatMoney(ward.dailyPrice)} a day</ListSubheader>,
         ...ward.free.map((bed) => (
           <MenuItem key={bed.id} value={bed.id}>
-            {ward.name}, bed {bed.name}
+            {ward.name}, bed {bed.name}{!isReady(bed) && ` (${BED_LOOK[lookOf(bed, ward)].label.toLowerCase()})`}
           </MenuItem>
         )),
       ])}

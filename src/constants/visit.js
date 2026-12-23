@@ -14,8 +14,11 @@ export const VITALS_FIELDS = [
   reading('height', 'Height (cm)', 0.1),
 ]
 
+/** Offered while typing. The server knows the first ones as whole groups (config/medicineSafety.js there) and warns about every medicine in them. */
+const ALLERGIES = ['Penicillin', 'Cephalosporin', 'Sulfa', 'NSAID', 'Quinolone', 'Macrolide', 'Aminoglycoside', 'Aspirin', 'Lidocaine', 'Iodine', 'Latex', 'Eggs', 'Peanuts', 'Seafood', 'Dust']
+
 export const ALLERGY_FIELDS = [
-  { name: 'substance', label: 'Allergic to', required: true, hint: 'For example, Penicillin' },
+  { name: 'substance', label: 'Allergic to', required: true, suggestions: ALLERGIES, hint: 'For example, Penicillin' },
   { name: 'reaction', label: 'What happens', hint: 'For example, Rash' },
   { name: 'isSevere', label: 'It was life-threatening', type: 'checkbox', full: true, hint: 'It can then neither be prescribed nor given out here' },
 ]

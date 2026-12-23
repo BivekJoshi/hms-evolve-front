@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
@@ -12,7 +11,8 @@ import BedSelect from './BedSelect.jsx'
 import DepositFields from '../billing/DepositFields.jsx'
 import DoctorSelect from '../booking/DoctorSelect.jsx'
 import PatientPicker from '../booking/PatientPicker.jsx'
-import { EXPECTED_DAYS_FIELD } from '../../constants/admission.js'
+import Refusal from '../booking/Refusal.jsx'
+import { EXPECTED_DAYS_FIELD, GIVE_BED_ANYWAY } from '../../constants/admission.js'
 import { newRequestKey } from '../../helper/billMath.js'
 import { NEW_DEPOSIT, toDepositPayment } from '../../helper/payment.js'
 import { useAdmitPatient } from '../../hooks/useAdmissions.js'
@@ -36,15 +36,16 @@ function AdmitDialog({ request, onClose, onSaved }) {
   const requestId = request?.id
 
   const chooseBed = (id, ward) => {
+    admit.reset() // what was said about another bed doesn't count for this one
     setBedId(id)
     const usual = ward?.deposit ? String(ward.deposit) : ''
     if (deposit.treatment === suggested) setDeposit((current) => ({ ...current, treatment: usual }))
     setSuggested(usual)
   }
 
-  const handleAdmit = () =>
+  const handleAdmit = (anyway) =>
     admit.mutate(
-      { ...(requestId ? { id: requestId } : { patientId: patient?.id, doctorId, note: note.trim(), ...(expectedDays && { expectedDays: Number(expectedDays) }) }), bedId, deposit: toDepositPayment(deposit, requestKey) },
+      { ...(requestId ? { id: requestId } : { patientId: patient?.id, doctorId, note: note.trim(), ...(expectedDays && { expectedDays: Number(expectedDays) }) }), bedId, deposit: toDepositPayment(deposit, requestKey), ...(anyway && { anyway }) },
       { onSuccess: onSaved },
     )
 
@@ -77,14 +78,14 @@ function AdmitDialog({ request, onClose, onSaved }) {
               <DepositFields value={deposit} onChange={setDeposit} />
             </Box>
           </Box>
-          {admit.isError && <Alert severity="error">{admit.error.message}</Alert>}
+          <Refusal mutation={admit} labels={GIVE_BED_ANYWAY} onAnyway={handleAdmit} />
         </Box>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5 }}>
         <Button color="inherit" onClick={onClose} disabled={admit.isPending}>
           Not now
         </Button>
-        <Button variant="contained" onClick={handleAdmit} disabled={!bedId || !(request || (patient && doctorId))} loading={admit.isPending}>
+        <Button variant="contained" onClick={() => handleAdmit()} disabled={!bedId || !(request || (patient && doctorId))} loading={admit.isPending}>
           Admit
         </Button>
       </DialogActions>

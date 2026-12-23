@@ -23,8 +23,9 @@ import { formatMoney } from '../../utils/format.js'
 function OrderDesk({ order, items, kind, place, describe, canOrder, pay, cancel, putOnStay }) {
   const { can } = useAuth()
   const [dialog, setDialog] = useState(null) // 'pay' | 'cancel' | null
-  const { id, status, amountDue, paidBill, admissionId, stay } = order
+  const { id, status, amountDue, paidBill, admissionId, stay, isOwed } = order
   const isUnpaid = status === 'UNPAID'
+  const isPayable = isUnpaid || isOwed
   const close = () => setDialog(null)
 
   return (
@@ -42,16 +43,17 @@ function OrderDesk({ order, items, kind, place, describe, canOrder, pay, cancel,
       </Box>
       <ActionRow>
         {isUnpaid && <Alert severity="warning">{formatMoney(amountDue)} is not paid yet. Nothing starts before the payment.</Alert>}
-        {status === 'WAITING' && !admissionId && <Alert severity="success">Paid. Send the patient to {place}.</Alert>}
+        {isOwed && status !== 'CANCELLED' && <Alert severity="info">An emergency: the work doesn’t wait for the payment. {formatMoney(amountDue)} is still to be paid.</Alert>}
+        {status === 'WAITING' && !admissionId && !isOwed && <Alert severity="success">Paid. Send the patient to {place}.</Alert>}
         {admissionId && status !== 'CANCELLED' && <Alert severity="info">On the bill of the hospital stay. Nothing to pay now.</Alert>}
         {putOnStay.isError && <Alert severity="error">{putOnStay.error.message}</Alert>}
-        {isUnpaid && stay && can('admission:manage') && (
+        {isPayable && stay && can('admission:manage') && (
           <Button variant="contained" size="large" onClick={() => putOnStay.mutate({ id })} loading={putOnStay.isPending}>
             Put on the hospital stay ({describeBed(stay)})
           </Button>
         )}
         {status === 'CANCELLED' && paidBill && <Alert severity="warning">This order was paid for. {can('bill:refund') ? 'Open the receipt to refund it.' : 'An admin or accountant can refund it.'}</Alert>}
-        {isUnpaid && can('bill:create') && (
+        {isPayable && can('bill:create') && (
           <Button variant={stay ? 'outlined' : 'contained'} size="large" onClick={() => setDialog('pay')}>
             Take payment
           </Button>

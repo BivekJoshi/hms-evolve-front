@@ -6,6 +6,8 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import Receipt from '../../components/billing/Receipt.jsx'
+import WorkDoctor from '../../components/billing/WorkDoctor.jsx'
+import WorkDoctorDialog from '../../components/billing/WorkDoctorDialog.jsx'
 import ActionRow from '../../components/common/ActionRow.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
@@ -14,11 +16,12 @@ import StatusChip from '../../components/common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { REASON_FIELD, refundMethodField, toRefund } from '../../constants/billing.js'
 import { BACK_TO_STOCK_FIELD, toWitness } from '../../constants/pharmacy.js'
-import { admissionPath, appointmentPath, imagingOrderPath, labOrderPath } from '../../constants/routes.js'
+import { admissionPath, appointmentPath, imagingOrderPath, labOrderPath, packageSalePath } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
-import { useBill, useRefundBill } from '../../hooks/useBilling.js'
+import { useBill, useNameLineDoctor, useRefundBill } from '../../hooks/useBilling.js'
 import { useWitnessFields } from '../../hooks/useControlled.js'
 import { useReturnMedicines } from '../../hooks/usePharmacy.js'
+import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
 
 /** One bill: its receipt, and giving the money back. Only the receipt prints. */
@@ -28,13 +31,17 @@ function BillPage() {
   const { data: bill, isPending, error } = useBill(billId)
   const refund = useRefundBill()
   const takeBack = useReturnMedicines()
+  const name = useNameLineDoctor()
   const [refunding, setRefunding] = useState(false)
+  const [naming, setNaming] = useState(null) // the line whose doctor is being named
   const moreFields = useWitnessFields()
 
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
 
   const moneyFields = [refundMethodField(bill), REASON_FIELD].filter(Boolean)
+  const done = bill.lines.filter((line) => line.kind === 'SERVICE' && !line.isOperation)
+  const canName = !bill.refund && (can('bill:create') || can('payroll:manage'))
   const toDeposit = bill.fromDeposit > 0 ? ` ${formatMoney(bill.fromDeposit)} goes back to the patient's deposit.` : ''
 
   return (
@@ -43,7 +50,7 @@ function BillPage() {
         <PageHeader title={`Bill ${bill.billNo}`} status={bill.refund && <StatusChip status="REFUNDED" meta={{ REFUNDED: { label: 'Refunded', color: 'error' } }} />} />
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) 340px' }, gap: 2.5, alignItems: 'start', '@media print': { display: 'block' } }}>
-        <Box sx={{ '@media print': { display: 'none' } }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2.5, '@media print': { display: 'none' } }}>
           <Panel title="Actions">
             <ActionRow>
               {bill.refund && (
@@ -58,6 +65,11 @@ function BillPage() {
               {bill.appointmentId && can('appointment:view') && (
                 <Button variant="outlined" color="inherit" component={RouterLink} to={appointmentPath(bill.appointmentId)}>
                   Open ticket
+                </Button>
+              )}
+              {bill.package && can('package:view') && (
+                <Button variant="outlined" color="inherit" component={RouterLink} to={packageSalePath(bill.package.id)}>
+                  Open {bill.package.name}
                 </Button>
               )}
               {bill.labOrderId && can('lab:view') && (
@@ -85,9 +97,31 @@ function BillPage() {
               )}
             </ActionRow>
           </Panel>
+          {done.length > 0 && (
+            <Panel title="Who carried it out" note="For the doctors’ share of the fees. Not printed">
+              {done.map((line) => (
+                <Box key={line.id} sx={{ py: 1.25, borderTop: `1px solid ${tokens.line}` }}>
+                  <Typography sx={{ fontWeight: 600 }}>{line.description}{line.quantity > 1 && ` × ${line.quantity}`}</Typography>
+                  {!line.carriedOutBy && <Typography variant="body2" color="textSecondary">No doctor named</Typography>}
+                  <WorkDoctor
+                    line={line}
+                    onChange={
+                      canName
+                        ? () => {
+                            name.reset()
+                            setNaming(line)
+                          }
+                        : undefined
+                    }
+                  />
+                </Box>
+              ))}
+            </Panel>
+          )}
         </Box>
         <Receipt bill={bill} />
       </Box>
+      {naming && <WorkDoctorDialog line={naming} ids={{ id: billId, lineId: naming.id }} mutation={name} onClose={() => setNaming(null)} />}
       {refunding && bill.isPharmacy && (
         <FormDialog
           title={`Take everything back and refund ${formatMoney(bill.total)}?`}

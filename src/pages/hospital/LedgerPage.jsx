@@ -10,11 +10,11 @@ import PeriodPicker from '../../components/report/PeriodPicker.jsx'
 import { ACCOUNT_TYPES } from '../../constants/accounts.js'
 import { useLedger } from '../../hooks/useAccounts.js'
 import { formatMoney, signedMoney } from '../../utils/format.js'
-import { formatDay, hospitalDay, monthOf } from '../../utils/hospitalTime.js'
+import { formatDay, hospitalDay, ownMonthOf } from '../../utils/hospitalTime.js'
 
 const columns = [
   { label: 'Day', nowrap: true, render: (row) => formatDay(row.day) },
-  { label: 'What', render: (row) => <SourceName row={row} /> },
+  { label: 'What', render: (row) => <Box sx={{ minWidth: 140 }}><SourceName row={row} /></Box> },
   { label: 'More', align: 'right', nowrap: true, render: (row) => row.amount > 0 && formatMoney(row.amount) },
   { label: 'Less', align: 'right', nowrap: true, render: (row) => row.amount < 0 && formatMoney(-row.amount) },
   { label: 'Then', align: 'right', nowrap: true, render: (row) => <strong>{signedMoney(row.balance)}</strong> },
@@ -25,7 +25,7 @@ function LedgerPage() {
   const { bookAccountId } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const today = hospitalDay()
-  const from = searchParams.get('from') ?? monthOf(today).from
+  const from = searchParams.get('from') ?? ownMonthOf(today).from
   const to = searchParams.get('to') ?? today
   const page = searchParams.get('page') ?? '1'
   const query = useLedger(bookAccountId, { from, to, page })

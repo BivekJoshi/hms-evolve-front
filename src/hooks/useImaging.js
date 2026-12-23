@@ -5,6 +5,7 @@ import {
   createStudy,
   getImagingOrder,
   listImagingOrders,
+  listReaders,
   listStudies,
   payImagingOrder,
   putImagingOnStay,
@@ -61,4 +62,5 @@ export const usePayImagingOrder = () => useOrderChange(payImagingOrder)
 export const usePutImagingOnStay = () => useOrderChange(putImagingOnStay)
 export const useCancelImagingOrder = () => useOrderChange(cancelImagingOrder)
 export const useTakePictures = () => useOrderChange(takePictures)
+export const useReaders = ({ enabled = true } = {}) => useQuery({ queryKey: QUERY_KEYS.imagingReaders, queryFn: listReaders, enabled })
 export const useWriteReport = () => useOrderChange(writeReport)

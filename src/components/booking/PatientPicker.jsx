@@ -8,7 +8,7 @@ import PatientDialog from './PatientDialog.jsx'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { usePatients } from '../../hooks/usePatients.js'
 
-const describe = (patient) => [patient.name, `No. ${patient.patientNo}`, patient.phone, patient.diedAt && 'Died'].filter(Boolean).join(' · ')
+const describe = (patient) => [patient.name, `No. ${patient.patientNo}`, patient.oldNumber && `Old no. ${patient.oldNumber}`, patient.phone, patient.diedAt && 'Died'].filter(Boolean).join(' · ')
 
 /**
  * Find a registered patient by name, phone or number, or register a new one on the spot.
@@ -17,9 +17,10 @@ const describe = (patient) => [patient.name, `No. ${patient.patientNo}`, patient
 function PatientPicker({ value, onChange, canHaveDied = false, autoFocus = false }) {
   const [text, setText] = useState('')
   const [registering, setRegistering] = useState(false)
-  const search = useDebouncedValue(text.trim())
-  // Once chosen, the box holds the patient's own description; there is nothing to search for.
-  const searching = search !== '' && !value
+  const typed = useDebouncedValue(text.trim())
+  // Once chosen, the box holds the patient's own description: nothing to search for until someone types over it.
+  const search = value && typed === describe(value) ? '' : typed
+  const searching = search !== ''
   const { data, isFetching } = usePatients({ search, pageSize: 10 }, { enabled: searching })
 
   return (

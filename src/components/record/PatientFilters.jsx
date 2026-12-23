@@ -8,8 +8,10 @@ import Typography from '@mui/material/Typography'
 import TuneOutlined from '@mui/icons-material/TuneOutlined'
 import { GENDER_LABELS } from '../../constants/booking.js'
 import { INSURED, SEEN_PERIODS, STANDINGS } from '../../constants/patientFilters.js'
+import DateField from '../../form/DateField.jsx'
 import { describeFilters } from '../../helper/patientFilters.js'
 import { useAuth } from '../../hooks/useAuth.js'
+import { useCalendar } from '../../hooks/useCalendar.js'
 import { useRecordFilters } from '../../hooks/useRecords.js'
 import { hospitalDay } from '../../utils/hospitalTime.js'
 
@@ -43,18 +45,20 @@ function Choice({ label, any, value, options, onChange, error }) {
 /** Two small fields side by side, or below each other where each would be narrower than `least`. */
 const Pair = ({ least = 80, children }) => <Box sx={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${least}px, 1fr))`, columnGap: 1, rowGap: 1.5 }}>{children}</Box>
 
-const DAY_WIDTH = 128
+const DAY_WIDTH = { AD: 128, BS: 196 }
+// The browser's own field is just too wide for two of them side by side.
+const smallDay = { '& input': { px: 1.25, fontSize: '0.8125rem', height: '1.3475rem' }, '& input::-webkit-calendar-picker-indicator': { ml: 0 } }
 
 function Day({ label, value, onChange }) {
+  const calendar = useCalendar()
   return (
-    <TextField
-      type="date"
+    <DateField
       fullWidth
       label={label}
       value={value}
-      onChange={(event) => onChange(event.target.value)}
-      slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: hospitalDay() } }}
-      sx={{ '& input': { px: 1.25, fontSize: '0.8125rem', height: '1.3475rem' }, '& input::-webkit-calendar-picker-indicator': { ml: 0 } }}
+      onChange={onChange}
+      max={hospitalDay()}
+      sx={calendar === 'AD' ? smallDay : undefined}
     />
   )
 }
@@ -79,6 +83,7 @@ function Age({ label, value, onChange, ...props }) {
  */
 function PatientFilters({ filters, change, clear, total }) {
   const { can } = useAuth()
+  const dayWidth = DAY_WIDTH[useCalendar()]
   const { data: choices, error } = useRecordFilters()
   const [isOpen, setIsOpen] = useState(false)
   // Illnesses are for doctors. Everyone else finds what was written when booking.
@@ -119,7 +124,7 @@ function PatientFilters({ filters, change, clear, total }) {
           <Choice label="Last seen" any="Any time" value={filters.seen} options={SEEN_OPTIONS} onChange={(seen) => change({ seen, seenFrom: '', seenTo: '' })} />
           {filters.seen === 'DATES' && (
             <Box sx={{ mt: 1.5 }}>
-              <Pair least={DAY_WIDTH}>
+              <Pair least={dayWidth}>
                 <Day label="From" value={filters.seenFrom} onChange={set('seenFrom')} />
                 <Day label="To" value={filters.seenTo} onChange={set('seenTo')} />
               </Pair>
@@ -149,7 +154,7 @@ function PatientFilters({ filters, change, clear, total }) {
           <Choice label="Now" any="Anything" value={filters.standing} options={entriesOf(STANDINGS)} onChange={set('standing')} />
         </Box>
         <Box className="rare">
-          <Pair least={DAY_WIDTH}>
+          <Pair least={dayWidth}>
             <Day label="Registered from" value={filters.registeredFrom} onChange={set('registeredFrom')} />
             <Day label="Registered to" value={filters.registeredTo} onChange={set('registeredTo')} />
           </Pair>

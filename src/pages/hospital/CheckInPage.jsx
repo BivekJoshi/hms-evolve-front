@@ -17,6 +17,7 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import { ANYWAY, showCode } from '../../constants/booking.js'
 import { appointmentPath, billPath, ROUTES } from '../../constants/routes.js'
 import { canCheckIn, sayRoom } from '../../helper/booking.js'
+import { sayFollowUp } from '../../helper/followUp.js'
 import { useAppointment, useAppointmentAction, useFindTicket } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { fonts, tokens } from '../../theme/tokens.js'
@@ -48,7 +49,7 @@ function Detail({ label, children }) {
 }
 
 /** The booking on the ticket, and the one thing to do with it. */
-function Booking({ appointment, isJustNow, action, onCheckIn }) {
+function Booking({ appointment, isJustNow, action, onCheckIn, onFullFee }) {
   const { can } = useAuth()
   const { patient, doctor, department, status, tokenNo, paymentDue, amountDue, paidBill } = appointment
   const reason = whyNot(appointment)
@@ -70,6 +71,7 @@ function Booking({ appointment, isJustNow, action, onCheckIn }) {
         <Detail label="Department">{department?.name ?? doctor.specialty ?? '—'}</Detail>
         <Detail label="Room">{doctor.room ?? '—'}</Detail>
         <Detail label="Fee">{paidBill ? 'Paid' : paymentDue ? `${formatMoney(amountDue)}, not paid yet` : '—'}</Detail>
+        {appointment.followUp && <Detail label="Follow-up">{sayFollowUp(appointment)}</Detail>}
         <Detail label="Ticket"><Box component="span" sx={{ fontFamily: fonts.mono }}>{showCode(appointment.bookingCode)}</Box></Detail>
       </Box>
 
@@ -96,6 +98,9 @@ function Booking({ appointment, isJustNow, action, onCheckIn }) {
             <Button variant="contained" size="large" loading={action.isPending} onClick={() => onCheckIn()}>
               {paymentDue ? 'Take payment and check in' : 'Check in and give token'}
             </Button>
+          )}
+          {!isWaiting && !reason && !paymentDue && appointment.followUp?.fullFee && can('bill:create') && (
+            <Button variant="outlined" color="inherit" size="large" onClick={onFullFee}>Something new: charge the full fee</Button>
           )}
           <Button variant="outlined" color="inherit" size="large" component={RouterLink} to={appointmentPath(appointment.id)}>
             Open ticket
@@ -190,7 +195,7 @@ function CheckInPage() {
           {find.error.message}
         </Alert>
       )}
-      {appointment && <Booking appointment={appointment} isJustNow={isJustNow} action={action} onCheckIn={checkIn} />}
+      {appointment && <Booking appointment={appointment} isJustNow={isJustNow} action={action} onCheckIn={checkIn} onFullFee={() => setIsPaying(true)} />}
       {!appointment && find.isIdle && (
         <Paper variant="outlined" sx={{ py: 7, px: 2, textAlign: 'center', borderRadius: 4, borderColor: tokens.line }}>
           <QrCodeScannerOutlined aria-hidden sx={{ fontSize: 40, color: tokens.slate }} />

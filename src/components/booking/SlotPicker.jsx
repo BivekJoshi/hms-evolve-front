@@ -2,12 +2,12 @@ import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import CircularProgress from '@mui/material/CircularProgress'
 import IconButton from '@mui/material/IconButton'
-import TextField from '@mui/material/TextField'
 import ToggleButton from '@mui/material/ToggleButton'
 import Typography from '@mui/material/Typography'
 import ChevronLeftOutlined from '@mui/icons-material/ChevronLeftOutlined'
 import ChevronRightOutlined from '@mui/icons-material/ChevronRightOutlined'
 import EventBusyOutlined from '@mui/icons-material/EventBusyOutlined'
+import DateField from '../../form/DateField.jsx'
 import { useSlots } from '../../hooks/useDoctors.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatTime, hospitalDay, moveDay } from '../../utils/hospitalTime.js'
@@ -44,19 +44,12 @@ function SlotPicker({ doctorId, day, onDayChange, value, onChange }) {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 0.5, rowGap: 1, mb: 2 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', columnGap: 0.5, rowGap: 1, mb: 2 }}>
         <IconButton onClick={() => onDayChange(moveDay(day, -1))} disabled={!day || day <= today} aria-label="The day before"><ChevronLeftOutlined /></IconButton>
-        <TextField
-          type="date"
-          label="Day"
-          value={day}
-          onChange={(event) => onDayChange(event.target.value)}
-          slotProps={{ htmlInput: { min: today }, inputLabel: { shrink: true } }}
-          sx={{ width: 180 }}
-        />
+        <DateField label="Day" value={day} onChange={onDayChange} min={today} sx={{ minWidth: 180 }} />
         <IconButton onClick={() => onDayChange(moveDay(day, 1))} disabled={!day} aria-label="The day after"><ChevronRightOutlined /></IconButton>
         {free.length > 0 && (
-          <Typography variant="body2" role="status" sx={{ ml: 1, fontWeight: 600, color: free.length <= FEW ? tokens.amberInk : tokens.slate }}>
+          <Typography variant="body2" role="status" sx={{ ml: 1, fontWeight: 600, lineHeight: '40px', color: free.length <= FEW ? tokens.amberInk : tokens.slate }}>
             {free.length === 1 ? '1 place left this day' : `${free.length} places left this day`}
           </Typography>
         )}

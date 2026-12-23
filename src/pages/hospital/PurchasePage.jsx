@@ -16,19 +16,20 @@ import PurchaseSheet from '../../components/purchasing/PurchaseSheet.jsx'
 import { fullName } from '../../constants/pharmacy.js'
 import { CLOSE_ORDER_FIELDS, PURCHASE_STATUS } from '../../constants/purchasing.js'
 import { deliveryPath, newDeliveryPath, supplierPath } from '../../constants/routes.js'
+import { costOf } from '../../helper/billMath.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useClosePurchase, usePurchase } from '../../hooks/usePurchasing.js'
 import { tokens } from '../../theme/tokens.js'
-import { formatMoney } from '../../utils/format.js'
+import { formatMoney, formatUnitCost } from '../../utils/format.js'
 import { formatDay } from '../../utils/hospitalTime.js'
 
 const columns = [
   { label: 'Medicine', render: (row) => <Typography sx={{ fontWeight: 600 }}>{fullName(row.medicine)}</Typography> },
   { label: 'Ordered', align: 'right', render: (row) => row.quantity },
   { label: 'Received', align: 'right', render: (row) => <Typography sx={{ fontWeight: 600, color: row.received < row.quantity ? tokens.amberInk : 'primary.main' }}>{row.received}</Typography> },
-  { label: 'Price', align: 'right', nowrap: true, render: (row) => formatMoney(row.unitCost) },
-  { label: 'Amount', align: 'right', nowrap: true, render: (row) => formatMoney(row.quantity * row.unitCost) },
+  { label: 'Price', align: 'right', nowrap: true, render: (row) => formatUnitCost(row.unitCost) },
+  { label: 'Amount', align: 'right', nowrap: true, render: (row) => formatMoney(costOf(row)) },
 ]
 
 /** One order: what has come, what is still missing, and taking a delivery for it. */

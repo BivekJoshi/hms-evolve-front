@@ -13,6 +13,7 @@ import Typography from '@mui/material/Typography'
 import ExpandMoreOutlined from '@mui/icons-material/ExpandMoreOutlined'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import DayStepper from '../../components/common/DayStepper.jsx'
+import OnPaper from '../../components/common/OnPaper.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import ReportText from '../../components/hr/ReportText.jsx'
 import { sayTimes } from '../../constants/hr.js'
@@ -20,7 +21,7 @@ import { ROLE_LABELS } from '../../constants/roles.js'
 import { staffMemberPath } from '../../constants/routes.js'
 import { useWorkReports } from '../../hooks/useHr.js'
 import { tokens } from '../../theme/tokens.js'
-import { formatLongDay, formatMoment, hospitalDay, moveDay } from '../../utils/hospitalTime.js'
+import { formatLongDay, formatMoment, formatPaperWeekday, hospitalDay, moveDay } from '../../utils/hospitalTime.js'
 
 const SHOW = {
   ALL: { label: 'All', test: () => true },
@@ -100,7 +101,7 @@ function Day({ day, show, name }) {
 
   return (
     <Box component="section" sx={{ mb: 4 }}>
-      <Typography variant="h2">{sayDay(day)}</Typography>
+      <Typography variant="h2"><OnPaper paper={formatPaperWeekday(day)}>{sayDay(day)}</OnPaper></Typography>
       {data && <Typography color="textSecondary" sx={{ mb: 1.5 }}>{people.length ? sayCount(people) : 'Nobody has been at work.'}</Typography>}
       {isPending && <Skeleton variant="rounded" height={140} sx={{ mt: 1.5 }} />}
       {error && <Alert severity="error" sx={{ mt: 1.5 }}>{error.message}</Alert>}

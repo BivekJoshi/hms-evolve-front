@@ -8,6 +8,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import GlobalStyles from '@mui/material/GlobalStyles'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Paper from '@mui/material/Paper'
@@ -17,6 +18,7 @@ import AddOutlined from '@mui/icons-material/AddOutlined'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import DayStepper from '../../components/common/DayStepper.jsx'
 import FormDialogs from '../../components/common/FormDialogs.jsx'
+import OnPaper from '../../components/common/OnPaper.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import ShiftDialog from '../../components/hr/ShiftDialog.jsx'
@@ -24,7 +26,7 @@ import { ROLE_LABELS } from '../../constants/roles.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useAddShifts, useCopyWeek, useRemoveShift, useRoster } from '../../hooks/useHr.js'
 import { tokens } from '../../theme/tokens.js'
-import { formatColumnDay, formatDay, formatPeriod, formatTime, hospitalDay, moveDay } from '../../utils/hospitalTime.js'
+import { formatColumnDay, formatDay, formatPaperColumnDay, formatPaperPeriod, formatPeriod, formatTime, hospitalDay, moveDay } from '../../utils/hospitalTime.js'
 
 const ALL = 'ALL'
 const cell = { p: 1, borderBottom: `1px solid ${tokens.lineSoft}`, borderLeft: `1px solid ${tokens.lineSoft}`, verticalAlign: 'top', textAlign: 'left' }
@@ -61,7 +63,7 @@ function RosterPage() {
     <Box>
       <PageHeader
         title="Roster"
-        description={formatPeriod(from, to)}
+        description={<OnPaper paper={formatPaperPeriod(from, to)}>{formatPeriod(from, to)}</OnPaper>}
         action={
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             <Button variant="outlined" color="inherit" size="large" startIcon={<PrintOutlined />} onClick={() => window.print()}>Print</Button>
@@ -78,14 +80,16 @@ function RosterPage() {
       </DayStepper>
       {copy.isError && <Alert severity="error" sx={{ mb: 2 }} onClose={copy.reset}>{copy.error.message}</Alert>}
 
-      <Paper variant="outlined" sx={{ borderColor: tokens.line, overflowX: 'auto' }}>
-        <Box component="table" sx={{ width: '100%', minWidth: 1040, borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed' }}>
+      {/* On paper the whole week has to fit: nobody can scroll it. */}
+      <GlobalStyles styles={{ '@page': { size: 'landscape' } }} />
+      <Paper variant="outlined" sx={{ borderColor: tokens.line, overflowX: 'auto', '@media print': { overflow: 'visible' } }}>
+        <Box component="table" sx={{ width: '100%', minWidth: 1040, borderCollapse: 'separate', borderSpacing: 0, tableLayout: 'fixed', '@media print': { minWidth: 0, '& tr': { breakInside: 'avoid' } } }}>
           <thead>
             <tr>
               <Box component="th" scope="col" sx={{ ...cell, width: 190, position: 'sticky', left: 0, zIndex: 1, bgcolor: tokens.wash, borderLeft: 0 }}><Typography variant="body2" color="textSecondary">Who</Typography></Box>
               {days.map((item) => (
                 <Box component="th" scope="col" key={item} sx={{ ...cell, bgcolor: item === today ? tokens.wardTint : tokens.wash }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{formatColumnDay(item)}</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}><OnPaper paper={formatPaperColumnDay(item)}>{formatColumnDay(item)}</OnPaper></Typography>
                 </Box>
               ))}
             </tr>

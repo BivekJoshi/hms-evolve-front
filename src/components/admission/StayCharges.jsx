@@ -11,11 +11,14 @@ import IconButton from '@mui/material/IconButton'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
+import WorkDoctor from '../billing/WorkDoctor.jsx'
+import WorkDoctorDialog from '../billing/WorkDoctorDialog.jsx'
+import WorkDoctorField from '../billing/WorkDoctorField.jsx'
 import Panel from '../common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { REASON_FIELD } from '../../constants/billing.js'
 import { newRequestKey } from '../../helper/billMath.js'
-import { useAddCharge, useCancelCharge } from '../../hooks/useAdmissions.js'
+import { useAddCharge, useCancelCharge, useNameChargeDoctor } from '../../hooks/useAdmissions.js'
 import { useBillingOptions } from '../../hooks/useBilling.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatDay, formatTime } from '../../utils/hospitalTime.js'
@@ -26,6 +29,8 @@ function AddServiceDialog({ id, onClose }) {
   const [requestKey] = useState(newRequestKey)
   const [service, setService] = useState(null)
   const [quantity, setQuantity] = useState('1')
+  const [doctorId, setDoctorId] = useState(null)
+  const doctors = options.data?.doctors ?? []
   const isCount = Number.isInteger(Number(quantity)) && Number(quantity) >= 1
 
   return (
@@ -45,6 +50,7 @@ function AddServiceDialog({ id, onClose }) {
             renderInput={(params) => <TextField {...params} label="Service" />}
           />
           <TextField type="number" label="How many" value={quantity} onChange={(event) => setQuantity(event.target.value)} slotProps={{ htmlInput: { min: 1 } }} />
+          {doctors.length > 0 && <WorkDoctorField doctors={doctors} value={doctorId} onChange={setDoctorId} hint="If a doctor did it. Leave empty otherwise" />}
           {add.isError && <Alert severity="error">{add.error.message}</Alert>}
         </Box>
       </DialogContent>
@@ -54,7 +60,7 @@ function AddServiceDialog({ id, onClose }) {
         </Button>
         <Button
           variant="contained"
-          onClick={() => add.mutate({ id, serviceId: service?.id, quantity: Number(quantity), requestKey }, { onSuccess: onClose })}
+          onClick={() => add.mutate({ id, serviceId: service?.id, quantity: Number(quantity), carriedOutById: doctorId, requestKey }, { onSuccess: onClose })}
           disabled={!service || !isCount}
           loading={add.isPending}
         >
@@ -69,8 +75,10 @@ function AddServiceDialog({ id, onClose }) {
 function StayCharges({ admission, canChange }) {
   const { id, charges } = admission
   const cancel = useCancelCharge()
+  const name = useNameChargeDoctor()
   const [adding, setAdding] = useState(false)
   const [cancelling, setCancelling] = useState(null) // the charge
+  const [naming, setNaming] = useState(null) // the charge whose doctor is being named
   const chargeId = cancelling?.id
 
   return (
@@ -97,6 +105,19 @@ function StayCharges({ admission, canChange }) {
                 {charge.createdBy}, {formatDay(charge.createdAt)}, {formatTime(charge.createdAt)}
                 {charge.cancelledAt && `. Taken off${charge.cancelReason ? `: ${charge.cancelReason}` : ''}`}
               </Typography>
+              {charge.kind === 'SERVICE' && (
+                <WorkDoctor
+                  line={charge}
+                  onChange={
+                    canChange && !charge.cancelledAt
+                      ? () => {
+                          name.reset()
+                          setNaming(charge)
+                        }
+                      : undefined
+                  }
+                />
+              )}
             </Box>
             {canChange && charge.kind === 'SERVICE' && !charge.cancelledAt && (
               <IconButton
@@ -114,6 +135,7 @@ function StayCharges({ admission, canChange }) {
         ))}
       </Box>
       {adding && <AddServiceDialog id={id} onClose={() => setAdding(false)} />}
+      {naming && <WorkDoctorDialog line={naming} ids={{ id, chargeId: naming.id }} mutation={name} onClose={() => setNaming(null)} />}
       {cancelling && (
         <FormDialog
           title={`Take ${cancelling.description} off the account?`}

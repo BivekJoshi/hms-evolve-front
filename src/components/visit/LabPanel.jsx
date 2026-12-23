@@ -8,7 +8,7 @@ import ResultsTable from '../lab/ResultsTable.jsx'
 import Panel from '../common/Panel.jsx'
 import StatusChip from '../common/StatusChip.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
-import { CANCEL_LAB_FIELDS, LAB_STATUS } from '../../constants/lab.js'
+import { CANCEL_LAB_FIELDS, LAB_STATUS, SAMPLE_TYPES } from '../../constants/lab.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatDay } from '../../utils/hospitalTime.js'
 
@@ -47,12 +47,16 @@ function LabPanel({ id, orders, canOrder, belongsHere, here, note, wide = false,
         {orders.map((item) => {
           const isHere = belongsHere(item)
           const hasStarted = item.samples.some((sample) => !sample.rejectedAt)
+          const spoilt = item.samples.filter((sample) => sample.rejectedAt && !item.samples.some((later) => later.type === sample.type && later.id > sample.id))
           return (
             <Box key={item.id} sx={{ pt: 1.5, borderTop: `1px solid ${tokens.line}` }}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
                 <Typography variant="body2" color="textSecondary">{isHere && here ? here : [formatDay(item.createdAt), wide && item.orderedBy].filter(Boolean).join(', ')}</Typography>
                 {item.status !== 'DONE' && <StatusChip status={item.status} meta={LAB_STATUS} />}
               </Box>
+              {item.status === 'WAITING' && spoilt.map((sample) => (
+                <Typography key={sample.id} variant="body2" color="error" sx={{ mb: 1 }}>{SAMPLE_TYPES[sample.type]} sample can’t be used: {sample.rejectReason}</Typography>
+              ))}
               {item.tests.map((test) => (
                 <Box key={test.id} sx={{ mb: 1.5 }}>
                   <Typography sx={{ fontWeight: 600 }}>{test.name}</Typography>

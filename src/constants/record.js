@@ -1,11 +1,13 @@
 // Mirrors the backend's rules in services/hospital/{patientHealth,patientPaper,patientContact,wound,referral}.service.js.
 
+import { hasMaternity } from '../helper/pregnancy.js'
+
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))
 
 const MEDICAL = 'vitals:record'
 const DOCTORS = 'consultation:write'
 
-/** The sections of a patient's record as its menu shows them. `needs` is the permission that opens one. */
+/** The sections of a patient's record as its menu shows them. `needs` is the permission that opens one, and `isFor(record)` says whose record has it. */
 export const RECORD_GROUPS = [
   { label: 'Overview', sections: [{ key: 'summary', label: 'Summary' }, { key: 'history', label: 'History' }] },
   {
@@ -17,20 +19,24 @@ export const RECORD_GROUPS = [
       { key: 'allergies', label: 'Allergies and warnings', needs: MEDICAL },
       { key: 'readings', label: 'Readings', needs: MEDICAL },
       { key: 'care-plans', label: 'Care plans', needs: MEDICAL },
+      { key: 'diet', label: 'Diet and meals', needs: MEDICAL },
       { key: 'wounds', label: 'Wounds', needs: MEDICAL },
       { key: 'vaccinations', label: 'Vaccinations', needs: MEDICAL },
+      { key: 'blood', label: 'Blood', needs: 'blood:give' },
+      { key: 'maternity', label: 'Pregnancy and birth', needs: MEDICAL, isFor: hasMaternity },
     ],
   },
   { label: 'Medicines', sections: [{ key: 'medicines', label: 'Prescribed', needs: MEDICAL }, { key: 'doses', label: 'Given on the ward', needs: MEDICAL }] },
   {
     label: 'Tests and referrals',
-    sections: [{ key: 'lab', label: 'Lab tests', needs: DOCTORS }, { key: 'scans', label: 'X-rays and scans', needs: DOCTORS }, { key: 'referrals', label: 'Referrals', needs: DOCTORS }],
+    sections: [{ key: 'lab', label: 'Lab tests', needs: DOCTORS }, { key: 'scans', label: 'X-rays and scans', needs: DOCTORS }, { key: 'packages', label: 'Check-up packages', needs: 'package:view' }, { key: 'referrals', label: 'Referrals', needs: DOCTORS }],
   },
   {
     label: 'Records',
     sections: [
       { key: 'stays', label: 'Hospital stays', needs: 'admission:view' },
       { key: 'papers', label: 'Papers and consents' },
+      { key: 'certificates', label: 'Certificates' },
       { key: 'photos', label: 'Photos', needs: MEDICAL },
       { key: 'contacts', label: 'Contacts' },
     ],

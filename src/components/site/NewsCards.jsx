@@ -5,12 +5,12 @@ import Typography from '@mui/material/Typography'
 import SitePicture from './SitePicture.jsx'
 import { POST_KINDS } from '../../constants/website.js'
 import { useLinkTo, useSiteView } from '../../hooks/useSiteView.js'
-import { formatDate } from '../../utils/format.js'
+import { formatPastDay } from '../../utils/hospitalTime.js'
 
 /** "Notice, 16 Dec 2026". In the preview also what has no date yet. */
 export const PostLine = ({ post, sx }) => (
   <Typography variant="body2" color="textSecondary" sx={sx}>
-    {POST_KINDS[post.kind].label}, {post.publishedAt ? <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time> : 'draft'}
+    {POST_KINDS[post.kind].label}, {post.publishedAt ? <time dateTime={post.publishedAt}>{formatPastDay(post.publishedAt, 'AD')}</time> : 'draft'}
   </Typography>
 )
 

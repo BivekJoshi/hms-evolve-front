@@ -1,5 +1,5 @@
-import { Suspense, useState } from 'react'
-import { Outlet, ScrollRestoration } from 'react-router'
+import { Fragment, Suspense, useRef, useState } from 'react'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import Box from '@mui/material/Box'
 import Drawer from '@mui/material/Drawer'
 import { useTheme } from '@mui/material/styles'
@@ -7,6 +7,7 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import PageLoader from '../components/common/PageLoader.jsx'
 import { readSaved, save } from '../helper/savedChoice.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useCalendar } from '../hooks/useCalendar.js'
 import { tokens } from '../theme/tokens.js'
 import AppSidebar, { RAIL_WIDTH, SIDEBAR_WIDTH } from './AppSidebar.jsx'
 import AppTopBar from './AppTopBar.jsx'
@@ -56,6 +57,16 @@ function AppLayout() {
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'), { noSsr: true })
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const calendar = useCalendar()
+  const page = `${calendar}${useLocation().pathname}`
+  const typedOn = useRef(null)
+
+  // What is typed in a dialog, or saved and gone with it, is not on the page itself.
+  const noteTyping = ({ currentTarget, target }) => {
+    if (currentTarget.contains(target)) typedOn.current = page
+  }
+  // A page that guards its work answers as if the tab were about to close (useUnsavedChanges).
+  const mayLoseWork = () => typedOn.current === page || !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
 
   const toggleNav = () => {
     if (!isDesktop) {
@@ -109,18 +120,22 @@ function AppLayout() {
       )}
 
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <AppTopBar isDesktop={isDesktop} collapsed={collapsed} onToggleNav={toggleNav} />
+        <AppTopBar isDesktop={isDesktop} collapsed={collapsed} onToggleNav={toggleNav} mayLoseWork={mayLoseWork} />
         <Box
           component="main"
           id="main-content"
           tabIndex={-1}
+          onInput={noteTyping}
           sx={{ flex: 1, px: { xs: 2, md: 3 }, pt: { xs: 2.5, md: 3 }, pb: { xs: 4, md: 3 }, outline: 'none', '@media print': { p: 0 } }}
         >
-          {hospital?.status === 'ACTIVE' && (can('consultation:write') || can('lab:work')) && <CriticalBanner />}
-          {/* Pages load when first opened; the menu stays while they do. */}
-          <Suspense fallback={<PageLoader />}>
-            <Outlet />
-          </Suspense>
+          {/* Another calendar, and the page starts again: that writes all its dates anew (useCalendar). */}
+          <Fragment key={calendar}>
+            {hospital?.status === 'ACTIVE' && (can('consultation:write') || can('lab:work')) && <CriticalBanner />}
+            {/* Pages load when first opened; the menu stays while they do. */}
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
+          </Fragment>
         </Box>
       </Box>
       <ScrollRestoration />

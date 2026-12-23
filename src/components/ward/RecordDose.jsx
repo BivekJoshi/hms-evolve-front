@@ -35,6 +35,11 @@ export function DoseDialog({ chart, medicine, patient, onClose, onSaved }) {
   const record = useRecordMedicine()
   const [requestKey] = useState(newRequestKey)
   const [startedAt] = useState(toLocalInput)
+  const [answers, setAnswers] = useState({}) // to what the server asked so far: there can be two questions
+  const insist = (sendAgain, answer) => {
+    setAnswers({ ...answers, ...answer })
+    sendAgain({ ...answers, ...answer })
+  }
 
   return (
     <FormDialog
@@ -58,15 +63,21 @@ export function DoseDialog({ chart, medicine, patient, onClose, onSaved }) {
         givenAt: toMoment(givenAt),
         ...values,
         ...(witnessId === NOBODY ? { notChecked: true } : toWitness({ witnessId, witnessPassword })),
+        ...answers,
       })}
       submitLabel="Record"
-      // Given within the last hour: the server asks, and the nurse may insist.
-      errorAction={(problem, sendAgain) =>
-        problem.code === 'GIVEN_RECENTLY' && (
-          <Button color="inherit" size="small" onClick={() => sendAgain({ again: true })}>
+      // Given within the last hour, or an allergy the doctor may not know of: the server asks, and the nurse may insist.
+      errorAction={({ code }, sendAgain) =>
+        (code === 'GIVEN_RECENTLY' && (
+          <Button color="inherit" size="small" onClick={() => insist(sendAgain, { again: true })}>
             Give again
           </Button>
-        )
+        )) ||
+        (code === 'ALLERGY_MATCH' && (
+          <Button color="inherit" size="small" onClick={() => insist(sendAgain, { anyway: [code] })}>
+            The doctor was asked
+          </Button>
+        ))
       }
       onClose={onClose}
       onSaved={onSaved}

@@ -38,7 +38,7 @@ function CriticalBanner() {
               <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
                 <Typography sx={{ fontWeight: 700, color: tokens.brick }}>Critical: {row.summary}</Typography>
                 <Typography variant="body2">
-                  <Link component={RouterLink} to={noticePath(row)} sx={{ fontWeight: 600 }}>{row.patient.name}</Link>
+                  {row.canOpen ? <Link component={RouterLink} to={noticePath(row)} sx={{ fontWeight: 600 }}>{row.patient.name}</Link> : <strong>{row.patient.name}</strong>}
                   {row.bed ? `, ${row.bed.wardName}, bed ${row.bed.bedName}` : row.patient.phone && <>, <Link href={`tel:${row.patient.phone}`}>{row.patient.phone}</Link></>}
                   {`, ${formatMoment(row.createdAt)}`}
                   {row.doctor && `, ordered by ${row.doctor.name}`}

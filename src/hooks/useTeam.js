@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { addCall, changeTask, countUnread, listAudit, listCalls, listNotices, listPatientTasks, listReminders, listTaskPeople, listTasks, readNotices } from '../api/team.js'
 import { DONE_FIELDS, NOT_DONE_FIELDS, passFields, taskFields, toReceiver } from '../constants/team.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { newRequestKey } from '../helper/billMath.js'
 import { useAuth } from './useAuth.js'
 import { useFormDialog } from './useFormDialog.js'
 import { useMutationOnce } from './useMutationOnce.js'
@@ -38,7 +39,7 @@ export function useTaskForms(patient) {
   const { open, ...dialogs } = useFormDialog({ change })
 
   const give = () => {
-    const requestKey = crypto.randomUUID()
+    const requestKey = newRequestKey()
     open('change', {
       title: patient ? `New task about ${patient.name}` : 'New task',
       fields: taskFields(people ?? [], user.id),

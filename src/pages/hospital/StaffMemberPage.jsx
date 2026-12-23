@@ -12,6 +12,7 @@ import RecordHeader from '../../components/common/RecordHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import LeaveBalances from '../../components/hr/LeaveBalances.jsx'
 import SalaryDialog from '../../components/hr/SalaryDialog.jsx'
+import ShareTermsPanel from '../../components/hr/ShareTermsPanel.jsx'
 import SignInPanel from '../../components/hr/SignInPanel.jsx'
 import StaffPapersPanel from '../../components/hr/StaffPapersPanel.jsx'
 import WorkDaysPanel from '../../components/hr/WorkDaysPanel.jsx'
@@ -19,8 +20,9 @@ import { STAFF_STATUS } from '../../constants/booking.js'
 import { ALLOWANCE_FIELDS, EMPLOYMENT_KINDS, jobFields, PAY_LINE_KINDS, PER_BASIS } from '../../constants/hr.js'
 import { ROLE_LABELS } from '../../constants/roles.js'
 import { doctorPath } from '../../constants/routes.js'
+import { canHaveShare } from '../../constants/share.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
-import { useAddSalary, useAddStaffPaper, usePerson, useRemoveStaffPaper, useSaveAllowance, useSaveJob } from '../../hooks/useHr.js'
+import { useAddSalary, useAddStaffPaper, usePerson, useRemoveStaffPaper, useSaveAllowance, useSaveJob, useSetShareTerms } from '../../hooks/useHr.js'
 import { useDepartments, useDropStaffTwoStep, useSignStaffOut } from '../../hooks/useStaff.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
@@ -45,13 +47,13 @@ function StaffMemberPage() {
   const { data: person, isPending, error } = usePerson(staffId)
   const { data: departments } = useDepartments()
   const salary = useAddSalary()
-  const dialogs = useFormDialog({ job: useSaveJob(), allowance: useSaveAllowance(), addPaper: useAddStaffPaper(), removePaper: useRemoveStaffPaper(), signOut: useSignStaffOut(), twoStep: useDropStaffTwoStep() })
+  const dialogs = useFormDialog({ job: useSaveJob(), allowance: useSaveAllowance(), shareTerms: useSetShareTerms(), addPaper: useAddStaffPaper(), removePaper: useRemoveStaffPaper(), signOut: useSignStaffOut(), twoStep: useDropStaffTwoStep() })
   const [settingSalary, setSettingSalary] = useState(false)
 
   if (isPending) return <PageLoader />
   if (error) return <Alert severity="error">{error.message}</Alert>
 
-  const { id, employment: job, salaries, leave } = person
+  const { id, employment: job, salaries, shareTerms, leave } = person
   const today = hospitalDay()
   const current = salaries.find((item) => item.effectiveFrom <= today)
 
@@ -63,6 +65,10 @@ function StaffMemberPage() {
       toPayload: ({ departmentId, ...values }) => ({ ...values, id, departmentId: Number(departmentId) || null }),
       submitLabel: 'Save job',
     })
+
+  let noSalary = 'Not set yet. Without a salary there is no payslip.'
+  if (!job) noSalary = 'Write down the job first.'
+  else if (shareTerms.length > 0) noSalary = 'None. Their payslip has only the share of fees.'
 
   return (
     <>
@@ -94,9 +100,10 @@ function StaffMemberPage() {
                 )
               }
             >
-              {salaries.length === 0 && <Typography color="textSecondary">{job ? 'Not set yet. Without a salary there is no payslip.' : 'Write down the job first.'}</Typography>}
+              {salaries.length === 0 && <Typography color="textSecondary">{noSalary}</Typography>}
               {salaries.map((item) => <Salary key={item.id} salary={item} isCurrent={item === current} />)}
             </Panel>
+            {(canHaveShare(person.role) || shareTerms.length > 0) && <ShareTermsPanel person={person} open={dialogs.open} />}
             <Panel title="Leave this year">
               <LeaveBalances
                 balances={leave}

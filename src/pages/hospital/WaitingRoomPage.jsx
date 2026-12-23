@@ -14,6 +14,7 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import Panel from '../../components/common/Panel.jsx'
 import { ROOM_FIELD } from '../../constants/booking.js'
 import { boardPath, doctorPath } from '../../constants/routes.js'
+import { copyText } from '../../helper/copyText.js'
 import { useUpdateDoctor } from '../../hooks/useDoctors.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useTurnOffBoard, useTurnOnBoard, useWaitingRoom } from '../../hooks/useQueue.js'
@@ -77,7 +78,7 @@ function WaitingRoomPage() {
                   <Button variant="contained" startIcon={<OpenInNewOutlined />} href={address} target="_blank" rel="noopener">
                     Open screen
                   </Button>
-                  <Button variant="outlined" color="inherit" onClick={() => navigator.clipboard.writeText(address).then(() => setCopied(true))}>
+                  <Button variant="outlined" color="inherit" onClick={() => copyText(address).then(setCopied)}>
                     {copied ? 'Copied' : 'Copy address'}
                   </Button>
                 </Box>

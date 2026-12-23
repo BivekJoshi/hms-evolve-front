@@ -38,7 +38,7 @@ export const useReferrals = (params) =>
 export const useColleagues = (enabled) => useQuery({ queryKey: QUERY_KEYS.colleagues, queryFn: listColleagues, enabled })
 
 /** What a change here can alter elsewhere: a death cancels bookings, a referral moves between lists. */
-const TOUCHED = [['records', 'list'], ['referrals'], ['patients'], ['appointments'], ['admissions'], ['visit'], ['ward-board']]
+const TOUCHED = [['records', 'list'], ['referrals'], ['patients'], ['appointments'], ['admissions'], ['visit'], ['ward-board'], ['maternity']]
 
 /** The answer is the record as it now is, or none if the change closed it to this person, such as a referral they declined. */
 function useChange(mutationFn) {
@@ -68,7 +68,7 @@ function useForms(patientId, mutation) {
 export const useRecordForms = (patientId) => useForms(patientId, useChange(changeRecord))
 
 /** Where else the contents of a section are shown: a visit, a ward, the pharmacy, the lab. */
-const SHOWN_IN = [['visit'], ['ward-chart'], ['ward-board'], ['admissions'], ['prescriptions'], ['lab-orders'], ['imaging-orders'], ['billing-options']]
+const SHOWN_IN = [['visit'], ['ward-chart'], ['ward-board'], ['admissions'], ['prescriptions'], ['lab-orders'], ['imaging-orders'], ['billing-options'], ['maternity'], ['certificates'], ['records', 'list'], ['meals']]
 
 /** A change inside one section. The answer is that section; the record is read again, as readings due and the like follow. */
 function useSectionChange(patientId, section, mutationFn) {
@@ -89,6 +89,8 @@ function useSectionChange(patientId, section, mutationFn) {
 
 /** The short forms of one section, such as "readings". */
 export const useSectionForms = (patientId, section) => useForms(patientId, useSectionChange(patientId, section, changeRecord))
+/** The change alone, for a dialog that is more than a short form. */
+export const useChangeSection = (patientId, section) => useSectionChange(patientId, section, changeRecord)
 
 const ORDERS = Object.fromEntries(['lab-orders', 'imaging-orders'].map((part) => [part, { add: addOrder(part), cancel: cancelOrder(part) }]))
 

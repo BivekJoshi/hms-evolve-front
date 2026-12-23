@@ -7,7 +7,7 @@ import { useAppointments } from '../../hooks/useAppointments.js'
 import { formatDay, formatTime, hospitalDay, moveDay } from '../../utils/hospitalTime.js'
 
 const describe = ({ status, tokenNo, startsAt, doctor }) =>
-  status === 'CHECKED_IN' ? `waiting for ${doctor.name} now, token ${tokenNo}` : `${formatDay(startsAt)}, ${formatTime(startsAt)}, ${doctor.name}`
+  status === 'CHECKED_IN' ? `waiting for ${doctor.name} now${tokenNo ? `, token ${tokenNo}` : ''}` : `${formatDay(startsAt)}, ${formatTime(startsAt)}, ${doctor.name}`
 
 /** The visits a patient has already, before another one is booked: waiting today, or booked in the next three months. */
 function KnownVisits({ patientId }) {

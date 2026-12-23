@@ -3,6 +3,7 @@ import { ROUTES } from '../../constants/routes.js'
 import { useAdmissions } from '../../hooks/useAdmissions.js'
 import { useWaitingPatients } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
+import { useEmergencyAtStart } from '../../hooks/useEmergency.js'
 import { useImagingOrders } from '../../hooks/useImaging.js'
 import { useLabOrders } from '../../hooks/useLab.js'
 import { usePrescriptions } from '../../hooks/usePharmacy.js'
@@ -12,6 +13,19 @@ import { hospitalDay } from '../../utils/hospitalTime.js'
 
 /** How many there are of one status: undefined while loading, a dash if it could not be read. */
 const countOf = ({ data, error }, status) => (error ? '—' : data && (data.counts[status] ?? 0))
+
+/** Only while there is somebody: not every hospital has an emergency department. */
+function EmergencyFigure() {
+  const { data: board } = useEmergencyAtStart()
+  if (!board || board.visits.length + board.coming.length + board.waitingForBed.length === 0) return null
+  const alone = board.visits.filter((visit) => !visit.doctor).length
+  const note = [
+    alone > 0 && `${alone} without a doctor`,
+    board.coming.length > 0 && `${board.coming.length} on the way`,
+    board.waitingForBed.length > 0 && `${board.waitingForBed.length} waiting for a bed`,
+  ].filter(Boolean)
+  return <Figure label="In emergency" value={board.visits.length} note={note.join(', ') || 'Each with a doctor'} to={ROUTES.EMERGENCY} />
+}
 
 function AppointmentFigures() {
   const query = useWaitingPatients()
@@ -78,6 +92,7 @@ function TodayFigures() {
   const { can } = useAuth()
   return (
     <Figures>
+      {can('emergency:view') && <EmergencyFigure />}
       {can('appointment:view') && <AppointmentFigures />}
       {can('pharmacy:dispense') && <PrescriptionFigure />}
       {can('admission:view') && <AdmissionFigure seesRequests={can('admission:manage')} />}

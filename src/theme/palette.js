@@ -64,6 +64,27 @@ const DARK = {
   onLake: '#06202F',
 }
 
+// Our own front page, whatever look the rest has: a dark, quiet studio with one warm lamp.
+const STUDIO = {
+  ...DARK,
+  linen: '#0B0C10',
+  surface: '#14161C',
+  wash: '#1A1D24',
+  ink: '#F3F0EB',
+  slate: '#A4A7B0',
+  line: '#24272F',
+  lineSoft: '#1C1F26',
+  lineStrong: '#454954',
+  night: '#0B0C10',
+  mist: '#1E2129',
+  fog: '#7C808B',
+  amber: '#F2A65A',
+  onAmber: '#1D1206',
+  amberInk: '#F7C492',
+  amberTint: '#2A2018',
+}
+const STUDIO_COLOR = '#F2A65A'
+
 // Colours by how light they look to the eye (OKLCH: lightness, strength, hue), so that the
 // same step works for a yellow and for a blue. The numbers are Björn Ottosson's, as in CSS.
 
@@ -187,3 +208,10 @@ export const lookStyles = (colors, isDark) => ({
   ...asVariables(colorsOf(colors)),
   ...(isDark && { '@media screen': asVariables(colorsOf(colors, true)) }),
 })
+
+/** The same for our front page. Its one colour is the lamp's, and words on it are dark. */
+export const studioStyles = {
+  colorScheme: 'dark',
+  ...asVariables(colorsOf()),
+  '@media screen': asVariables({ ...brand(STUDIO_COLOR, STUDIO_COLOR, true), ...STUDIO }),
+}

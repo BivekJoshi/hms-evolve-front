@@ -13,6 +13,10 @@ function NewOrder({ onClose }) {
   const navigate = useNavigate()
   const create = useCreateImagingOrder()
   const [patient, setPatient] = useState(null)
+  const choosePatient = (next) => {
+    create.reset() // what was said about the last one
+    setPatient(next)
+  }
 
   return (
     <OrderImagingDialog
@@ -24,7 +28,7 @@ function NewOrder({ onClose }) {
       onClose={onClose}
       onSaved={({ order }) => navigate(imagingOrderPath(order.id))}
     >
-      <PatientPicker value={patient} onChange={setPatient} />
+      <PatientPicker value={patient} onChange={choosePatient} />
     </OrderImagingDialog>
   )
 }

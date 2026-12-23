@@ -8,6 +8,7 @@ import {
   listBills,
   listServices,
   listTaxRules,
+  nameLineDoctor,
   refundBill,
   updateService,
   updateTaxRule,
@@ -42,14 +43,21 @@ export function useCreateBill() {
   const queryClient = useQueryClient()
   return useMutationOnce({
     mutationFn: createBill,
-    onSuccess: ({ bill }) => {
+    onSuccess: ({ bill }, { fullFee }) => {
       queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
       queryClient.invalidateQueries({ queryKey: ['bills', 'list'] })
       if (bill.fromDeposit) queryClient.invalidateQueries({ queryKey: ['deposits'] })
-      if (bill.lines.some((line) => line.kind === 'CONSULTATION')) {
+      const fee = bill.lines.find((line) => line.kind === 'CONSULTATION')
+      if (fee) {
         queryClient.setQueryData(
           QUERY_KEYS.appointment(bill.appointmentId),
-          (current) => current && { ...current, paymentDue: false, paidBill: { id: bill.id, billNo: bill.billNo, total: bill.total } },
+          (current) => current && {
+            ...current,
+            consultationFee: fee.unitPrice,
+            followUp: fullFee ? null : current.followUp && { ...current.followUp, fullFee: null },
+            paymentDue: false,
+            paidBill: { id: bill.id, billNo: bill.billNo, total: bill.total },
+          },
         )
         queryClient.invalidateQueries({ queryKey: ['appointments', 'list'] })
       }
@@ -70,7 +78,19 @@ export function useRefundBill() {
       queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
       queryClient.invalidateQueries({ queryKey: ['bills', 'list'] })
       // What it paid for is unpaid again, and a deposit may have its money back.
-      for (const key of ['appointments', 'lab-orders', 'admissions', 'deposits']) queryClient.invalidateQueries({ queryKey: [key] })
+      for (const key of ['appointments', 'lab-orders', 'imaging-orders', 'admissions', 'deposits']) queryClient.invalidateQueries({ queryKey: [key] })
+    },
+  })
+}
+
+/** Say or correct which doctor carried a service on a bill out. */
+export function useNameLineDoctor() {
+  const queryClient = useQueryClient()
+  return useMutationOnce({
+    mutationFn: nameLineDoctor,
+    onSuccess: ({ bill }) => {
+      queryClient.setQueryData(QUERY_KEYS.bill(bill.id), bill)
+      if (bill.admissionId) queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admission(bill.admissionId) })
     },
   })
 }

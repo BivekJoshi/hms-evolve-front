@@ -15,7 +15,7 @@ import { BOOK_VIEWS } from '../../constants/accounts.js'
 import { newEntryPath } from '../../constants/routes.js'
 import { useAccounts } from '../../hooks/useAccounts.js'
 import { useEntryForms } from '../../hooks/useEntryForms.js'
-import { hospitalDay, monthOf } from '../../utils/hospitalTime.js'
+import { hospitalDay, ownMonthOf } from '../../utils/hospitalTime.js'
 
 const VIEWS = { overview: BooksOverview, journal: Journal, statements: Statements, chart: AccountChart, cash: CashCounts, closing: Closings }
 
@@ -27,7 +27,7 @@ function AccountsPage() {
   const today = hospitalDay()
   const { view: asked, ...rest } = Object.fromEntries(searchParams)
   const view = Object.hasOwn(BOOK_VIEWS, asked ?? '') ? asked : 'overview'
-  const params = { from: monthOf(today).from, to: today, ...rest }
+  const params = { from: ownMonthOf(today).from, to: today, ...rest }
   const View = VIEWS[view]
 
   const show = (next) => setSearchParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)), { replace: true })

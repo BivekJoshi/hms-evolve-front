@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { tokens } from '../../theme/tokens.js'
-import { formatPastDay, formatPastMoment } from '../../utils/hospitalTime.js'
+import { formatPastDay, formatPastMoment, hospitalDay } from '../../utils/hospitalTime.js'
 
 const HEIGHT = 216
 const SIDE = 3 // percent left free on both sides
@@ -48,6 +48,7 @@ function TrendChart({ label, unit, names, points, normal }) {
   const lines = names.map((name, i) => ({ name, dots: placed.filter((point) => Number.isFinite(point.values[i])).map((point) => ({ id: point.id, x: point.x, y: heightOf(point.values[i]), value: point.values[i], isOff: point.isOff })) }))
   const ends = placeNames(lines.filter((line) => line.dots.length).map(({ name, dots }) => ({ name, y: dots.at(-1).y, value: dots.at(-1).value })))
   const reading = active === null ? null : placed[Math.min(active, placed.length - 1)]
+  const sayEnd = length && hospitalDay(points[0].at) === hospitalDay(points.at(-1).at) ? formatPastMoment : formatPastDay
 
   const follow = (event) => {
     const box = event.currentTarget.getBoundingClientRect()
@@ -143,8 +144,8 @@ function TrendChart({ label, unit, names, points, normal }) {
       </Box>
 
       <Box sx={{ gridColumn: 2, display: 'flex', justifyContent: length ? 'space-between' : 'center', mt: 1, fontSize: '0.75rem', color: 'text.secondary' }}>
-        <span>{length && formatPastDay(points[0].at) === formatPastDay(points.at(-1).at) ? formatPastMoment(points[0].at) : formatPastDay(points[0].at)}</span>
-        {length > 0 && <span>{formatPastDay(points[0].at) === formatPastDay(points.at(-1).at) ? formatPastMoment(points.at(-1).at) : formatPastDay(points.at(-1).at)}</span>}
+        <span>{sayEnd(points[0].at)}</span>
+        {length > 0 && <span>{sayEnd(points.at(-1).at)}</span>}
       </Box>
       {limits.length > 0 && (
         <Typography variant="body2" color="textSecondary" sx={{ gridColumn: 2, mt: 0.5 }}>

@@ -15,19 +15,22 @@ export function formatBytes(bytes) {
 const moneyFormats = new Map()
 
 /** "NPR 1,50,000", or "NPR 1,500.50" when there are paisa. */
-export function formatMoney(amount, currency = 'NPR') {
+export function formatMoney(amount, currency = 'NPR', mostDecimals = 2) {
   if (amount === null || amount === undefined || amount === '' || !Number.isFinite(Number(amount))) return '—'
   const value = Number(amount)
   const decimals = Number.isInteger(value) ? 0 : 2
-  const key = `${currency}:${decimals}`
+  const key = `${currency}:${decimals}:${mostDecimals}`
   if (!moneyFormats.has(key)) {
     moneyFormats.set(
       key,
-      new Intl.NumberFormat('en-IN', { style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: decimals, maximumFractionDigits: 2 }),
+      new Intl.NumberFormat('en-IN', { style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: decimals, maximumFractionDigits: mostDecimals }),
     )
   }
   return moneyFormats.get(key).format(value)
 }
+
+/** What one was bought for, which may be finer than a paisa: "NPR 1.2345". */
+export const formatUnitCost = (cost) => formatMoney(cost, 'NPR', 4)
 
 /** An amount that may be below nothing: "− NPR 1,500". */
 export const signedMoney = (amount) => `${amount < 0 ? '− ' : ''}${formatMoney(Math.abs(amount))}`

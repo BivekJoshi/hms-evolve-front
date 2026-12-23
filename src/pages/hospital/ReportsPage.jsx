@@ -9,6 +9,7 @@ import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import BedReport from '../../components/report/BedReport.jsx'
 import DepositReport from '../../components/report/DepositReport.jsx'
+import EmergencyReport from '../../components/report/EmergencyReport.jsx'
 import IncomeReport from '../../components/report/IncomeReport.jsx'
 import MedicineReport from '../../components/report/MedicineReport.jsx'
 import PeriodPicker from '../../components/report/PeriodPicker.jsx'
@@ -18,9 +19,9 @@ import { LIMIT_FIELDS, REPORTS } from '../../constants/reports.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useLimits, useReport, useSaveLimits } from '../../hooks/useReport.js'
-import { hospitalDay, monthOf } from '../../utils/hospitalTime.js'
+import { hospitalDay, ownMonthOf } from '../../utils/hospitalTime.js'
 
-const VIEWS = { income: IncomeReport, deposits: DepositReport, beds: BedReport, medicines: MedicineReport, theatre: TheatreReport, waiting: WaitingReport }
+const VIEWS = { income: IncomeReport, deposits: DepositReport, beds: BedReport, medicines: MedicineReport, theatre: TheatreReport, waiting: WaitingReport, emergency: EmergencyReport }
 
 /** One report, read only when it is opened. */
 function Report({ name, params, onPageChange }) {
@@ -63,7 +64,7 @@ function ReportsPage() {
   const today = hospitalDay()
   const asked = searchParams.get('report')
   const name = Object.hasOwn(REPORTS, asked ?? '') ? asked : 'income'
-  const from = searchParams.get('from') ?? monthOf(today).from
+  const from = searchParams.get('from') ?? ownMonthOf(today).from
   const to = searchParams.get('to') ?? today
   const page = Number(searchParams.get('page')) || 1
   const change = (next) => setSearchParams({ report: name, from, to, ...next }, { replace: true })

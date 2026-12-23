@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
+import { Link as RouterLink } from 'react-router'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -17,12 +18,15 @@ import NotesPanel from '../../components/hr/NotesPanel.jsx'
 import PayslipSheet from '../../components/hr/PayslipSheet.jsx'
 import ReportDialog from '../../components/hr/ReportDialog.jsx'
 import WorkDaysPanel from '../../components/hr/WorkDaysPanel.jsx'
+import MySharePanel from '../../components/share/MySharePanel.jsx'
 import { leaveFields, leavePayload, LEAVE_STATUS, sayDays, sayTimes } from '../../constants/hr.js'
+import { mySharePath } from '../../constants/routes.js'
+import { newRequestKey } from '../../helper/billMath.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { useAddNote, useAskLeave, useCancelMyLeave, useDeleteNote, useMyClock, useMyWork, useSaveNote } from '../../hooks/useHr.js'
 import { tokens } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
-import { formatDay, formatMoment, formatPeriod, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
+import { formatDay, formatMoment, formatPeriod, formatTime, hospitalDay, sayThisMonth } from '../../utils/hospitalTime.js'
 
 const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', py: 1.25, borderTop: `1px solid ${tokens.line}` }
 
@@ -43,13 +47,14 @@ function MyWorkPage() {
   const { hereSince, breakSince } = now
   const types = balances.filter((balance) => balance.isActive)
   const firstTypeId = types[0]?.leaveTypeId
+  const thisMonth = sayThisMonth(hospitalDay())
 
   let title = 'Are you at work?'
   if (breakSince) title = 'You are on a break'
   else if (hereSince) title = 'You are here'
 
   const askLeave = () => {
-    const requestKey = crypto.randomUUID()
+    const requestKey = newRequestKey()
     dialogs.open('leave', {
       title: 'Ask for leave',
       fields: leaveFields(types),
@@ -91,6 +96,7 @@ function MyWorkPage() {
                   </Box>
                 ))}
               </Panel>
+              <MySharePanel />
               <Panel title="Payslips">
                 {payslips.length === 0 && <Typography color="textSecondary">None yet.</Typography>}
                 {payslips.map((slip) => (
@@ -101,6 +107,7 @@ function MyWorkPage() {
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Typography sx={{ fontWeight: 700 }}>{formatMoney(slip.net)}</Typography>
+                      {slip.lines.some((line) => line.isShare) && <Button size="small" component={RouterLink} to={mySharePath({ payrollId: slip.runId })}>Share</Button>}
                       <Button size="small" startIcon={<PrintOutlined />} onClick={() => print(slip)}>Print</Button>
                     </Box>
                   </Box>
@@ -115,10 +122,10 @@ function MyWorkPage() {
               {!hereSince && <Typography>Press the button when you arrive, and again when you leave. Until you are here, you can look at everything but not change it.</Typography>}
               {hereSince && <Typography>At work since {formatMoment(hereSince)}.{breakSince && ` On a break since ${formatMoment(breakSince)}: until it ends, you can look at everything but not change it.`}</Typography>}
               {(hereSince || now.workedMinutes > 0) && <Typography sx={{ fontWeight: 600 }}>Worked {sayTimes(now)}</Typography>}
-              {month.daysWorked > 0 && <Typography color="textSecondary">This month: {sayDays(month.daysWorked)}, {month.hoursWorked} hours without breaks.</Typography>}
+              {month.daysWorked > 0 && <Typography color="textSecondary">{thisMonth[0].toUpperCase() + thisMonth.slice(1)}: {sayDays(month.daysWorked)}, {month.hoursWorked} hours without breaks.</Typography>}
             </Box>
             {month.openEntries > (hereSince ? 1 : 0) && (
-              <Alert severity="warning" sx={{ mb: 2 }}>Once this month you did not press the button when you left. Those hours are not counted. Ask an admin to correct it.</Alert>
+              <Alert severity="warning" sx={{ mb: 2 }}>Once {thisMonth} you did not press the button when you left. Those hours are not counted. Ask an admin to correct it.</Alert>
             )}
             <ClockButtons clock={now} />
           </Panel>

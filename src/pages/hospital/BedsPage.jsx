@@ -13,7 +13,7 @@ import PageLoader from '../../components/common/PageLoader.jsx'
 import Panel from '../../components/common/Panel.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { ADD_BEDS_FIELDS, BED_COUNT_FIELD, BED_FIELDS, BED_LOOK, lookOf, WARD_FIELDS } from '../../constants/admission.js'
-import { admissionPath } from '../../constants/routes.js'
+import { admissionPath, ROUTES } from '../../constants/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useAddBeds, useCreateWard, useUpdateBed, useUpdateWard, useWards } from '../../hooks/useWards.js'
 import { tokens, tones } from '../../theme/tokens.js'
@@ -21,7 +21,7 @@ import { formatMoney } from '../../utils/format.js'
 import { formatShortDay } from '../../utils/hospitalTime.js'
 
 /** Paper colour of a bed's card; its edge is the colour it has on the dashboard's board. */
-const CARD_TINT = { taken: tokens.surface, ready: tones.warning.tint, free: tones.success.tint, off: tokens.wash }
+const CARD_TINT = { taken: tokens.surface, ready: tones.warning.tint, free: tones.success.tint, dirty: tones.warning.tint, cleaning: tones.info.tint, off: tokens.wash }
 
 function Bed({ bed, ward, onEdit }) {
   const { patient } = bed
@@ -60,6 +60,8 @@ function Bed({ bed, ward, onEdit }) {
         <Link component={RouterLink} to={admissionPath(patient.admissionId)} color="textPrimary" underline="hover" sx={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, lineHeight: 1.35, overflowWrap: 'anywhere' }}>
           {patient.name}
         </Link>
+      ) : bed.cleaning !== 'READY' && look !== 'off' ? (
+        <Link component={RouterLink} to={ROUTES.CLEANING} underline="hover" sx={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, lineHeight: 1.35, color: text }}>{label}</Link>
       ) : (
         <Typography sx={{ fontSize: '0.875rem', fontWeight: 600, lineHeight: 1.35, color: text }}>{label}</Typography>
       )}
@@ -112,11 +114,13 @@ function BedsPage() {
       <Box sx={{ display: 'grid', gap: 2.5 }}>
         {wards.map((item) => {
           const inUse = item.beds.filter((entry) => entry.isActive && item.isActive)
+          const free = inUse.filter((entry) => !entry.patient)
+          const toClean = free.filter((entry) => entry.cleaning !== 'READY').length
           return (
             <Panel
               key={item.id}
               title={item.isActive ? item.name : `${item.name} (turned off)`}
-              note={`${inUse.filter((entry) => !entry.patient).length} of ${inUse.length} free · ${formatMoney(item.dailyPrice)} a day`}
+              note={`${free.length} of ${inUse.length} free${toClean ? `, ${toClean} not clean yet` : ''} · ${formatMoney(item.dailyPrice)} a day`}
               action={
                 canSetUp && (
                   <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', justifyContent: 'flex-end', mr: -1.5 }}>

@@ -1,6 +1,14 @@
+import AirportShuttleOutlined from '@mui/icons-material/AirportShuttleOutlined'
+import EmergencyOutlined from '@mui/icons-material/EmergencyOutlined'
 import AddOutlined from '@mui/icons-material/AddOutlined'
+import BloodtypeOutlined from '@mui/icons-material/BloodtypeOutlined'
+import FeedbackOutlined from '@mui/icons-material/FeedbackOutlined'
+import ReportProblemOutlined from '@mui/icons-material/ReportProblemOutlined'
 import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined'
+import ApprovalOutlined from '@mui/icons-material/ApprovalOutlined'
+import PregnantWomanOutlined from '@mui/icons-material/PregnantWomanOutlined'
 import ApartmentOutlined from '@mui/icons-material/ApartmentOutlined'
+import ChecklistOutlined from '@mui/icons-material/ChecklistOutlined'
 import BadgeOutlined from '@mui/icons-material/BadgeOutlined'
 import CardMembershipOutlined from '@mui/icons-material/CardMembershipOutlined'
 import CategoryOutlined from '@mui/icons-material/CategoryOutlined'
@@ -21,6 +29,7 @@ import ManageAccountsOutlined from '@mui/icons-material/ManageAccountsOutlined'
 import HandymanOutlined from '@mui/icons-material/HandymanOutlined'
 import FeedOutlined from '@mui/icons-material/FeedOutlined'
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined'
+import UploadFileOutlined from '@mui/icons-material/UploadFileOutlined'
 import OutboxOutlined from '@mui/icons-material/OutboxOutlined'
 import BiotechOutlined from '@mui/icons-material/BiotechOutlined'
 import ScienceOutlined from '@mui/icons-material/ScienceOutlined'
@@ -42,6 +51,7 @@ import WorkHistoryOutlined from '@mui/icons-material/WorkHistoryOutlined'
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined'
 import PunchClockOutlined from '@mui/icons-material/PunchClockOutlined'
 import BeachAccessOutlined from '@mui/icons-material/BeachAccessOutlined'
+import PercentOutlined from '@mui/icons-material/PercentOutlined'
 import PaymentsOutlined from '@mui/icons-material/PaymentsOutlined'
 import ContentCutOutlined from '@mui/icons-material/ContentCutOutlined'
 import DoorSlidingOutlined from '@mui/icons-material/DoorSlidingOutlined'
@@ -50,6 +60,7 @@ import ForwardToInboxOutlined from '@mui/icons-material/ForwardToInboxOutlined'
 import HealthAndSafetyOutlined from '@mui/icons-material/HealthAndSafetyOutlined'
 import HomeOutlined from '@mui/icons-material/HomeOutlined'
 import AccountBalanceOutlined from '@mui/icons-material/AccountBalanceOutlined'
+import SummarizeOutlined from '@mui/icons-material/SummarizeOutlined'
 import AssessmentOutlined from '@mui/icons-material/AssessmentOutlined'
 import SavingsOutlined from '@mui/icons-material/SavingsOutlined'
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined'
@@ -65,10 +76,18 @@ import ArticleOutlined from '@mui/icons-material/ArticleOutlined'
 import NewspaperOutlined from '@mui/icons-material/NewspaperOutlined'
 import PhotoLibraryOutlined from '@mui/icons-material/PhotoLibraryOutlined'
 import LinkOutlined from '@mui/icons-material/LinkOutlined'
+import CleaningServicesOutlined from '@mui/icons-material/CleaningServicesOutlined'
+import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined'
+import RestaurantOutlined from '@mui/icons-material/RestaurantOutlined'
+import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined'
+import ShoppingBasketOutlined from '@mui/icons-material/ShoppingBasketOutlined'
 import { HOSPITAL_ROLES, PLATFORM_ROLES } from './roles.js'
 import { newEntryPath, ROUTES } from './routes.js'
 
 // Section links point at the landing page, so they work from any route.
+/** The bar over our public pages, in pixels: what stands still under it starts there. */
+export const NAV_HEIGHT = 64
+
 export const NAV_LINKS = [
   { label: 'Modules', to: '/#modules' },
   { label: 'How it works', to: '/#journey' },
@@ -133,6 +152,8 @@ export const APP_NAV = [
     roles: HOSPITAL_ROLES,
     items: [
       hospitalItem('Appointments', ROUTES.APPOINTMENTS, EventAvailableOutlined, 'appointment:view'),
+      hospitalItem('Emergency', ROUTES.EMERGENCY, EmergencyOutlined, 'emergency:view'),
+      hospitalItem('Ambulances', ROUTES.AMBULANCES, AirportShuttleOutlined, 'ambulance:view'),
       hospitalItem('Patient check-in', ROUTES.CHECK_IN, QrCodeScannerOutlined, 'appointment:check-in'),
       hospitalItem('Calls to make', ROUTES.REMINDERS, PhoneForwardedOutlined, 'appointment:book'),
       hospitalItem('Patients', ROUTES.PATIENTS, PersonalInjuryOutlined, 'record:view'),
@@ -142,6 +163,8 @@ export const APP_NAV = [
       hospitalItem('Admissions', ROUTES.ADMISSIONS, KingBedOutlined, 'admission:view'),
       hospitalItem('Ward board', ROUTES.WARD_BOARD, AssignmentIndOutlined, 'vitals:record'),
       hospitalItem('Operating theatre', ROUTES.THEATRE, ContentCutOutlined, 'surgery:view'),
+      hospitalItem('Pregnancies', ROUTES.MATERNITY, PregnantWomanOutlined, 'vitals:record'),
+      hospitalItem('Certificates', ROUTES.CERTIFICATES, ApprovalOutlined, 'record:view'),
       hospitalItem('Beds', ROUTES.BEDS, MeetingRoomOutlined, 'admission:manage'),
     ],
   },
@@ -161,6 +184,17 @@ export const APP_NAV = [
   },
   {
     group: 'home',
+    label: 'Store and services',
+    roles: HOSPITAL_ROLES,
+    items: [
+      hospitalItem('General store', ROUTES.STORE, Inventory2Outlined, 'store:view', { end: true }),
+      hospitalItem('Store requests', ROUTES.STORE_REQUESTS, ShoppingBasketOutlined, 'store:ask'),
+      hospitalItem('Cleaning', ROUTES.CLEANING, CleaningServicesOutlined, 'cleaning:ask'),
+      hospitalItem('Meals', ROUTES.MEALS, RestaurantOutlined, 'meal:serve'),
+    ],
+  },
+  {
+    group: 'home',
     label: 'Tests',
     roles: HOSPITAL_ROLES,
     items: [
@@ -169,6 +203,8 @@ export const APP_NAV = [
       hospitalItem('Sent to other labs', ROUTES.SEND_OUTS, OutboxOutlined, 'lab:work'),
       hospitalItem('Quality control', ROUTES.CONTROLS, BalanceOutlined, 'lab:tests'),
       hospitalItem('Radiology', ROUTES.IMAGING, MonitorHeartOutlined, 'imaging:view', { end: true }),
+      hospitalItem('Packages sold', ROUTES.PACKAGE_SALES, ChecklistOutlined, 'package:view'),
+      hospitalItem('Blood bank', ROUTES.BLOOD, BloodtypeOutlined, 'blood:view', { end: true }),
     ],
   },
   {
@@ -179,6 +215,7 @@ export const APP_NAV = [
       hospitalItem('Bills', ROUTES.BILLS, ReceiptLongOutlined, 'bill:view'),
       hospitalItem('Deposits', ROUTES.DEPOSITS, SavingsOutlined, 'deposit:view'),
       hospitalItem('Reports', ROUTES.REPORTS, AssessmentOutlined, 'report:view'),
+      hospitalItem('Monthly figures', ROUTES.MONTHLY_FIGURES, SummarizeOutlined, 'figures:view'),
       hospitalItem('Accounts', ROUTES.ACCOUNTS, AccountBalanceOutlined, 'accounts:manage'),
     ],
   },
@@ -191,12 +228,17 @@ export const APP_NAV = [
       hospitalItem('Departments', ROUTES.DEPARTMENTS, ApartmentOutlined, 'department:manage'),
       hospitalItem('Waiting room', ROUTES.WAITING_ROOM, TvOutlined, 'doctor:manage'),
       hospitalItem('Operating rooms', ROUTES.OPERATING_ROOMS, DoorSlidingOutlined, 'theatre:setup'),
+      hospitalItem('Emergency', ROUTES.EMERGENCY_SETUP, EmergencyOutlined, 'emergency:setup'),
       hospitalItem('Prices and tax', ROUTES.BILLING_SETUP, PriceChangeOutlined, 'billing:setup'),
+      hospitalItem('Check-up packages', ROUTES.PACKAGES, ChecklistOutlined, 'billing:setup', { end: true }),
       hospitalItem('Insurers', ROUTES.INSURERS, HealthAndSafetyOutlined, 'insurer:manage'),
       hospitalItem('Lab tests', ROUTES.LAB_TESTS, BiotechOutlined, 'lab:tests'),
       hospitalItem('X-rays and scans', ROUTES.IMAGING_STUDIES, ImageSearchOutlined, 'imaging:studies'),
+      hospitalItem('Blood bank settings', ROUTES.BLOOD_SETUP, BloodtypeOutlined, 'blood:setup'),
+      hospitalItem('Meal times', ROUTES.MEAL_TIMES, ScheduleOutlined, 'meal:setup'),
       hospitalItem('Medicine safety', ROUTES.MEDICINE_SAFETY, GppMaybeOutlined, 'medicine:manage'),
       hospitalItem('Letterhead', ROUTES.LETTERHEAD, FeedOutlined, 'letterhead:manage'),
+      hospitalItem('Bring in lists', ROUTES.LISTS, UploadFileOutlined, 'list:transfer'),
       // Until the hospital is verified everyone is sent here; afterwards only the admin has a use for it.
       { label: 'Verification', to: ROUTES.KYB, icon: VerifiedUserOutlined, permissionOnceActive: 'kyb:manage' },
     ],
@@ -213,6 +255,9 @@ export const APP_NAV = [
       hospitalItem('Work day reports', ROUTES.WORK_REPORTS, EditNoteOutlined, 'hr:manage'),
       hospitalItem('Leave', ROUTES.LEAVE, BeachAccessOutlined, 'hr:manage'),
       hospitalItem('Payroll', ROUTES.PAYROLLS, PaymentsOutlined, 'payroll:manage'),
+      hospitalItem('Doctors’ shares', ROUTES.SHARES, PercentOutlined, 'payroll:manage'),
+      hospitalItem('Incidents', ROUTES.INCIDENTS, ReportProblemOutlined, 'incident:manage'),
+      hospitalItem('Complaints', ROUTES.COMPLAINTS, FeedbackOutlined, 'complaint:answer'),
       hospitalItem('Audit log', ROUTES.AUDIT, ManageSearchOutlined, 'audit:view'),
     ],
   },
@@ -223,6 +268,9 @@ export const APP_NAV = [
     roles: HOSPITAL_ROLES,
     items: [
       hospitalItem('Equipment', ROUTES.EQUIPMENT, HandymanOutlined, 'equipment:view'),
+      hospitalItem('Report an incident', ROUTES.REPORT_INCIDENT, ReportProblemOutlined),
+      // Whoever answers them has them under Control.
+      hospitalItem('Complaints and praise', ROUTES.COMPLAINTS, FeedbackOutlined, 'complaint:take', { unless: 'complaint:answer' }),
       hospitalItem('Licences', ROUTES.LICENCES, WorkspacePremiumOutlined, 'licence:manage'),
     ],
   },
@@ -251,6 +299,7 @@ export const APP_ACTIONS = [
   hospitalItem('Sell without a prescription', ROUTES.PHARMACY_SALE, AddOutlined, 'pharmacy:dispense'),
   hospitalItem('New purchase order', ROUTES.NEW_PURCHASE, AddOutlined, 'purchase:manage'),
   hospitalItem('Add delivery', ROUTES.NEW_DELIVERY, AddOutlined, 'purchase:manage'),
+  hospitalItem('Ask the store for something', ROUTES.NEW_STORE_REQUEST, AddOutlined, 'store:ask'),
   hospitalItem('New journal entry', newEntryPath('GENERAL'), AddOutlined, 'accounts:manage'),
   hospitalItem('Find an implant', ROUTES.IMPLANTS, ManageSearchOutlined, 'surgery:work'),
 ]

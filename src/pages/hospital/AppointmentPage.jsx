@@ -19,8 +19,9 @@ import PatientPhoto from '../../components/common/PatientPhoto.jsx'
 import RecordHeader from '../../components/common/RecordHeader.jsx'
 import FormDialog from '../../form/FormDialog.jsx'
 import { ANYWAY } from '../../constants/booking.js'
-import { billPath, patientPath, ROUTES, visitPath } from '../../constants/routes.js'
+import { billPath, emergencyPath, patientPath, ROUTES, visitPath } from '../../constants/routes.js'
 import { canCheckIn } from '../../helper/booking.js'
+import { sayFollowUp } from '../../helper/followUp.js'
 import { patientFacts } from '../../helper/patient.js'
 import { useAppointment, useAppointmentAction } from '../../hooks/useAppointments.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -60,7 +61,7 @@ function Actions({ appointment }) {
   const action = useAppointmentAction()
   const end = useAppointmentAction()
   const pay = useCreateBill()
-  const { id, status, paymentDue, amountDue, paidBill, consultationFee } = appointment
+  const { id, status, paymentDue, amountDue, paidBill, followUp } = appointment
 
   const isBooked = status === 'BOOKED'
   const isWaiting = status === 'CHECKED_IN'
@@ -84,6 +85,18 @@ function Actions({ appointment }) {
     action.mutate({ id, action: 'check-in', ...(anyway && { anyway }) }, { onSuccess: closeWith })
   }
 
+  // Seen first, paid later, and ended on its own page.
+  if (appointment.emergencyId) {
+    return (
+      <ActionRow>
+        <Alert severity="info">This patient came to the emergency department. {paymentDue && `${formatMoney(amountDue)} for the doctor is not paid yet. `}Payments and how it ended are on the emergency visit.</Alert>
+        {can('emergency:view') && <Button variant="contained" size="large" component={RouterLink} to={emergencyPath(appointment.emergencyId)}>Open emergency visit</Button>}
+        {can('vitals:record') && status !== 'CANCELLED' && <Button variant="outlined" size="large" component={RouterLink} to={visitPath(id)}>Open notes</Button>}
+        {paidBill && can('bill:view') && <Button variant="outlined" color="inherit" component={RouterLink} to={billPath(paidBill.id)}>Open receipt</Button>}
+      </ActionRow>
+    )
+  }
+
   return (
     <ActionRow>
       {notice && <Alert severity="success">{notice}</Alert>}
@@ -92,9 +105,10 @@ function Actions({ appointment }) {
 
       {isPayable && (
         <Alert severity="warning">
-          {formatMoney(amountDue)} is not paid yet. Patients pay before they are checked in.
+          {formatMoney(amountDue)} is not paid yet. Patients pay before they are checked in. {followUp && `${sayFollowUp(appointment)}.`}
         </Alert>
       )}
+      {followUp?.fullFee && !paymentDue && isArriving && <Alert severity="info">{sayFollowUp(appointment)}.</Alert>}
       {paymentDue && isArriving && can('appointment:check-in') && can('bill:create') && (
         <Button variant="contained" size="large" onClick={() => setDialog('pay-and-check-in')}>
           Take payment and check in
@@ -108,6 +122,11 @@ function Actions({ appointment }) {
       {isArriving && !paymentDue && can('appointment:check-in') && (
         <Button variant="contained" size="large" onClick={() => checkIn()} loading={action.isPending}>
           Check in and give token
+        </Button>
+      )}
+      {isArriving && !paymentDue && followUp?.fullFee && can('appointment:check-in') && can('bill:create') && (
+        <Button variant="outlined" color="inherit" size="large" onClick={() => setDialog('pay-and-check-in')}>
+          Something new: charge the full fee
         </Button>
       )}
       {appointment.followUpOn && <Alert severity="info">The doctor asked to see this patient again on {formatDay(appointment.followUpOn)}.</Alert>}
@@ -180,7 +199,7 @@ function Actions({ appointment }) {
         <PaymentDialog
           patientId={appointment.patient.id}
           patientName={appointment.patient.name}
-          consultation={{ doctorName: appointment.doctor.name, fee: consultationFee }}
+          consultation={{ ...appointment, doctorName: appointment.doctor.name }}
           mutation={pay}
           toRequest={(payment) => ({ ...payment, appointmentId: id })}
           submitLabel="Take payment"
@@ -219,6 +238,7 @@ function AppointmentPage() {
           ['Phone', patient.phone && <Link href={`tel:${patient.phone}`} color="inherit">{patient.phone}</Link>],
           ['Doctor', appointment.doctor.name],
           ['When', `${formatDay(appointment.startsAt)}, ${appointment.isWalkIn ? 'walk-in' : formatTime(appointment.startsAt)}`],
+          ['Fee', sayFollowUp(appointment)],
           ['Reason', appointment.reason],
           ['Cancelled', appointment.cancelReason],
         ]}
@@ -229,7 +249,7 @@ function AppointmentPage() {
             <Actions appointment={appointment} />
           </Panel>
         </Box>
-        <Ticket appointment={appointment} hospital={hospital} />
+        {!appointment.emergencyId && <Ticket appointment={appointment} hospital={hospital} />}
       </Box>
     </>
   )

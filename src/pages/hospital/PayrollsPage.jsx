@@ -11,10 +11,11 @@ import PageHeader from '../../components/common/PageHeader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
 import { PAYROLL_STATUS, PERIOD_FIELDS } from '../../constants/hr.js'
 import { payrollPath } from '../../constants/routes.js'
+import { newRequestKey } from '../../helper/billMath.js'
 import { useFormDialog } from '../../hooks/useFormDialog.js'
 import { usePayrolls, useStartPayroll } from '../../hooks/useHr.js'
 import { formatMoney } from '../../utils/format.js'
-import { formatPeriod, hospitalDay, monthOf } from '../../utils/hospitalTime.js'
+import { dayInMonth, formatPeriod, hospitalDay, ownMonthOf } from '../../utils/hospitalTime.js'
 
 const columns = [
   {
@@ -40,9 +41,9 @@ function PayrollsPage() {
   const dialogs = useFormDialog({ start: useStartPayroll() })
 
   const start = () => {
-    const requestKey = crypto.randomUUID()
+    const requestKey = newRequestKey()
     const today = hospitalDay()
-    const { from, to } = monthOf(today, Number(today.slice(8)) < 20 ? 1 : 0) // early in a month, the last one is paid
+    const { from, to } = ownMonthOf(today, dayInMonth(today) < 20 ? 1 : 0) // early in a month, the last one is paid
     dialogs.open('start', {
       title: 'New payroll',
       text: 'For one month, from any day to any day, so Nepali months work too. You can check everything before you finish it.',

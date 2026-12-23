@@ -10,7 +10,7 @@ function CheckInPayment({ appointment, onClose, onSaved }) {
     <PaymentDialog
       patientId={appointment.patient.id}
       patientName={appointment.patient.name}
-      consultation={{ doctorName: appointment.doctor.name, fee: appointment.consultationFee }}
+      consultation={{ ...appointment, doctorName: appointment.doctor.name }}
       mutation={checkIn}
       toRequest={(payment) => ({ id: appointment.id, action: 'check-in', payment })}
       submitLabel="Take payment and check in"

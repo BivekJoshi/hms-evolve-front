@@ -3,7 +3,7 @@ import Letterhead from '../common/Letterhead.jsx'
 import { describeDose, SUMMARY_FIELDS } from '../../constants/visit.js'
 import { STAY_OUTCOMES } from '../../constants/admission.js'
 import { GENDER_LABELS } from '../../constants/booking.js'
-import { describeAge, formatDay } from '../../utils/hospitalTime.js'
+import { describeAge, formatPaperDay, formatPaperWeekday } from '../../utils/hospitalTime.js'
 
 /**
  * The printed prescription, or with `stay` the discharge summary, which says more.
@@ -24,8 +24,8 @@ function PrescriptionSheet({ hospital, patient, doctor, consultation, stay }) {
           <Box>{about.join(' · ')}</Box>
         </Box>
         <Box sx={{ textAlign: 'right' }}>
-          {stay && <Box>Admitted {formatDay(stay.admittedAt)}</Box>}
-          <Box>{stay && 'Discharged '}{formatDay(stay?.dischargedAt ?? consultation.finishedAt)}</Box>
+          {stay && <Box>Admitted {formatPaperDay(stay.admittedAt)}</Box>}
+          <Box>{stay && 'Discharged '}{formatPaperDay(stay?.dischargedAt ?? consultation.finishedAt)}</Box>
         </Box>
       </Box>
 
@@ -55,7 +55,7 @@ function PrescriptionSheet({ hospital, patient, doctor, consultation, stay }) {
 
       {consultation.advice && <Box sx={{ mb: 2, whiteSpace: 'pre-line' }}><strong>Advice:</strong> {consultation.advice}</Box>}
       {stay?.outcome && stay.outcome !== 'HOME' && <Box sx={{ mb: 2 }}><strong>{STAY_OUTCOMES[stay.outcome]}</strong>{stay.outcomeNote && `: ${stay.outcomeNote}`}</Box>}
-      {consultation.followUpOn && <Box sx={{ mb: 2 }}><strong>Come back on:</strong> {formatDay(consultation.followUpOn)}</Box>}
+      {consultation.followUpOn && <Box sx={{ mb: 2 }}><strong>Come back on:</strong> {formatPaperWeekday(consultation.followUpOn)}</Box>}
 
       <Box sx={{ mt: 7, ml: 'auto', width: '65mm', borderTop: '1px solid #000', pt: 0.5, textAlign: 'center', breakInside: 'avoid' }}>
         <Box sx={{ fontWeight: 700 }}>{doctor.name}</Box>

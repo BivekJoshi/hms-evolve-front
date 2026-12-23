@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as hr from '../api/hr.js'
 import { QUERY_KEYS } from '../constants/queryKeys.js'
+import { saveTextFile } from '../helper/csv.js'
 import { useMutationOnce } from './useMutationOnce.js'
 
 /** The people who work here: their jobs, leave, roster, attendance and pay. */
@@ -35,9 +36,12 @@ const keepWork = (queryClient, { work }) => {
   queryClient.setQueryData(QUERY_KEYS.myClock, work.clock)
 }
 /** The clock and a report also show in the month of days, and on the admin's pages. */
+const dayChanged = (queryClient) => {
+  for (const queryKey of [['hr', 'work-days'], ['hr', 'work-reports'], ['hr', 'attendance']]) queryClient.invalidateQueries({ queryKey })
+}
 const keepDay = (queryClient, response) => {
   keepWork(queryClient, response)
-  for (const queryKey of [['hr', 'work-days'], ['hr', 'work-reports'], ['hr', 'attendance']]) queryClient.invalidateQueries({ queryKey })
+  dayChanged(queryClient)
 }
 
 /** Runs `onRefused` whenever the server refuses a change, on any page, because this person is not at work or is on a break. */
@@ -77,6 +81,7 @@ const keepPerson = (queryClient, { person }) => {
 }
 export const useSaveJob = () => useHrChange(hr.saveJob, keepPerson)
 export const useAddSalary = () => useHrChange(hr.addSalary, keepPerson)
+export const useSetShareTerms = () => useHrChange(hr.setShareTerms, keepPerson)
 export const useSaveAllowance = () => useHrChange(hr.saveAllowance, keepPerson)
 export const useAddStaffPaper = () => useHrChange(hr.addStaffPaper, keepPerson)
 export const useRemoveStaffPaper = () => useHrChange(hr.removeStaffPaper, keepPerson)
@@ -105,8 +110,10 @@ export const useCopyWeek = () => useHrChange(hr.copyWeek, reread('roster'))
 export const useRemoveShift = () => useHrChange(hr.removeShift, reread('roster'))
 
 export const useAttendance = (day) => useQuery({ queryKey: QUERY_KEYS.attendance(day), queryFn: () => hr.getAttendance(day), placeholderData: keepPreviousData, refetchInterval: 60 * 1000 })
-export const useAddAttendance = () => useHrChange(hr.addAttendance, reread('attendance'))
-export const useCorrectAttendance = () => useHrChange(hr.correctAttendance, reread('attendance'))
+/** People come and go all day, so it is always read again. */
+export const useAttendanceSheet = (params) => useQuery({ queryKey: QUERY_KEYS.attendanceSheet(params), queryFn: () => hr.getAttendanceSheet(params), placeholderData: keepPreviousData, staleTime: 0 })
+export const useAddAttendance = () => useHrChange(hr.addAttendance, dayChanged)
+export const useCorrectAttendance = () => useHrChange(hr.correctAttendance, dayChanged)
 /** What people wrote about a day, for the admin. */
 export const useWorkReports = (day) => useQuery({ queryKey: QUERY_KEYS.workReports(day), queryFn: () => hr.getReports(day), refetchInterval: 60 * 1000 })
 
@@ -125,3 +132,19 @@ export const useFinishPayroll = () => useHrChange(hr.finishPayroll, keepPayroll)
 export const useCancelPayroll = () => useHrChange(hr.cancelPayroll, keepPayroll)
 export const usePaySalaries = () => useHrChange(hr.paySalaries, keepPayroll)
 export const useCancelSalaryPayment = () => useHrChange(hr.cancelSalaryPayment, keepPayroll)
+
+// The doctors' share of the fees: every bill, refund and payroll moves it, so it is always read again
+
+const freshShare = { staleTime: 0, placeholderData: keepPreviousData }
+export const useShares = (params) => useQuery({ queryKey: QUERY_KEYS.shares('all', params), queryFn: () => hr.listShares(params), ...freshShare })
+/** One doctor's statement. Another doctor's never stands in while it loads. */
+export const useShareOf = (id, params) =>
+  useQuery({
+    queryKey: QUERY_KEYS.shares('of', String(id), params),
+    queryFn: () => hr.getShareOf(id, params),
+    staleTime: 0,
+    placeholderData: (previous, query) => (query?.queryKey[3] === String(id) ? previous : undefined),
+  })
+export const useMyShare = (params) => useQuery({ queryKey: QUERY_KEYS.shares('mine', params), queryFn: () => hr.getMyShare(params), ...freshShare })
+/** `name` is what the file is called; `staffId` leaves out everybody else. */
+export const useSharesFile = () => useMutationOnce({ mutationFn: hr.getSharesFile, onSuccess: (text, { name }) => saveTextFile(`${name}.csv`, text) })

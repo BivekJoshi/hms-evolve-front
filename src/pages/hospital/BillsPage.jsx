@@ -5,17 +5,22 @@ import Button from '@mui/material/Button'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import AddOutlined from '@mui/icons-material/AddOutlined'
+import DownloadOutlined from '@mui/icons-material/DownloadOutlined'
 import PaymentDialog from '../../components/billing/PaymentDialog.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
 import Figures from '../../components/common/Figures.jsx'
+import FormDialogs from '../../components/common/FormDialogs.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import { PAID_BY, PAYMENT_METHODS } from '../../constants/billing.js'
 import { billPath } from '../../constants/routes.js'
+import DateField from '../../form/DateField.jsx'
+import { useBillsFile } from '../../hooks/useAccounts.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useBills, useCreateBill } from '../../hooks/useBilling.js'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
-import { formatMoney } from '../../utils/format.js'
-import { formatDay, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
+import { useFormDialog } from '../../hooks/useFormDialog.js'
+import { formatMoney, signedMoney } from '../../utils/format.js'
+import { formatDay, formatTime, hospitalDay, monthOf } from '../../utils/hospitalTime.js'
 
 /** What came in and went out that day by payment method: what should be in the till. */
 function Takings({ takings }) {
@@ -38,6 +43,45 @@ function Takings({ takings }) {
       <Figures items={items} />
       {deposits.length > 0 && <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>This includes {deposits.join(' and ')}.</Typography>}
     </Box>
+  )
+}
+
+/** Who took how much, for handing it over at the end of a shift. One person alone took all of it. */
+function Takers({ takers }) {
+  if (takers.length < 2) return null
+  const methods = Object.keys(PAYMENT_METHODS).filter((method) => takers.some(({ amounts }) => amounts[method]))
+  const columns = [
+    { label: 'Taken by', render: (row) => <Typography sx={{ fontWeight: 600 }}>{row.name}</Typography> },
+    ...methods.map((method) => ({ label: PAYMENT_METHODS[method], align: 'right', nowrap: true, render: ({ amounts }) => (amounts[method] ? signedMoney(amounts[method]) : '—') })),
+  ]
+  return (
+    <Box sx={{ mb: 2.5 }}>
+      <DataTable query={{ data: takers }} columns={columns} />
+    </Box>
+  )
+}
+
+/** The bills of a month or any other days as a file, for the tax return or the auditor. */
+function BillsFileButton({ day }) {
+  const dialogs = useFormDialog({ file: useBillsFile() })
+  const ask = () =>
+    dialogs.open('file', {
+      title: 'Download bills',
+      text: 'Every bill and every refund on a line of its own, with a column for each tax.',
+      fields: [
+        { name: 'from', label: 'From', type: 'date', required: true },
+        { name: 'to', label: 'To', type: 'date', required: true },
+      ],
+      initialValues: monthOf(day || hospitalDay()),
+      submitLabel: 'Download',
+    })
+  return (
+    <>
+      <Button variant="outlined" startIcon={<DownloadOutlined />} onClick={ask} sx={{ ml: { sm: 'auto' }, height: 40 }}>
+        Download for Excel
+      </Button>
+      <FormDialogs {...dialogs} />
+    </>
   )
 }
 
@@ -101,24 +145,23 @@ function BillsPage() {
         }
       />
       {query.data?.takings && <Takings takings={query.data.takings} />}
+      {query.data?.takers && <Takers takers={query.data.takers} />}
       <DataTable
         query={query}
         columns={columns}
-        empty={search ? 'No bill matches this search.' : 'No bills on this day.'}
+        empty={search ? `No bill matches this search.${day ? ' To search every day, clear the day.' : ''}` : 'No bills on this day.'}
         onPageChange={setPage}
         toolbar={
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', p: 2 }}>
-            <TextField
-              type="date"
+            <DateField
               label="Day"
               size="small"
               value={day}
-              onChange={(event) => {
-                setDay(event.target.value)
+              onChange={(next) => {
+                setDay(next)
                 setPage(1)
               }}
               helperText={day ? undefined : 'Showing every day'}
-              slotProps={{ inputLabel: { shrink: true } }}
             />
             <TextField
               label="Search"
@@ -131,6 +174,7 @@ function BillsPage() {
               }}
               sx={{ width: 260 }}
             />
+            {can('accounts:manage') && <BillsFileButton day={day} />}
           </Box>
         }
       />

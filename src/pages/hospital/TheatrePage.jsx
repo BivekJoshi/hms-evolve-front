@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import PrintOutlined from '@mui/icons-material/PrintOutlined'
 import DayStepper from '../../components/common/DayStepper.jsx'
 import DataTable from '../../components/common/DataTable.jsx'
+import OnPaper from '../../components/common/OnPaper.jsx'
 import PageHeader from '../../components/common/PageHeader.jsx'
 import PageLoader from '../../components/common/PageLoader.jsx'
 import StatusChip from '../../components/common/StatusChip.jsx'
@@ -15,7 +16,7 @@ import { ROUTES, surgeryPath } from '../../constants/routes.js'
 import { SURGERY_STATUS } from '../../constants/theatre.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useSurgeries } from '../../hooks/useTheatre.js'
-import { describeAge, formatLongDay, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
+import { describeAge, formatLongDay, formatPaperWeekday, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
 
 const columns = [
   { label: 'Time', nowrap: true, render: (row) => <Typography sx={{ fontWeight: 700 }}>{formatTime(row.startsAt)} – {formatTime(row.endsAt)}</Typography> },
@@ -67,7 +68,7 @@ function TheatrePage() {
     <Box>
       <PageHeader
         title="Operating theatre"
-        description={formatLongDay(day)}
+        description={<OnPaper paper={formatPaperWeekday(day)}>{formatLongDay(day)}</OnPaper>}
         action={
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
             {can('surgery:work') && <Button component={RouterLink} to={ROUTES.IMPLANTS}>Find an implant</Button>}

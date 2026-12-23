@@ -12,6 +12,7 @@ import StatusChip from '../../components/common/StatusChip.jsx'
 import { describeBed } from '../../constants/admission.js'
 import { PRESCRIPTION_STATUS } from '../../constants/pharmacy.js'
 import { prescriptionPath, ROUTES } from '../../constants/routes.js'
+import DateField from '../../form/DateField.jsx'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { usePrescriptions } from '../../hooks/usePharmacy.js'
 import { formatDay, formatTime, hospitalDay } from '../../utils/hospitalTime.js'
@@ -79,15 +80,7 @@ function PharmacyPage() {
         toolbar={
           <>
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', p: 2 }}>
-              <TextField
-                type="date"
-                label="Day"
-                size="small"
-                value={day}
-                onChange={(event) => setFilter({ day: event.target.value || hospitalDay() })}
-                disabled={Boolean(search)}
-                slotProps={{ inputLabel: { shrink: true } }}
-              />
+              <DateField label="Day" size="small" value={day} onChange={(next) => setFilter({ day: next || hospitalDay() })} disabled={Boolean(search)} />
               <TextField
                 label="Find a patient on any day"
                 placeholder="Name, phone or patient number"

@@ -40,7 +40,7 @@ const deliveryColumns = [
   { label: 'Came', nowrap: true, render: (row) => formatDay(row.createdAt) },
   { label: 'Supplier', render: (row) => row.supplier.name },
   { label: 'Invoice', render: (row) => row.invoiceNo ?? '—' },
-  { label: 'Order', render: (row) => row.order?.orderNo ?? '—' },
+  { label: 'For', render: (row) => (row.isStore ? 'General store' : row.order ? `Order ${row.order.orderNo}` : 'Pharmacy') },
   { label: 'Total', align: 'right', nowrap: true, render: (row) => formatMoney(row.total) },
   { label: 'Actions', align: 'right', render: (row) => open(deliveryPath(row.id)) },
 ]

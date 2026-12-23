@@ -3,9 +3,10 @@ import Typography from '@mui/material/Typography'
 import { PrintSlip, SlipRows, SlipSection } from '../common/PrintSlip.jsx'
 import QrCode from '../common/QrCode.jsx'
 import { GENDER_LABELS, showCode } from '../../constants/booking.js'
+import { sayPaperFollowUp } from '../../helper/followUp.js'
 import { fonts } from '../../theme/tokens.js'
 import { formatMoney } from '../../utils/format.js'
-import { describeAge, formatDay, formatTime } from '../../utils/hospitalTime.js'
+import { describeAge, formatPaperWeekday, formatTime } from '../../utils/hospitalTime.js'
 
 function feeText({ paidBill, paymentDue, amountDue }) {
   if (paidBill) return `Paid, bill ${paidBill.billNo}`
@@ -17,6 +18,7 @@ function Ticket({ appointment, hospital }) {
   const { patient, doctor, department, status, tokenNo, isWalkIn, paymentDue } = appointment
   const place = department?.name ?? doctor.specialty
   const fee = feeText(appointment)
+  const followUp = sayPaperFollowUp(appointment)
 
   return (
     <PrintSlip label="Appointment ticket" hospital={hospital}>
@@ -36,11 +38,12 @@ function Ticket({ appointment, hospital }) {
             ['Doctor', doctor.name],
             doctor.room && ['Room', doctor.room],
             place && ['Department', place],
-            ['Date', formatDay(appointment.startsAt)],
+            ['Date', formatPaperWeekday(appointment.startsAt)],
             ['Time', isWalkIn ? 'Walk-in, by token' : formatTime(appointment.startsAt)],
             fee && ['Fee', fee],
           ]}
         />
+        {followUp && <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>{followUp}</Typography>}
       </SlipSection>
 
       <SlipSection sx={{ textAlign: 'center', pb: 0 }}>

@@ -39,11 +39,11 @@ function TodayPanel({ doctorId }) {
       {data && (
         <EntryList
           empty="None today."
-          items={data.rows.map(({ id, patient, startsAt, isWalkIn, status, tokenNo }) => ({
+          items={data.rows.map(({ id, patient, startsAt, isWalkIn, status, tokenNo, emergencyId }) => ({
             id,
             title: <Link component={RouterLink} to={appointmentPath(id)}>{patient.name}</Link>,
             chip: <StatusChip status={status} meta={APPOINTMENT_STATUS} />,
-            by: [isWalkIn ? 'Walk-in' : formatTime(startsAt), tokenNo && `Token ${tokenNo}`, `Patient no. ${patient.patientNo}`].filter(Boolean).join(' · '),
+            by: [emergencyId ? 'Emergency' : isWalkIn ? 'Walk-in' : formatTime(startsAt), tokenNo && `Token ${tokenNo}`, `Patient no. ${patient.patientNo}`].filter(Boolean).join(' · '),
           }))}
         />
       )}
